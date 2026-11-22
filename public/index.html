@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>BuildMate AI</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+
+  <body>
+    <div class="app">
+
+      <!-- ========== SIDEBAR ========== -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <img class="brand-mascot pixel-sprite" src="assets/sprites/terminal.png" alt="">
+          <div class="brand">BuildMate AI</div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button class="sidebar-button" id="newChatButton" type="button">
+            <span class="sidebar-button-icon">
+              <img class="pixel-sprite" src="assets/sprites/chat.png" alt="">
+            </span>
+            <span>New Chat</span>
+          </button>
+
+          <button class="sidebar-button" id="sidebarCheckerButton" type="button">
+            <span class="sidebar-button-icon">
+              <img class="pixel-sprite" src="assets/sprites/settings.png" alt="">
+            </span>
+            <span>PC Hardware Checker</span>
+          </button>
+        </nav>
+
+        <section class="recent-chats-section">
+          <h2 class="recent-chats-title">Recents</h2>
+          <div class="recent-chats-list" id="recentChatsList"></div>
+        </section>
+      </aside>
+
+      <main class="main-area">
+
+        <!-- Top bar that only shows on phones -->
+        <div class="mobile-header">
+          <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Open sidebar">
+            <img class="pixel-sprite" src="assets/sprites/menu.png" alt="">
+          </button>
+          <span>BuildMate AI</span>
+        </div>
+
+      <!--THIS IS WHERE THE CHAT SECTION IS, well the structure -->
+        <section class="chat-section welcome-mode" id="chatSection">
+          <img class="welcome-mascot pixel-sprite" src="assets/sprites/robot-wave.png" alt="BuildMate AI mascot">
+          <h1 class="welcome-title">Where should we begin?</h1>
+
+          <div class="message-list" id="messageList" aria-live="polite"></div>
+
+          <div class="composer">
+            <!-- Menu that opens from the + button -->
+            <div class="tools-menu" id="toolsMenu" hidden>
+              <button class="theme-button" id="themeToggleButton" type="button" aria-pressed="false">
+                <span class="theme-button-text">
+                  <img class="pixel-sprite" id="themeToggleIcon" src="assets/sprites/darkmode.png" alt="">
+                  <span id="themeToggleLabel">Dark mode</span>
+                </span>
+                <span class="theme-switch">
+                  <span class="theme-switch-knob"></span>
+                </span>
+              </button>
+            </div>
+
+            <form class="message-form" id="chatForm">
+              <button class="tools-menu-button" id="toolsMenuButton" type="button" aria-label="More tools" aria-expanded="false">
+                <img class="pixel-sprite" src="assets/sprites/add.png" alt="">
+              </button>
+
+              <textarea id="messageInput" rows="1" placeholder="Ask BuildMate AI" aria-label="Message BuildMate AI" required></textarea>
+
+              <div class="composer-buttons">
+                <button class="composer-button" id="thinkButton" type="button" aria-pressed="false">
+                  <img class="pixel-sprite" src="assets/sprites/robot-think.png" alt="">
+                  <span>Think</span>
+                </button>
+
+                <button class="composer-button" id="dictateButton" type="button">
+                  <img class="pixel-sprite" src="assets/sprites/sparkle.png" alt="">
+                  <span>Dictate</span>
+                </button>
+
+                <button class="send-button" id="sendButton" type="submit" aria-label="Send message">
+                  <img class="pixel-sprite" src="assets/sprites/check.png" alt="">
+                </button>
+              </div>
+            </form>
+
+            <p class="disclaimer">BuildMate AI can make mistakes. Check important information.</p>
+          </div>
+        </section>
+
+        <!-- Structure of hardware checker -->
+        <section class="checker-section" id="checkerSection" hidden>
+          <div class="checker-card">
+            <div class="checker-heading">
+              <p class="section-label">BUILDMATE TOOLS</p>
+
+              <div class="checker-title-row">
+                <img class="pixel-sprite checker-mascot" src="assets/sprites/robot-think.png" alt="">
+                <h1>PC Hardware Checker</h1>
+              </div>
+
+              <p>Enter your computer specifications to get an AI-powered assessment.</p>
+            </div>
+
+            <form class="checker-form" id="checkerForm">
+              <div class="form-group">
+                <label for="cpuInput">
+                  <img class="pixel-sprite" src="assets/sprites/cpu.png" alt=""> Processor (CPU)
+                </label>
+                <input id="cpuInput" type="text" placeholder="e.g. AMD Ryzen 5 5600G" required>
+              </div>
+
+              <div class="form-group">
+                <label for="ramSelect">
+                  <img class="pixel-sprite" src="assets/sprites/ram.png" alt=""> RAM
+                </label>
+                <select id="ramSelect" required>
+                  <option value="">Select RAM</option>
+                  <option value="4">4 GB</option>
+                  <option value="8">8 GB</option>
+                  <option value="16">16 GB</option>
+                  <option value="32">32 GB</option>
+                  <option value="64">64 GB</option>
+                  <option value="other">Other (type your own)</option>
+                </select>
+                <input id="customRamInput" type="number" min="1" max="2048" step="1" placeholder="Enter RAM in GB, e.g. 128" aria-label="Custom RAM in GB" hidden>
+              </div>
+
+              <div class="form-group">
+                <label for="storageSelect">
+                  <img class="pixel-sprite" src="assets/sprites/ssd.png" alt=""> Storage
+                </label>
+                <select id="storageSelect" required>
+                  <option value="">Select storage</option>
+                  <option value="128 GB HDD">128 GB HDD</option>
+                  <option value="256 GB SSD">256 GB SSD</option>
+                  <option value="512 GB SSD">512 GB SSD</option>
+                  <option value="1 TB HDD">1 TB HDD</option>
+                  <option value="2 TB HDD">2 TB HDD</option>
+                  <option value="1 TB SSD">1 TB SSD</option>
+                  <option value="2 TB SSD">2 TB SSD</option>
+                  <option value="other">Other (type your own)</option>
+                </select>
+                <input id="customStorageInput" type="text" maxlength="40" placeholder="Enter storage, e.g. 4 TB SSD" aria-label="Custom storage" hidden>
+              </div>
+
+              <div class="form-group">
+                <label for="gpuInput">
+                  <img class="pixel-sprite" src="assets/sprites/gpu.png" alt=""> Graphics Card (GPU)
+                </label>
+                <input id="gpuInput" type="text" placeholder="e.g. AMD Radeon RX 580 8 GB" required>
+              </div>
+
+              <button class="analyze-button" id="analyzeButton" type="button">Analyze My PC</button>
+            </form>
+
+            <div class="analysis-result markdown-content" id="analysisResult" aria-live="polite"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

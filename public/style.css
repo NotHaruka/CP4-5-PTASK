@@ -1,0 +1,764 @@
+@font-face {
+  font-family: "Pixelated Elegance";
+  src: url("assets/fonts/PixelatedEleganceRegular-ovawB.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  --page-bg: #fafafa;
+  --sidebar-bg: #f1f1f1;
+  --card-bg: #ffffff;
+  --bubble-bg: #eeeeee;      /* your messages, the message box, code blocks */
+  --input-bg: #fafafa;
+  --hover-bg: #e0e0e0;
+  --border-color: #e5e5e5;
+  --strong-border: #c8c8c8;
+  --text-color: #242424;
+  --heading-color: #171717;
+  --soft-text: #555555;
+  --faint-text: #858585;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #171717;
+  --sidebar-bg: #202020;
+  --card-bg: #222222;
+  --bubble-bg: #303030;
+  --input-bg: #303030;
+  --hover-bg: #404040;
+  --border-color: #414141;
+  --strong-border: #666666;
+  --text-color: #eeeeee;
+  --heading-color: #eeeeee;
+  --soft-text: #bbbbbb;
+  --faint-text: #999999;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100dvh;
+  min-width: 320px;
+  overflow: hidden;
+  font-family: "Pixelated Elegance", monospace;
+  color: var(--text-color);
+  background: var(--page-bg);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--strong-border);
+  outline-offset: 2.5px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* eto yung mga sprite images na ginagamit sa app, like yung robot icon sa chat messages */
+.theme-button .pixel-sprite {
+  width: 40px;
+  height: 40px;
+}
+
+.pixel-sprite {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  vertical-align: middle;
+}
+
+.brand-mascot {
+  width: 42px;
+  height: 50px;
+  margin-right: 12px;
+}
+
+.welcome-mascot {
+  width: 102px;
+  height: 118px;
+  margin-bottom: 18px;
+}
+
+.checker-mascot {
+  width: 68px;
+  height: 75px;
+}
+
+ /* basically layout page */
+.app {
+  display: flex;
+  height: 100%;
+}
+
+.main-area {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.mobile-header {
+  display: none;
+}
+
+ /* sidebar literal */
+.sidebar {
+  display: flex;
+  flex: 0 0 331px;
+  flex-direction: column;
+  padding: 28px 20px;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border-color);
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  margin: 0 5px 50px;
+}
+
+.brand {
+  font-size: 25px;
+  letter-spacing: -0.8px;
+  color: var(--heading-color);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sidebar-button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 12px;
+  color: var(--text-color);
+  font-size: 18px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 11px;
+}
+
+.sidebar-button:hover {
+  background: var(--hover-bg);
+}
+
+.sidebar-button-icon {
+  display: inline-flex;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+.recent-chats-section {
+  margin: 50px 5px 0;
+}
+
+.recent-chats-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-color);
+}
+
+.recent-chats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 12px;
+}
+
+.recent-chat-button {
+  width: 100%;
+  padding: 10px 11px;
+  overflow: hidden;
+  color: var(--soft-text);
+  font-size: 15px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+}
+
+.recent-chat-button:hover,
+.recent-chat-button.active {
+  color: var(--text-color);
+  background: var(--hover-bg);
+}
+
+ /* chat section */
+.chat-section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 50px 42px 22px;
+}
+
+/* Welcome screen lahat naka center, mascot and title */
+.chat-section.welcome-mode {
+  align-items: center;
+  justify-content: center;
+}
+
+/* Chat screen: para yung messages nasa taas and yung chatbox nasa baba */
+.chat-section.chat-mode {
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 30px;
+}
+
+.welcome-title {
+  margin: 0 0 50px;
+  font-size: 25px;
+  font-weight: 400;
+  letter-spacing: -0.9px;
+  text-align: center;
+  color: var(--heading-color);
+}
+
+.chat-section.chat-mode .welcome-title,
+.chat-section.chat-mode .welcome-mascot {
+  display: none;
+}
+
+.message-list {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  gap: 28px;
+  width: min(1025px, 100%);
+  padding: 25px 10px 50px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.chat-section.chat-mode .message-list {
+  display: flex;
+}
+
+.message {
+  font-size: 19px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.message.user {
+  align-self: flex-end;
+  max-width: min(78%, 775px);
+  padding: 15px 21px;
+  background: var(--bubble-bg);
+  border-radius: 25px;
+}
+
+.message.assistant {
+  align-self: stretch;
+}
+
+/* robot icon for the AI messages */
+.message.assistant::before {
+  content: "";
+  display: inline-block;
+  width: 40px;
+  height: 48px;
+  margin: 0 11px 6px 0;
+  vertical-align: middle;
+  background: url("assets/sprites/robot-idle.png") center / contain no-repeat;
+  image-rendering: pixelated;
+}
+
+.message-content > :first-child {
+  margin-top: 0;
+}
+
+.message-content > :last-child {
+  margin-bottom: 0;
+}
+
+.composer {
+  position: relative;
+  width: min(850px, 100%);
+}
+
+.chat-section.chat-mode .composer {
+  width: min(1025px, 100%);
+}
+
+.message-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 78px;
+  padding: 11px 15px 11px 21px;
+  background: var(--bubble-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 50px;
+}
+
+.message-form:focus-within {
+  border-color: var(--strong-border);
+}
+
+.tools-menu-button,
+.send-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.tools-menu-button {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 42px;
+}
+
+.send-button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+.send-button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+#messageInput {
+  flex: 1;
+  min-width: 50px;
+  max-height: 188px;
+  padding: 10px 0;
+  color: var(--text-color);
+  font-size: 18px;
+  line-height: 1.45;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  resize: none;
+}
+
+#messageInput::placeholder {
+  color: var(--faint-text);
+}
+
+.composer-buttons {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.composer-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 45px;
+  padding: 0 9px;
+  color: var(--text-color);
+  font-size: 16px;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-radius: 22px;
+}
+
+.composer-button:hover,
+.composer-button.active {
+  background: var(--hover-bg);
+}
+
+.disclaimer {
+  margin: 12px 0 0;
+  font-size: 14px;
+  text-align: center;
+  color: var(--faint-text);
+}
+
+/* yung menu para sa dark mode */
+.tools-menu {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 12px);
+  left: 0;
+  min-width: 275px;
+  padding: 9px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 15px;
+  box-shadow: 0 10px 50px rgb(0 0 0 / 10%);
+}
+
+.theme-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 14px 15px;
+  color: var(--text-color);
+  font-size: 16px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+}
+
+.theme-button:hover {
+  background: var(--hover-bg);
+}
+
+.theme-button-text {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.theme-switch {
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  background: #c7c7c7;
+  border-radius: 20px;
+  transition: background 180ms ease;
+}
+
+.theme-switch-knob {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 180ms ease;
+}
+
+.theme-button[aria-pressed="true"] .theme-switch {
+  background: #777777;
+}
+
+.theme-button[aria-pressed="true"] .theme-switch-knob {
+  transform: translateX(16px);
+}
+
+/* eto yung sectiong ng hardware pc checker */
+.checker-section {
+  width: 100%;
+  padding: 50px 38px 44px;
+  overflow-y: auto;
+}
+
+.checker-card {
+  width: min(950px, 100%);
+  margin: 38px auto;
+  padding: 50px;
+  background: var(--card-bg);
+  border: 3px solid var(--border-color);
+  border-radius: 22px;
+}
+
+.checker-heading {
+  margin-bottom: 30px;
+}
+
+.section-label {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--faint-text);
+}
+
+.checker-title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.checker-title-row h1 {
+  margin: 0 0 11px;
+  font-size: 50px;
+  font-weight: 400;
+  color: var(--heading-color);
+}
+
+.checker-heading > p:last-child {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--soft-text);
+}
+
+.checker-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 21px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.form-group label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 15px;
+  font-size: 16px;
+  color: var(--text-color);
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 11px;
+}
+
+.analyze-button {
+  grid-column: 1 / -1;
+  min-height: 56px;
+  color: var(--page-bg);
+  font-size: 16px;
+  font-weight: 600;
+  background: var(--text-color);
+  border: 0;
+  border-radius: 12px;
+}
+
+.analyze-button:hover {
+  opacity: 0.85;
+}
+
+.analyze-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.analysis-result {
+  margin-top: 28px;
+}
+
+.analysis-result:empty {
+  display: none;
+}
+
+/* Robot icon above the analysis */
+.analysis-result:not(:empty)::before {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 55px;
+  margin-bottom: 10px;
+  background: url("assets/sprites/robot-happy.png") center / contain no-repeat;
+  image-rendering: pixelated;
+}
+
+/* para makita natin is BOLD talaga hindi **bold** */
+.markdown-content {
+  font-size: 18px;
+  line-height: 1.7;
+  color: var(--text-color);
+  overflow-wrap: anywhere;
+}
+
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3 {
+  margin: 26px 0 11px;
+  line-height: 1.3;
+  color: var(--heading-color);
+}
+
+.markdown-content h1 { font-size: 28px; }
+.markdown-content h2 { font-size: 24px; }
+.markdown-content h3 { font-size: 20px; }
+
+.markdown-content p,
+.markdown-content ul,
+.markdown-content ol {
+  margin: 12px 0;
+}
+
+.markdown-content ul,
+.markdown-content ol {
+  padding-left: 30px;
+}
+
+.markdown-content li {
+  margin: 5px 0;
+}
+
+.markdown-content blockquote {
+  margin: 18px 0;
+  padding: 10px 18px;
+  color: var(--soft-text);
+  background: var(--bubble-bg);
+  border-left: 3px solid var(--strong-border);
+  border-radius: 5px;
+}
+
+.markdown-content table {
+  display: block;
+  margin: 19px 0;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.markdown-content th,
+.markdown-content td {
+  min-width: 112px;
+  padding: 11px 14px;
+  text-align: left;
+  border: 1px solid var(--border-color);
+}
+
+.markdown-content th {
+  background: var(--bubble-bg);
+}
+
+.markdown-content code {
+  padding: 2.5px 6px;
+  font-size: 0.9em;
+  background: var(--bubble-bg);
+  border-radius: 5px;
+}
+
+.markdown-content pre {
+  padding: 16px;
+  overflow-x: auto;
+  background: var(--bubble-bg);
+  border-radius: 11px;
+}
+
+.markdown-content pre code {
+  padding: 0;
+  background: transparent;
+}
+
+/* this just for de punz: for the phones sya  */
+@media (max-width: 760px) {
+  /* Sidebar slides in from the left when the menu button is pressed */
+  .sidebar {
+    position: fixed;
+    z-index: 20;
+    inset: 0 auto 0 0;
+    width: 331px;
+    transform: translateX(-100%);
+    transition: transform 180ms ease;
+    box-shadow: 10px 0 38px rgb(0 0 0 / 8%);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .mobile-header {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    height: 65px;
+    padding: 0 19px;
+    font-size: 21px;
+    color: var(--text-color);
+    background: var(--page-bg);
+  }
+
+  .mobile-menu-button {
+    padding: 6px;
+    background: transparent;
+    border: 0;
+  }
+
+  .chat-section {
+    padding: 75px 20px 19px;
+  }
+
+  .welcome-mascot {
+    width: 85px;
+    height: 98px;
+  }
+
+  .welcome-title {
+    font-size: 34px;
+  }
+
+  .message-form {
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 12px 15px;
+  }
+
+  #messageInput {
+    min-width: calc(100% - 69px);
+  }
+
+  .composer-buttons {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .message.user {
+    max-width: 90%;
+  }
+
+  .checker-section {
+    padding: 75px 18px 30px;
+  }
+
+  .checker-card {
+    margin: 22px auto;
+    padding: 25px;
+  }
+
+  .checker-mascot {
+    width: 56px;
+    height: 65px;
+  }
+}
+
+@media (max-width: 480px) {
+  .checker-form {
+    grid-template-columns: 1fr;
+  }
+
+  .composer-button {
+    font-size: 15px;
+  }
+}
