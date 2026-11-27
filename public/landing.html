@@ -34,8 +34,6 @@
           </span>
         </a>
 
-        <a class="secondary-link" href="#features">or see what it can do</a>
-        <p class="disclaimer">BuildMate AI can make mistakes. Check important information.</p>
       </section>
 
       <section class="features" id="features">
@@ -89,14 +87,33 @@
       </section>
     </main>
 
-    <!-- About us / credits: corner placeholder, content intentionally empty -->
+    <!-- About / credits panel -->
     <div class="tools-menu about-panel" id="aboutPanel" hidden>
-      <!-- TODO: about us / credits content goes here -->
-    </div>
-    <button class="about-button" id="aboutButton" type="button" aria-expanded="false" aria-controls="aboutPanel">
-      <img class="pixel-sprite" src="assets/sprites/folder.png" alt="">
-      <span>About / Credits</span>
-    </button>
+        <div class="tools-menu-header">
+            <h2>About / Credits</h2>
+            <img class="pixel-sprite" src="assets/sprites/robot-idle.png" alt="">
+        </div>
+    
+        <p>BuildMate AI is a free, open-source project that uses OpenRouter's Free API to provide information about PC hardware. It is designed to help users understand their computer's capabilities and make informed decisions about upgrades.</p>
+    
+        <p>Credits:</p>
+        <ul>
+            <li>OpenRouter for the Free API</li>
+            <li>Pixel art sprites by [Borromeo Isiah Andrei]</li>
+            <li>Figma design by [Borromeo Isiah Andrei]</li>
+            <li>Frontend development by [Borromeo Isiah Andrei]</li>
+            <li>Backend development by [Borromeo Isiah Andrei, Macajelos Clarence John, Salunga Dwyane Nazarene]</li>
+            
+        </ul>
+    
+        <p class="github-link">
+          For more information, visit our <a href="https://github.com/NotHaruka/CP4-5-PTASK" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+        </p>
+      </div>
+      <button class="about-button" id="aboutButton" type="button" aria-expanded="false" aria-controls="aboutPanel">
+        <img class="pixel-sprite" src="assets/sprites/folder.png" alt="">
+        <span>About / Credits</span>
+      </button>
 
     <script>
       (() => {
