@@ -762,3 +762,285 @@ button {
     font-size: 15px;
   }
 }
+
+/* eto naman yung landing page (landing.html) */
+
+/* naka-lock yung body sa chat layout kaya pinapayagan natin mag-scroll yung landing page */
+body.landing {
+  height: auto;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+html:has(body.landing) {
+  scroll-behavior: smooth;
+}
+
+.landing a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.landing a.cta-button {
+  color: var(--page-bg);
+}
+
+/* navigation bar sa taas */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 38px;
+}
+
+.brand-link {
+  display: flex;
+  align-items: center;
+}
+
+/* main intro section ng landing page */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 42px 70px;
+  text-align: center;
+}
+
+.hero .welcome-title {
+  margin-bottom: 18px;
+  font-size: 50px;
+}
+
+.hero-sub {
+  max-width: 560px;
+  margin: 0 0 44px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--soft-text);
+}
+
+/* ginagamit ulit dito yung composer pill (.message-form) para sa CTA */
+.cta-bar {
+  width: min(650px, 100%);
+  color: inherit;
+}
+
+.cta-bar:hover {
+  border-color: var(--strong-border);
+}
+
+.cta-bar-text {
+  flex: 1;
+  font-size: 18px;
+  text-align: left;
+  color: var(--faint-text);
+}
+
+/* ginagamit ulit yung .analyze-button para sa mga button */
+.cta-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 24px 0 16px;
+  white-space: nowrap;
+  border-radius: 28px;
+}
+
+.cta-button:hover {
+  opacity: 0.85;
+}
+
+.cta-button .pixel-sprite {
+  width: 34px;
+  height: 34px;
+}
+
+.secondary-link {
+  margin-top: 22px;
+  font-size: 15px;
+  color: var(--faint-text);
+}
+
+.secondary-link:hover {
+  color: var(--text-color);
+}
+
+.hero .disclaimer {
+  margin-top: 12px;
+}
+
+/* reused yung .checker-card para sa feature cards */
+.features {
+  width: min(1050px, 100%);
+  margin: 0 auto;
+  padding: 0 38px 90px;
+}
+
+.features-heading,
+.closing {
+  text-align: center;
+}
+
+.features-heading {
+  margin-bottom: 26px;
+}
+
+.features-heading h2,
+.closing h2 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 400;
+  letter-spacing: -0.6px;
+  color: var(--heading-color);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 21px;
+}
+
+.card-grid .checker-card {
+  width: 100%;
+  margin: 0;
+  padding: 30px;
+}
+
+.card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.card-title-row h3 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 400;
+  color: var(--heading-color);
+}
+
+.card-grid p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--soft-text);
+}
+
+/* last section sa baba ng landing page */
+.closing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 38px 130px;
+}
+
+.closing .checker-mascot {
+  margin-bottom: 14px;
+}
+
+.closing h2 {
+  margin-bottom: 26px;
+}
+
+.closing .cta-button {
+  min-width: 260px;
+}
+
+/* about/credits button sa corner (wala pang laman); reused yung .tools-menu para sa panel */
+.about-button {
+  position: fixed;
+  z-index: 10;
+  right: 24px;
+  bottom: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 18px 0 12px;
+  color: var(--text-color);
+  font-size: 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 25px;
+  box-shadow: 0 10px 50px rgb(0 0 0 / 10%);
+}
+
+.about-button:hover {
+  background: var(--hover-bg);
+}
+
+.about-button .pixel-sprite {
+  width: 30px;
+  height: 30px;
+}
+
+.about-panel {
+  position: fixed;
+  right: 24px;
+  bottom: 88px;
+  left: auto;
+  width: min(340px, calc(100% - 48px));
+  min-height: 160px;
+  padding: 22px;
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    padding: 16px 19px;
+  }
+
+  .topbar .brand {
+    font-size: 21px;
+  }
+
+  .hero {
+    padding: 20px 20px 50px;
+  }
+
+  .hero .welcome-title {
+    font-size: 34px;
+  }
+
+  .cta-bar {
+    border-radius: 34px;
+  }
+
+  .cta-bar-text {
+    min-width: 100%;
+    padding: 6px 4px 0;
+  }
+
+  .cta-bar .cta-button {
+    width: 100%;
+  }
+
+  .features {
+    padding: 0 18px 70px;
+  }
+
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card-grid .checker-card {
+    padding: 25px;
+  }
+
+  .closing {
+    padding: 0 20px 120px;
+  }
+
+  .about-button {
+    right: 14px;
+    bottom: 14px;
+  }
+
+  .about-panel {
+    right: 14px;
+    bottom: 76px;
+  }
+}
