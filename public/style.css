@@ -2028,24 +2028,6 @@ body.landing {
 }
 
 
-.menu-lines,
-.menu-lines::before,
-.menu-lines::after {
-  display: block;
-  width: 19px;
-  height: 2px;
-  background: currentColor;
-  border-radius: 2px;
-}
-
-
-.menu-lines::before,
-.menu-lines::after {
-  position: absolute;
-  left: 0;
-  content: "";
-}
-
 .menu-lines::before { top: -6px; }
 .menu-lines::after { top: 6px; }
 
