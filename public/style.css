@@ -303,8 +303,12 @@ a {
   width: min(820px, 100%);
   padding: 18px 8px 30px;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--strong-border) transparent;
+  /* Keep chat scrolling available without showing the bulky scrollbar. */
+  scrollbar-width: none;
+}
+
+.message-list::-webkit-scrollbar {
+  display: none;
 }
 
 .chat-section.chat-mode .message-list {
