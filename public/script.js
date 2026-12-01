@@ -6,11 +6,13 @@
 
   const sidebar = $("#sidebar");
   const recentChatsList = $("#recentChatsList");
+  const recentCount = $("#recentCount");
   const newChatButton = $("#newChatButton");
   const sidebarCheckerButton = $("#sidebarCheckerButton");
   const mobileMenuButton = $("#mobileMenuButton");
 
   const chatSection = $("#chatSection");
+  const workspaceLayout = $("#workspaceLayout");
   const messageList = $("#messageList");
   const chatForm = $("#chatForm");
   const messageInput = $("#messageInput");
@@ -136,6 +138,7 @@
 
       // Rebuild yung Recents sidebar; yung latest chat ang nasa taas
       recentChatsList.replaceChildren();
+      recentCount.textContent = "0";
 
       for (const chat of restoredChats) {
         if (chat.messages.length > 0) {
@@ -174,6 +177,7 @@
   }
 
   function showChatSection() {
+    workspaceLayout.hidden = false;
     chatSection.hidden = false;
     checkerSection.hidden = true;
     quickPcPanel.hidden = false;
@@ -182,6 +186,7 @@
   }
 
   function showCheckerSection() {
+    workspaceLayout.hidden = true;
     chatSection.hidden = true;
     checkerSection.hidden = false;
     quickPcPanel.hidden = true;
@@ -313,6 +318,7 @@
     });
 
     recentChatsList.prepend(button);
+    recentCount.textContent = String(recentChatsList.children.length);
     highlightActiveRecent();
   }
 
