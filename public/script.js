@@ -221,16 +221,43 @@
   }
 
   function createMessageElement(role, content) {
-    const message = document.createElement("div");
+    const message = document.createElement("article");
     message.className = `message ${role}`;
 
-    if (role === "user") {
-      message.textContent = content;
-      return message;
+    const profile = document.createElement("div");
+    profile.className = "message-profile";
+
+    if (role === "assistant") {
+      const avatar = document.createElement("img");
+      avatar.className = "message-avatar bot-avatar";
+      avatar.src = "assets/mascot/working.png";
+      avatar.alt = "BuildMate AI";
+      profile.appendChild(avatar);
+    } else {
+      const avatar = document.createElement("div");
+      avatar.className = "message-avatar user-avatar";
+      avatar.setAttribute("aria-label", "User profile");
+      avatar.textContent = "U";
+      profile.appendChild(avatar);
     }
+
+    const messageBody = document.createElement("div");
+    messageBody.className = "message-body";
+
+    const name = document.createElement("div");
+    name.className = "message-name";
+    name.textContent = role === "assistant" ? "BuildMate AI" : "You";
+    messageBody.appendChild(name);
 
     const contentBox = document.createElement("div");
     contentBox.className = "message-content";
+
+    if (role === "user") {
+      contentBox.textContent = content;
+      messageBody.appendChild(contentBox);
+      message.append(profile, messageBody);
+      return message;
+    }
 
     const safeHtml = markdownToHtml(content);
 
@@ -239,6 +266,7 @@
     } else {
       contentBox.innerHTML = safeHtml;
     }
+    messageBody.appendChild(contentBox);
 
     const actions = document.createElement("div");
     actions.className = "message-actions";
@@ -283,7 +311,8 @@
     });
 
     actions.append(helpfulButton, notHelpfulButton, copyButton);
-    message.append(contentBox, actions);
+    messageBody.appendChild(actions);
+    message.append(profile, messageBody);
     return message;
   }
 
