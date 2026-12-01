@@ -51,8 +51,6 @@ Evaluate its suitability for these tasks:
 1. Web Development
 2. Mobile App Development (Android Emulator)
 3. Game Development
-4. Data Science / AI
-5. Running Virtual Machines
 
 Add extra information users might want to know such as:
 1. Running Triple A Games
