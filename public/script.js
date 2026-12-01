@@ -41,6 +41,108 @@
   let activeChatId = null;   // which chat is open right now
   let thinkMode = false;     // true when the "Think" button is on
 
+  // LocalForage para ma-save yung chats kahit i-refresh or isara yung browser
+  const CHAT_STORAGE_KEY = "chat-state";
+  const chatStore = window.localforage
+    ? window.localforage.createInstance({
+        name: "BuildMateAI",
+        storeName: "conversations"
+      })
+    : null;
+
+  let chatStorageReady = Promise.resolve();
+  let chatSaveQueue = Promise.resolve();
+
+  function saveChatState() {
+    if (!chatStore) return Promise.resolve();
+
+    // Snapshot ng conversations para consistent yung order ng saves
+    const savedState = {
+      chats: chats.map(chat => ({
+        id: chat.id,
+        title: chat.title,
+        messages: chat.messages.map(message => ({
+          role: message.role,
+          content: message.content
+        }))
+      })),
+      activeChatId
+    };
+
+    // Queue yung saves para hindi mauna yung older data sa newer messages
+    chatSaveQueue = chatSaveQueue
+      .catch(() => {})
+      .then(() => chatStore.setItem(CHAT_STORAGE_KEY, savedState))
+      .catch(error => {
+        console.error("Hindi ma-save yung chat history:", error);
+      });
+
+    return chatSaveQueue;
+  }
+
+  async function restoreChatState() {
+    if (!chatStore) {
+      console.error("LocalForage did not load. Chat history will not persist.");
+      renderActiveChat();
+      return;
+    }
+
+    try {
+      await chatStore.ready();
+
+      const savedState = await chatStore.getItem(CHAT_STORAGE_KEY);
+
+      if (!savedState || !Array.isArray(savedState.chats)) {
+        renderActiveChat();
+        return;
+      }
+
+      // I-validate muna yung saved data bago ilagay sa chats array
+      const restoredChats = savedState.chats
+        .filter(chat => chat && typeof chat.id === "string")
+        .map(chat => ({
+          id: chat.id,
+          title: typeof chat.title === "string" ? chat.title : "New chat",
+          messages: Array.isArray(chat.messages)
+            ? chat.messages
+                .filter(message =>
+                  message &&
+                  ["user", "assistant"].includes(message.role) &&
+                  typeof message.content === "string"
+                )
+                .map(message => ({
+                  role: message.role,
+                  content: message.content
+                }))
+            : []
+        }));
+
+      chats.splice(0, chats.length, ...restoredChats);
+
+      // Ibalik kung anong conversation yung huling binuksan
+      activeChatId = restoredChats.some(
+        chat => chat.id === savedState.activeChatId
+      )
+        ? savedState.activeChatId
+        : null;
+
+      // Rebuild yung Recents sidebar; yung latest chat ang nasa taas
+      recentChatsList.replaceChildren();
+
+      for (const chat of restoredChats) {
+        if (chat.messages.length > 0) {
+          addToRecents(chat);
+        }
+      }
+
+      renderActiveChat();
+
+    } catch (error) {
+      console.error("Hindi ma-restore yung chat history:", error);
+      renderActiveChat();
+    }
+  }
+
   function getActiveChat() {
     return chats.find(chat => chat.id === activeChatId);
   }
@@ -140,6 +242,7 @@
     messageList.appendChild(createMessageElement(role, content));
     setChatMode(true);
     scrollToBottom();
+    void saveChatState();
   }
 
  // THESE ARE THE FUNCTION FOR RECENTS, THE SIDEBAR BUTTONS, AND THE CHAT RENDERING tldr; sila yung renders
@@ -155,6 +258,7 @@
 
     button.addEventListener("click", () => {
       activeChatId = chat.id;
+      void saveChatState();
       renderActiveChat();
       showChatSection();
     });
@@ -185,8 +289,11 @@
     highlightActiveRecent();
   }
 
-  function startNewChat() {
+  async function startNewChat() {
+    await chatStorageReady;
+
     activeChatId = null;
+    await saveChatState();
 
     messageInput.value = "";
     messageInput.style.height = "auto";
@@ -219,6 +326,8 @@
   }
 
   async function sendChatMessage(text) {
+    await chatStorageReady;
+
     const message = text.trim();
 
     if (!message) return;
@@ -226,6 +335,7 @@
     if (!getActiveChat()) createChat();
 
     addMessage("user", message);
+    await saveChatState();
 
     messageInput.value = "";
     messageInput.style.height = "auto";
@@ -253,10 +363,12 @@
 
       loadingMessage.remove();
       addMessage("assistant", data.reply || "The AI returned an empty response.");
+      await saveChatState();
 
     } catch (error) {
       loadingMessage.remove();
       addMessage("assistant", `**Connection error:** ${error.message}`);
+      await saveChatState();
       console.error("BuildMate chat error:", error);
 
     } finally {
@@ -478,6 +590,8 @@
   }
  
   setupEvents();
+  chatStorageReady = restoreChatState();
+
   setupDictation();
   setupThemeToggle();
   setupOtherOption(ramSelect, customRamInput);
