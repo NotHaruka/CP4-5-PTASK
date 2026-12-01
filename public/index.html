@@ -165,6 +165,14 @@
                   <span class="quick-spec-label"><img class="sketch-asset" src="assets/icons/gpu.png" alt="">GPU</span>
                   <span class="quick-spec-value" id="quickGpuValue">Not entered</span>
                 </div>
+                <div class="quick-spec-row">
+                  <span class="quick-spec-label"><img class="sketch-asset" src="assets/hardware/motherboard.png" alt="">Motherboard</span>
+                  <span class="quick-spec-value" id="quickMotherboardValue">Not entered</span>
+                </div>
+                <div class="quick-spec-row">
+                  <span class="quick-spec-label"><img class="sketch-asset" src="assets/hardware/power-supply.png" alt="">Power Supply</span>
+                  <span class="quick-spec-value" id="quickPsuValue">Not entered</span>
+                </div>
               </div>
 
               <button class="quick-checker-link" id="quickCheckerButton" type="button">
@@ -187,7 +195,7 @@
                 <img class="sketch-asset checker-mascot" src="assets/mascot/think.png" alt="">
                 <h2>PC Hardware Checker</h2>
               </div>
-              <p>Enter your computer specifications to get an AI-powered assessment.</p>
+              <p>Enter your computer specifications to get an AI-powered assessment. Motherboard and power supply are optional if you do not know their models.</p>
             </div>
 
             <form class="checker-form" id="checkerForm">
@@ -237,6 +245,20 @@
                   <img class="sketch-asset" src="assets/icons/gpu.png" alt=""> Graphics Card (GPU)
                 </label>
                 <input id="gpuInput" type="text" placeholder="e.g. AMD Radeon RX 580 8 GB" required>
+              </div>
+
+              <div class="form-group">
+                <label for="motherboardInput">
+                  <img class="sketch-asset" src="assets/hardware/motherboard.png" alt=""> Motherboard
+                </label>
+                <input id="motherboardInput" type="text" maxlength="60" placeholder="e.g. MSI B550M PRO-VDH WIFI">
+              </div>
+
+              <div class="form-group">
+                <label for="psuInput">
+                  <img class="sketch-asset" src="assets/hardware/power-supply.png" alt=""> Power Supply (PSU)
+                </label>
+                <input id="psuInput" type="text" maxlength="60" placeholder="e.g. Corsair CV550 550W">
               </div>
 
               <button class="analyze-button" id="analyzeButton" type="button">Analyze My PC</button>
