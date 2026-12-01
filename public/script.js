@@ -710,7 +710,21 @@
     mobileMenuButton.addEventListener("click", () => sidebar.classList.toggle("open"));
 
     // Checker
-    const profileTrigger = $("#profileTrigger");\n    const profileMenu = $("#profileMenu");\n    profileTrigger.addEventListener("click", () => {\n      const isOpen = !profileMenu.hidden;\n      profileMenu.hidden = isOpen;\n      profileTrigger.setAttribute("aria-expanded", String(!isOpen));\n    });\n    document.addEventListener("click", event => {\n      if (!event.target.closest(".profile-menu-wrap")) {\n        profileMenu.hidden = true;\n        profileTrigger.setAttribute("aria-expanded", "false");\n      }\n    });\n\n    analyzeButton.addEventListener("click", analyzePc);
+    const profileTrigger = $("#profileTrigger");
+    const profileMenu = $("#profileMenu");
+    profileTrigger.addEventListener("click", () => {
+      const isOpen = !profileMenu.hidden;
+      profileMenu.hidden = isOpen;
+      profileTrigger.setAttribute("aria-expanded", String(!isOpen));
+    });
+    document.addEventListener("click", event => {
+      if (!event.target.closest(".profile-menu-wrap")) {
+        profileMenu.hidden = true;
+        profileTrigger.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    analyzeButton.addEventListener("click", analyzePc);
 
     // "Think" button
     thinkButton.addEventListener("click", () => {
