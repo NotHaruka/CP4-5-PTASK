@@ -181,9 +181,6 @@
     sidebar.inert = !open;
     sidebar.setAttribute("aria-hidden", String(!open));
     menuToggleButton.setAttribute("aria-expanded", String(open));
-    if (mobileMenuButton) {
-      mobileMenuButton.setAttribute("aria-expanded", String(open));
-    }
   }
 
   function openSidebar() {
