@@ -3633,3 +3633,280 @@ body.landing {
 .sidebar .sidebar-button.active::after {
   transition-delay: 0ms !important;
 }
+
+
+/* =========================================================
+   FINAL POLISH — HOME LINK, POPUPS, MENUS AND MICRO-MOTION
+   Firebase/auth deliberately remain out of scope.
+   ========================================================= */
+
+/* A predictable, compact credits popup on the landing page.
+   The old .tools-menu left:0 rule was stretching it across the viewport. */
+.landing .tools-menu.landing-credits-panel {
+  position: fixed !important;
+  top: auto !important;
+  right: 22px !important;
+  bottom: 74px !important;
+  left: auto !important;
+  display: block;
+  width: min(370px, calc(100vw - 44px)) !important;
+  min-width: 0 !important;
+  max-width: calc(100vw - 32px) !important;
+  max-height: min(70vh, 540px);
+  margin: 0 !important;
+  padding: 18px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  white-space: normal;
+}
+
+.landing .tools-menu.landing-credits-panel[hidden] {
+  display: none !important;
+}
+
+/* Return to the distinct BuildMate home / landing page from the chat. */
+.app-home-link {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  color: #ffffff;
+  text-decoration: none;
+  background: #202026;
+  border: 1px solid rgb(255 255 255 / 23%);
+  border-bottom: 2px solid #e51d2a;
+  border-radius: 2px;
+  transform: skewX(-7deg);
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 220ms ease;
+}
+
+.app-home-link > * {
+  transform: skewX(7deg);
+}
+
+.app-home-link span {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.app-home-link b {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .15em;
+}
+
+.app-home-link:hover,
+.app-home-link:focus-visible {
+  color: #ffffff;
+  background: #e51d2a;
+  border-color: #e51d2a;
+  transform: skewX(-7deg) translateY(-2px);
+}
+
+.app-home-link:active {
+  transform: skewX(-7deg) translateY(0) scale(.97);
+}
+
+/* Slightly slower white marker, then the red panel follows it. */
+.sidebar .sidebar-button::after {
+  transition: transform 140ms cubic-bezier(.2,.8,.2,1) 18ms !important;
+}
+
+.sidebar .sidebar-button:hover::before,
+.sidebar .sidebar-button:focus-visible::before,
+.sidebar .sidebar-button.active::before {
+  transition-delay: 155ms !important;
+}
+
+/* Consistent micro-interactions for controls across both app and landing page. */
+button,
+a,
+input,
+textarea,
+select {
+  transition:
+    color 170ms ease,
+    background-color 170ms ease,
+    border-color 170ms ease,
+    box-shadow 190ms ease,
+    transform 190ms ease;
+}
+
+button:active:not(:disabled),
+.landing a.cta-button:active {
+  transform: scale(.975);
+}
+
+.form-group input,
+.form-group select,
+#messageInput,
+.message-form {
+  transition:
+    border-color 180ms ease,
+    box-shadow 200ms ease,
+    background-color 180ms ease;
+}
+
+.form-group input:hover,
+.form-group select:hover {
+  border-color: var(--strong-border);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  box-shadow: 0 0 0 4px rgb(229 29 42 / 11%);
+}
+
+.form-group select {
+  cursor: pointer;
+}
+
+/* Popups enter with a short lift and settle; close behavior stays immediate. */
+@keyframes buildmatePopupIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.profile-menu:not([hidden]),
+.sidebar-about-panel:not([hidden]),
+.tools-menu:not([hidden]) {
+  transform-origin: top right;
+  animation: buildmatePopupIn 210ms cubic-bezier(.2,.8,.2,1) both;
+}
+
+.landing .tools-menu.landing-credits-panel:not([hidden]) {
+  animation: buildmatePopupIn 230ms cubic-bezier(.2,.8,.2,1) both;
+}
+
+/* Page-level transitions: chat, hardware checker and new message arrivals. */
+@keyframes buildmateSectionIn {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.workspace-layout:not([hidden]),
+.checker-section:not([hidden]) {
+  animation: buildmateSectionIn 260ms ease both;
+}
+
+@keyframes buildmateMessageIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.message {
+  animation: buildmateMessageIn 230ms ease both;
+}
+
+.message-content {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.message-content:hover {
+  box-shadow: 0 7px 20px rgb(0 0 0 / 5%);
+}
+
+.quick-pc-card,
+.checker-card,
+.card-grid .checker-card {
+  transition:
+    border-color 190ms ease,
+    box-shadow 210ms ease,
+    transform 210ms ease;
+}
+
+.quick-checker-link,
+.analyze-button,
+.send-button,
+.composer-button,
+.theme-choice,
+.sidebar-close-button,
+.menu-trigger,
+.profile-trigger,
+.about-button {
+  transition:
+    color 170ms ease,
+    background-color 170ms ease,
+    border-color 170ms ease,
+    box-shadow 190ms ease,
+    transform 190ms ease;
+}
+
+.recent-chat-row {
+  transition: background-color 150ms ease, transform 170ms ease;
+}
+
+.recent-chat-delete {
+  transition: color 150ms ease, background-color 150ms ease, opacity 150ms ease, transform 150ms ease;
+}
+
+.recent-chat-delete:hover {
+  transform: rotate(-5deg) scale(1.08);
+}
+
+/* Dropdowns/panels and home link remain usable on narrow screens. */
+@media (max-width: 760px) {
+  .app-home-link {
+    min-height: 36px;
+    gap: 4px;
+    padding: 0 8px;
+  }
+
+  .app-home-link b {
+    font-size: 9px;
+    letter-spacing: .08em;
+  }
+
+  .landing .tools-menu.landing-credits-panel {
+    right: 16px !important;
+    bottom: 66px !important;
+    width: min(370px, calc(100vw - 32px)) !important;
+    max-width: calc(100vw - 32px) !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-home-link {
+    padding: 0 7px;
+  }
+
+  .app-home-link span {
+    font-size: 16px;
+  }
+
+  .app-home-link b {
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  a,
+  input,
+  textarea,
+  select,
+  .message,
+  .workspace-layout,
+  .checker-section,
+  .profile-menu,
+  .sidebar-about-panel,
+  .tools-menu,
+  .landing .tools-menu.landing-credits-panel {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
