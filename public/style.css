@@ -2074,3 +2074,16 @@ body.landing {
     font-size: 23px;
   }
 }
+
+
+/* Final sizing fixes for the checker view and mobile header */
+.checker-section {
+  height: auto;
+  min-height: 0;
+}
+
+@media (max-width: 760px) {
+  .main-area {
+    padding-top: 58px;
+  }
+}
