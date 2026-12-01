@@ -9,7 +9,6 @@
   const recentCount = $("#recentCount");
   const newChatButton = $("#newChatButton");
   const sidebarCheckerButton = $("#sidebarCheckerButton");
-  const mobileMenuButton = $("#mobileMenuButton");
   const menuToggleButton = $("#menuToggleButton");
   const sidebarCloseButton = $("#sidebarCloseButton");
 
@@ -22,8 +21,6 @@
   const thinkButton = $("#thinkButton");
   const dictateButton = $("#dictateButton");
 
-  const lightThemeButton = $("#lightThemeButton");
-  const darkThemeButton = $("#darkThemeButton");
   const aboutButton = $("#aboutButton");
   const aboutPanel = $("#aboutPanel");
   const aboutCloseButton = $("#aboutCloseButton");
@@ -184,9 +181,6 @@
     sidebar.inert = !open;
     sidebar.setAttribute("aria-hidden", String(!open));
     menuToggleButton.setAttribute("aria-expanded", String(open));
-    if (mobileMenuButton) {
-      mobileMenuButton.setAttribute("aria-expanded", String(open));
-    }
   }
 
   function openSidebar() {
@@ -638,46 +632,6 @@
 
   // dark mode on!
 
-  function applyTheme(theme) {
-    const isDark = theme === "dark";
-
-    document.documentElement.dataset.theme = isDark ? "dark" : "light";
-    lightThemeButton.classList.toggle("active", !isDark);
-    darkThemeButton.classList.toggle("active", isDark);
-    lightThemeButton.setAttribute("aria-pressed", String(!isDark));
-    darkThemeButton.setAttribute("aria-pressed", String(isDark));
-  }
-
-  function setupThemeToggle() {
-    let savedTheme = "light";
-
-    try {
-      savedTheme = localStorage.getItem("buildmate-theme") || "light";
-    } catch {
-      // Continue with the default light theme if browser storage is unavailable.
-    }
-
-    applyTheme(savedTheme);
-
-    lightThemeButton.addEventListener("click", () => {
-      applyTheme("light");
-      try {
-        localStorage.setItem("buildmate-theme", "light");
-      } catch {
-        // Theme still works for the current page session.
-      }
-    });
-
-    darkThemeButton.addEventListener("click", () => {
-      applyTheme("dark");
-      try {
-        localStorage.setItem("buildmate-theme", "dark");
-      } catch {
-        // Theme still works for the current page session.
-      }
-    });
-  }
-
     // PARA SA DICTATION/AKA YUNG MIC BUTTON ETO YUNG NAGHAHANDLE SA PAGDICTATE NG USER, PAG NAGCLICK YUNG USER SA BUTTON, MAGOOPEN YUNG MIC, PAG MAY SINABING WORDS YUNG USER, ITO YUNG MAGAADD SA TEXTBOX
   function setupDictation() {
     dictateButton.addEventListener("click", () => {
@@ -746,10 +700,6 @@
       if (sidebar.classList.contains("open")) closeSidebar();
       else openSidebar();
     });
-    mobileMenuButton.addEventListener("click", () => {
-      if (sidebar.classList.contains("open")) closeSidebar();
-      else openSidebar();
-    });
     sidebarCloseButton.addEventListener("click", closeSidebar);
     sidebar.addEventListener("click", event => {
       if (event.target === sidebar) closeSidebar();
@@ -805,7 +755,6 @@
   chatStorageReady = restoreChatState();
 
   setupDictation();
-  setupThemeToggle();
   setupAboutPanel();
   setupQuickPcSummary();
   setupOtherOption(ramSelect, customRamInput);
