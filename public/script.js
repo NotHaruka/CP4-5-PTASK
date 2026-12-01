@@ -32,6 +32,8 @@
   const quickRamValue = $("#quickRamValue");
   const quickStorageValue = $("#quickStorageValue");
   const quickGpuValue = $("#quickGpuValue");
+  const quickMotherboardValue = $("#quickMotherboardValue");
+  const quickPsuValue = $("#quickPsuValue");
   const appPageTitle = $("#appPageTitle");
 
   const checkerSection = $("#checkerSection");
@@ -42,6 +44,8 @@
   const storageSelect = $("#storageSelect");
   const customStorageInput = $("#customStorageInput");
   const gpuInput = $("#gpuInput");
+  const motherboardInput = $("#motherboardInput");
+  const psuInput = $("#psuInput");
   const analyzeButton = $("#analyzeButton");
   const analysisResult = $("#analysisResult");
 
@@ -441,7 +445,8 @@
 
     const cpu = cpuInput.value.trim();
     const gpu = gpuInput.value.trim();
-
+    const motherboard = motherboardInput.value.trim();
+    const psu = psuInput.value.trim();
 
     const ram = ramSelect.value === "other"
       ? Number(customRamInput.value)
@@ -464,7 +469,7 @@
       const response = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cpu, ram, storage, gpu })
+        body: JSON.stringify({ cpu, ram, storage, gpu, motherboard, psu })
       });
 
       const data = await readJsonResponse(response);
@@ -513,18 +518,22 @@
       ? customStorageInput.value.trim()
       : storageSelect.value;
     const gpu = gpuInput.value.trim();
+    const motherboard = motherboardInput.value.trim();
+    const psu = psuInput.value.trim();
 
     quickCpuValue.textContent = cpu || "Not entered";
     quickRamValue.textContent = ram || "Not entered";
     quickStorageValue.textContent = storage || "Not entered";
     quickGpuValue.textContent = gpu || "Not entered";
+    quickMotherboardValue.textContent = motherboard || "Not entered";
+    quickPsuValue.textContent = psu || "Not entered";
 
-    const hasSpecs = Boolean(cpu || ram || storage || gpu);
+    const hasSpecs = Boolean(cpu || ram || storage || gpu || motherboard || psu);
     quickPcStatus.textContent = hasSpecs ? "Your entered specifications" : "No specs added";
   }
 
   function setupQuickPcSummary() {
-    [cpuInput, ramSelect, customRamInput, storageSelect, customStorageInput, gpuInput]
+    [cpuInput, ramSelect, customRamInput, storageSelect, customStorageInput, gpuInput, motherboardInput, psuInput]
       .forEach(input => {
         input.addEventListener("input", updateQuickPcSummary);
         input.addEventListener("change", updateQuickPcSummary);
