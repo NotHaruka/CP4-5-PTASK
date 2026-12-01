@@ -2087,3 +2087,8 @@ body.landing {
     padding-top: 58px;
   }
 }
+
+
+.brand span {
+  color: var(--accent);
+}
