@@ -12,7 +12,7 @@
     <div class="app">
       <aside class="sidebar" id="sidebar" aria-label="Main sidebar">
         <div class="sidebar-header">
-          <img class="brand-mascot pixel-sprite" src="assets/sprites/terminal.png" alt="">
+          <img class="brand-mascot sketch-asset" src="assets/mascot/wave.png" alt="">
           <div>
             <div class="brand">BuildMate <span>AI</span></div>
             <p class="brand-subtitle">PC Hardware Assistant</p>
@@ -22,7 +22,7 @@
         <nav class="sidebar-nav" aria-label="Main navigation">
           <button class="sidebar-button active" id="newChatButton" type="button">
             <span class="sidebar-button-icon">
-              <img class="pixel-sprite" src="assets/sprites/chat.png" alt="">
+              <img class="sketch-asset" src="assets/icons/chat.png" alt="">
             </span>
             <span>New Chat</span>
             <kbd class="shortcut-hint">Ctrl + N</kbd>
@@ -30,7 +30,7 @@
 
           <button class="sidebar-button" id="sidebarCheckerButton" type="button">
             <span class="sidebar-button-icon">
-              <img class="pixel-sprite" src="assets/sprites/settings.png" alt="">
+              <img class="sketch-asset" src="assets/icons/settings.png" alt="">
             </span>
             <span>PC Hardware</span>
           </button>
@@ -48,11 +48,11 @@
         <div class="sidebar-footer">
           <div class="theme-picker" role="group" aria-label="Color theme">
             <button class="theme-choice active" id="lightThemeButton" type="button" aria-pressed="true">
-              <img class="pixel-sprite" src="assets/sprites/lightmode.png" alt="">
+              <img class="sketch-asset" src="assets/icons/sun.png" alt="">
               <span>Light</span>
             </button>
             <button class="theme-choice" id="darkThemeButton" type="button" aria-pressed="false">
-              <img class="pixel-sprite" src="assets/sprites/darkmode.png" alt="">
+              <img class="sketch-asset" src="assets/icons/moon.png" alt="">
               <span>Dark</span>
             </button>
           </div>
@@ -83,16 +83,23 @@
       <main class="main-area">
         <div class="mobile-header">
           <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Open sidebar" aria-controls="sidebar">
-            <img class="pixel-sprite" src="assets/sprites/menu.png" alt="">
+            <span class="menu-lines" aria-hidden="true"></span>
           </button>
           <span>BuildMate AI</span>
         </div>
 
         <header class="app-topbar">
-          <div class="app-page-title">
-            <img class="topbar-icon pixel-sprite" src="assets/sprites/cpu.png" alt="">
+          <div class="topbar-leading">
+            <div class="window-controls" aria-hidden="true">
+              <span class="window-dot red"></span>
+              <span class="window-dot yellow"></span>
+              <span class="window-dot green"></span>
+            </div>
+            <div class="app-page-title">
+            <img class="topbar-icon sketch-asset" src="assets/icons/chip.png" alt="">
             <h1 id="appPageTitle">Hardware Assistant</h1>
-            <span class="connection-status"><span class="status-dot"></span>Ready</span>
+              <span class="connection-status"><span class="status-dot"></span>Ready</span>
+            </div>
           </div>
           <span class="topbar-caption">PC support workspace</span>
         </header>
@@ -100,7 +107,7 @@
         <div class="workspace-layout" id="workspaceLayout">
           <section class="chat-section welcome-mode" id="chatSection" aria-label="Hardware assistant chat">
             <div class="welcome-intro" id="welcomeIntro">
-              <img class="welcome-mascot pixel-sprite" src="assets/sprites/robot-wave.png" alt="BuildMate AI mascot">
+              <img class="welcome-mascot sketch-asset" src="assets/mascot/wave.png" alt="BuildMate AI mascot">
               <h2 class="welcome-title">How can we help with your PC?</h2>
               <p class="welcome-description">Ask about CPUs, GPUs, memory, storage, compatibility, or upgrades.</p>
             </div>
@@ -113,23 +120,17 @@
 
                 <div class="composer-buttons">
                   <button class="composer-button" id="thinkButton" type="button" aria-pressed="false">
-                    <img class="pixel-sprite" src="assets/sprites/robot-think.png" alt="">
+                    <img class="sketch-asset" src="assets/mascot/think.png" alt="">
                     <span>Think</span>
                   </button>
 
                   <button class="composer-button" id="dictateButton" type="button">
-                    <svg class="composer-ui-icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="9" y="2.5" width="6" height="12" rx="3"></rect>
-                    <path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3M9 21.5h6"></path>
-                  </svg>
+                    <img class="composer-image-icon sketch-asset" src="assets/icons/microphone.png" alt="">
                     <span>Dictate</span>
                   </button>
 
                   <button class="send-button" id="sendButton" type="submit" aria-label="Send message">
-                    <svg class="composer-send-icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M22 2 11 13"></path>
-                    <path d="m22 2-7 20-4-9-9-4 20-7Z"></path>
-                  </svg>
+                    <img class="composer-image-icon sketch-asset send-image-icon" src="assets/icons/send.png" alt="">
                   </button>
                 </div>
               </form>
@@ -140,7 +141,7 @@
           <aside class="quick-pc-panel" id="quickPcPanel" aria-label="Quick PC check">
             <section class="quick-pc-card">
               <div class="quick-panel-heading">
-                <div class="quick-heading-icon"><img class="pixel-sprite" src="assets/sprites/settings.png" alt=""></div>
+                <div class="quick-heading-icon"><img class="sketch-asset" src="assets/icons/settings.png" alt=""></div>
                 <div>
                   <h2>Quick PC Check</h2>
                   <p id="quickPcStatus">No specs added</p>
@@ -149,19 +150,19 @@
 
               <div class="quick-spec-list">
                 <div class="quick-spec-row">
-                  <span class="quick-spec-label"><img class="pixel-sprite" src="assets/sprites/cpu.png" alt="">CPU</span>
+                  <span class="quick-spec-label"><img class="sketch-asset" src="assets/icons/chip.png" alt="">CPU</span>
                   <span class="quick-spec-value" id="quickCpuValue">Not entered</span>
                 </div>
                 <div class="quick-spec-row">
-                  <span class="quick-spec-label"><img class="pixel-sprite" src="assets/sprites/ram.png" alt="">RAM</span>
+                  <span class="quick-spec-label"><img class="sketch-asset" src="assets/icons/ram.png" alt="">RAM</span>
                   <span class="quick-spec-value" id="quickRamValue">Not entered</span>
                 </div>
                 <div class="quick-spec-row">
-                  <span class="quick-spec-label"><img class="pixel-sprite" src="assets/sprites/ssd.png" alt="">Storage</span>
+                  <span class="quick-spec-label"><img class="sketch-asset" src="assets/icons/storage.png" alt="">Storage</span>
                   <span class="quick-spec-value" id="quickStorageValue">Not entered</span>
                 </div>
                 <div class="quick-spec-row">
-                  <span class="quick-spec-label"><img class="pixel-sprite" src="assets/sprites/gpu.png" alt="">GPU</span>
+                  <span class="quick-spec-label"><img class="sketch-asset" src="assets/icons/gpu.png" alt="">GPU</span>
                   <span class="quick-spec-value" id="quickGpuValue">Not entered</span>
                 </div>
               </div>
@@ -183,7 +184,7 @@
             <div class="checker-heading">
               <p class="section-label">BUILDMATE TOOLS</p>
               <div class="checker-title-row">
-                <img class="pixel-sprite checker-mascot" src="assets/sprites/robot-think.png" alt="">
+                <img class="sketch-asset checker-mascot" src="assets/mascot/think.png" alt="">
                 <h2>PC Hardware Checker</h2>
               </div>
               <p>Enter your computer specifications to get an AI-powered assessment.</p>
@@ -192,14 +193,14 @@
             <form class="checker-form" id="checkerForm">
               <div class="form-group">
                 <label for="cpuInput">
-                  <img class="pixel-sprite" src="assets/sprites/cpu.png" alt=""> Processor (CPU)
+                  <img class="sketch-asset" src="assets/icons/chip.png" alt=""> Processor (CPU)
                 </label>
                 <input id="cpuInput" type="text" placeholder="e.g. AMD Ryzen 5 5600G" required>
               </div>
 
               <div class="form-group">
                 <label for="ramSelect">
-                  <img class="pixel-sprite" src="assets/sprites/ram.png" alt=""> RAM
+                  <img class="sketch-asset" src="assets/icons/ram.png" alt=""> RAM
                 </label>
                 <select id="ramSelect" required>
                   <option value="">Select RAM</option>
@@ -215,7 +216,7 @@
 
               <div class="form-group">
                 <label for="storageSelect">
-                  <img class="pixel-sprite" src="assets/sprites/ssd.png" alt=""> Storage
+                  <img class="sketch-asset" src="assets/icons/storage.png" alt=""> Storage
                 </label>
                 <select id="storageSelect" required>
                   <option value="">Select storage</option>
@@ -233,7 +234,7 @@
 
               <div class="form-group">
                 <label for="gpuInput">
-                  <img class="pixel-sprite" src="assets/sprites/gpu.png" alt=""> Graphics Card (GPU)
+                  <img class="sketch-asset" src="assets/icons/gpu.png" alt=""> Graphics Card (GPU)
                 </label>
                 <input id="gpuInput" type="text" placeholder="e.g. AMD Radeon RX 580 8 GB" required>
               </div>
