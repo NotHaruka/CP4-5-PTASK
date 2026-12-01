@@ -363,10 +363,12 @@
 
       loadingMessage.remove();
       addMessage("assistant", data.reply || "The AI returned an empty response.");
+      await saveChatState();
 
     } catch (error) {
       loadingMessage.remove();
       addMessage("assistant", `**Connection error:** ${error.message}`);
+      await saveChatState();
       console.error("BuildMate chat error:", error);
 
     } finally {
