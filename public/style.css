@@ -3910,3 +3910,41 @@ button:active:not(:disabled),
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Final fix: landing Credits is an anchored button, never a full-width footer bar.
+   An older generic .about-button rule assigns width: 100%; override it explicitly. */
+.landing button.about-button#aboutButton {
+  position: fixed !important;
+  top: auto !important;
+  right: 22px !important;
+  bottom: 20px !important;
+  left: auto !important;
+  display: inline-flex !important;
+  width: max-content !important;
+  min-width: 0 !important;
+  max-width: calc(100vw - 32px) !important;
+  height: auto !important;
+  min-height: 42px;
+  flex: 0 0 auto !important;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 14px 0 10px;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.landing button.about-button#aboutButton .sketch-asset {
+  flex: 0 0 23px;
+  width: 23px;
+  height: 23px;
+}
+
+@media (max-width: 760px) {
+  .landing button.about-button#aboutButton {
+    right: 16px !important;
+    bottom: 16px !important;
+    max-width: calc(100vw - 32px) !important;
+  }
+}
