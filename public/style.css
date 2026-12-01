@@ -3614,3 +3614,22 @@ body.landing {
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* Let the white leading marker appear before the red hover fill. */
+.sidebar .sidebar-button::before {
+  transition-delay: 0ms !important;
+}
+.sidebar .sidebar-button:hover::before,
+.sidebar .sidebar-button:focus-visible::before,
+.sidebar .sidebar-button.active::before {
+  transition-delay: 115ms !important;
+}
+.sidebar .sidebar-button::after {
+  transition: transform 90ms ease !important;
+}
+.sidebar .sidebar-button:hover::after,
+.sidebar .sidebar-button:focus-visible::after,
+.sidebar .sidebar-button.active::after {
+  transition-delay: 0ms !important;
+}
