@@ -3975,3 +3975,19 @@ button:active:not(:disabled),
     transition-duration: .01ms !important;
   }
 }
+
+
+/* The footer now has a single utility action after removing theme switching. */
+.sidebar-footer {
+  justify-content: flex-end;
+}
+
+/* Match the top-right Guest label to the Persona-style profile panel. */
+.profile-trigger-name {
+  color: #ffffff;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
