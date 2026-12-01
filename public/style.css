@@ -4007,3 +4007,75 @@ button:active:not(:disabled),
     padding-top: 18px !important;
   }
 }
+
+
+/* Landing page only: restore the earlier bright paper background.
+   The assistant workspace and its permanent dark theme are intentionally unchanged. */
+.landing {
+  --landing-paper: #f1f1f2;
+  --landing-ink: #111115;
+  --landing-muted: #616168;
+  color: #171719;
+  background: #f1f1f2;
+}
+
+.landing .hero {
+  background: #f1f1f2;
+  border-bottom-color: #d7d7da;
+}
+
+.landing .hero .welcome-title {
+  color: #0b0b0e;
+}
+
+.landing .hero-sub {
+  color: #616168;
+}
+
+.landing .hero .welcome-mascot {
+  background: #ffffff;
+  border-color: #d5d5d8;
+}
+
+.landing .cta-bar {
+  background: #ffffff;
+  border-color: #d1d1d5;
+}
+
+.landing .cta-bar-text {
+  color: #77777d;
+}
+
+.landing .features {
+  color: #171719;
+}
+
+.landing .features-heading h2 {
+  color: #0b0b0e;
+}
+
+.landing .card-grid .checker-card {
+  color: #171719;
+  background: #ffffff;
+  border-color: #dedee1;
+  border-top-color: #ff2635;
+}
+
+.landing .card-grid .checker-card:hover {
+  background: #ffffff;
+  border-color: #bdbdc2;
+  border-top-color: #0b0b0e;
+  box-shadow: 0 14px 30px rgb(0 0 0 / 7%);
+}
+
+.landing .card-title-row h3 {
+  color: #0b0b0e;
+}
+
+.landing .card-grid p {
+  color: #66666c;
+}
+
+.landing .card-grid .checker-card::after {
+  color: #e8e8eb;
+}
