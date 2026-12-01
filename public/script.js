@@ -10,6 +10,8 @@
   const newChatButton = $("#newChatButton");
   const sidebarCheckerButton = $("#sidebarCheckerButton");
   const mobileMenuButton = $("#mobileMenuButton");
+  const menuToggleButton = $("#menuToggleButton");
+  const sidebarCloseButton = $("#sidebarCloseButton");
 
   const chatSection = $("#chatSection");
   const workspaceLayout = $("#workspaceLayout");
@@ -176,8 +178,25 @@
   }
 
 
+  function setMenuOpen(open) {
+    sidebar.classList.toggle("open", open);
+    document.body.classList.toggle("menu-open", open);
+    sidebar.inert = !open;
+    sidebar.setAttribute("aria-hidden", String(!open));
+    menuToggleButton.setAttribute("aria-expanded", String(open));
+    if (mobileMenuButton) {
+      mobileMenuButton.setAttribute("aria-expanded", String(open));
+    }
+  }
+
+  function openSidebar() {
+    setMenuOpen(true);
+    const firstItem = sidebar.querySelector(".sidebar-button");
+    if (firstItem) firstItem.focus();
+  }
+
   function closeSidebar() {
-    sidebar.classList.remove("open");
+    setMenuOpen(false);
   }
 
   function showChatSection() {
@@ -709,7 +728,12 @@
     // Sidebar
     newChatButton.addEventListener("click", startNewChat);
     sidebarCheckerButton.addEventListener("click", showCheckerSection);
-    mobileMenuButton.addEventListener("click", () => sidebar.classList.toggle("open"));
+    menuToggleButton.addEventListener("click", openSidebar);
+    mobileMenuButton.addEventListener("click", openSidebar);
+    sidebarCloseButton.addEventListener("click", closeSidebar);
+    sidebar.addEventListener("click", event => {
+      if (event.target === sidebar) closeSidebar();
+    });
 
     // Checker
     const profileTrigger = $("#profileTrigger");
