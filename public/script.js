@@ -268,7 +268,9 @@
     }
     messageBody.appendChild(contentBox);
 
-    const actions = document.createElement("div");\n    actions.className = "message-actions";\n\n    const copyButton = document.createElement("button");
+    const actions = document.createElement("div");
+    actions.className = "message-actions";
+    const copyButton = document.createElement("button");
     copyButton.type = "button";
     copyButton.className = "message-action-button";
     copyButton.textContent = "Copy";
@@ -741,7 +743,9 @@
       if (event.key === "Escape") {
         closeSidebar();
         aboutPanel.hidden = true;
-        aboutButton.setAttribute("aria-expanded", "false");\n        profileMenu.hidden = true;\n        profileTrigger.setAttribute("aria-expanded", "false");
+        aboutButton.setAttribute("aria-expanded", "false");
+        profileMenu.hidden = true;
+        profileTrigger.setAttribute("aria-expanded", "false");
       }
     });
   }
