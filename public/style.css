@@ -3237,7 +3237,7 @@ body.landing {
 
 .landing .about-panel {
   z-index: 16;
-  color: #25252a;
+  color: #3d3d3d;
   background: #ffffff;
   border: 1px solid #d4d4d8;
   border-bottom: 4px solid var(--landing-red);
