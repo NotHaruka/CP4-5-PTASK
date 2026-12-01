@@ -24,7 +24,6 @@
 }
 
 
-
 * {
   box-sizing: border-box;
 }
@@ -113,7 +112,6 @@ a {
   min-width: 0;
   height: 100%;
 }
-
 
 
 /* Sidebar */
@@ -461,21 +459,6 @@ a {
   border-radius: 12px;
   box-shadow: var(--shadow-panel);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 /* PC hardware checker */
@@ -1089,13 +1072,6 @@ body.landing {
   }
 
 
-
-
-
-
-
-
-
   .chat-section {
     padding: 74px 16px 16px;
   }
@@ -1351,13 +1327,6 @@ body.landing {
   padding: 13px 16px 14px;
   border-top: 1px solid var(--border-color);
 }
-
-
-
-
-
-
-
 
 
 .about-button {
@@ -1983,7 +1952,6 @@ body.landing {
 }
 
 
-
 /* ===== Monochrome sketch assets + window chrome ===== */
 
 .topbar-leading,
@@ -2060,7 +2028,6 @@ body.landing {
 }
 
 
-
 .menu-lines,
 .menu-lines::before,
 .menu-lines::after {
@@ -2071,9 +2038,6 @@ body.landing {
   border-radius: 2px;
 }
 
-.menu-lines {
-  position: relative;
-}
 
 .menu-lines::before,
 .menu-lines::after {
@@ -2157,29 +2121,6 @@ body.landing {
    BUILDMATE // CINEMATIC MENU THEME
    Original Persona 5-inspired visual language.
    ========================================================= */
-:root {
-  color-scheme: dark;
-  --page-bg: #101013;
-  --sidebar-bg: #050507;
-  --card-bg: #19191e;
-  --surface-muted: #25252b;
-  --bubble-bg: #2e171b;
-  --input-bg: #19191e;
-  --hover-bg: #302126;
-  --border-color: #37373e;
-  --strong-border: #6b6b73;
-  --text-color: #f1f1f2;
-  --heading-color: #ffffff;
-  --soft-text: #c1c1c7;
-  --faint-text: #898991;
-  --accent: #ff2635;
-  --accent-hover: #da1523;
-  --accent-soft: #401c22;
-  --success: #65c99a;
-  --shadow-soft: 0 8px 24px rgb(0 0 0 / 16%);
-  --shadow-panel: 0 18px 48px rgb(0 0 0 / 34%);
-}
-
 
 
 /* The old left rail becomes a full-screen animated command menu. */
@@ -2548,13 +2489,6 @@ body.landing {
 }
 
 
-
-
-
-
-
-
-
 .sidebar .about-button {
   position: static !important;
   right: auto !important;
@@ -2807,7 +2741,6 @@ body.landing {
   }
 
 
-
   .sidebar .about-button {
     min-height: 38px;
     padding: 0 10px;
@@ -2868,7 +2801,6 @@ body.landing {
     align-items: flex-start;
     flex-direction: column;
   }
-
 
 
   .app-page-title h1 {
