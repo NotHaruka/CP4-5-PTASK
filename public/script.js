@@ -18,11 +18,19 @@
   const thinkButton = $("#thinkButton");
   const dictateButton = $("#dictateButton");
 
-  const toolsMenu = $("#toolsMenu");
-  const toolsMenuButton = $("#toolsMenuButton");
-  const themeToggleButton = $("#themeToggleButton");
-  const themeToggleIcon = $("#themeToggleIcon");
-  const themeToggleLabel = $("#themeToggleLabel");
+  const lightThemeButton = $("#lightThemeButton");
+  const darkThemeButton = $("#darkThemeButton");
+  const aboutButton = $("#aboutButton");
+  const aboutPanel = $("#aboutPanel");
+  const aboutCloseButton = $("#aboutCloseButton");
+  const quickPcPanel = $("#quickPcPanel");
+  const quickCheckerButton = $("#quickCheckerButton");
+  const quickPcStatus = $("#quickPcStatus");
+  const quickCpuValue = $("#quickCpuValue");
+  const quickRamValue = $("#quickRamValue");
+  const quickStorageValue = $("#quickStorageValue");
+  const quickGpuValue = $("#quickGpuValue");
+  const appPageTitle = $("#appPageTitle");
 
   const checkerSection = $("#checkerSection");
   const checkerForm = $("#checkerForm");
@@ -165,21 +173,19 @@
     sidebar.classList.remove("open");
   }
 
-  function closeToolsMenu() {
-    toolsMenu.hidden = true;
-    toolsMenuButton.setAttribute("aria-expanded", "false");
-  }
-
   function showChatSection() {
     chatSection.hidden = false;
     checkerSection.hidden = true;
+    quickPcPanel.hidden = false;
+    appPageTitle.textContent = "Hardware Assistant";
     closeSidebar();
   }
 
   function showCheckerSection() {
     chatSection.hidden = true;
     checkerSection.hidden = false;
-    closeToolsMenu();
+    quickPcPanel.hidden = true;
+    appPageTitle.textContent = "PC Hardware Checker";
     closeSidebar();
   }
 
@@ -225,7 +231,50 @@
       contentBox.innerHTML = safeHtml;
     }
 
-    message.appendChild(contentBox);
+    const actions = document.createElement("div");
+    actions.className = "message-actions";
+
+    const helpfulButton = document.createElement("button");
+    helpfulButton.type = "button";
+    helpfulButton.className = "message-action-button";
+    helpfulButton.textContent = "Helpful";
+    helpfulButton.setAttribute("aria-pressed", "false");
+    helpfulButton.addEventListener("click", () => {
+      const selected = helpfulButton.getAttribute("aria-pressed") === "true";
+      helpfulButton.setAttribute("aria-pressed", String(!selected));
+      helpfulButton.classList.toggle("selected", !selected);
+    });
+
+    const notHelpfulButton = document.createElement("button");
+    notHelpfulButton.type = "button";
+    notHelpfulButton.className = "message-action-button";
+    notHelpfulButton.textContent = "Not helpful";
+    notHelpfulButton.setAttribute("aria-pressed", "false");
+    notHelpfulButton.addEventListener("click", () => {
+      const selected = notHelpfulButton.getAttribute("aria-pressed") === "true";
+      notHelpfulButton.setAttribute("aria-pressed", String(!selected));
+      notHelpfulButton.classList.toggle("selected", !selected);
+    });
+
+    const copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.className = "message-action-button";
+    copyButton.textContent = "Copy";
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(content);
+        copyButton.textContent = "Copied";
+        window.setTimeout(() => {
+          copyButton.textContent = "Copy";
+        }, 1400);
+      } catch (error) {
+        console.error("Unable to copy message:", error);
+        copyButton.textContent = "Copy unavailable";
+      }
+    });
+
+    actions.append(helpfulButton, notHelpfulButton, copyButton);
+    message.append(contentBox, actions);
     return message;
   }
 
@@ -448,17 +497,71 @@
     });
   }
 
+  // Ipakita lang sa Quick PC Check yung specs na talagang nilagay ng user.
+  function updateQuickPcSummary() {
+    const cpu = cpuInput.value.trim();
+    const ram = ramSelect.value === "other"
+      ? (customRamInput.value.trim() ? `${customRamInput.value.trim()} GB` : "")
+      : (ramSelect.value ? `${ramSelect.value} GB` : "");
+    const storage = storageSelect.value === "other"
+      ? customStorageInput.value.trim()
+      : storageSelect.value;
+    const gpu = gpuInput.value.trim();
+
+    quickCpuValue.textContent = cpu || "Not entered";
+    quickRamValue.textContent = ram || "Not entered";
+    quickStorageValue.textContent = storage || "Not entered";
+    quickGpuValue.textContent = gpu || "Not entered";
+
+    const hasSpecs = Boolean(cpu || ram || storage || gpu);
+    quickPcStatus.textContent = hasSpecs ? "Your entered specifications" : "No specs added";
+  }
+
+  function setupQuickPcSummary() {
+    [cpuInput, ramSelect, customRamInput, storageSelect, customStorageInput, gpuInput]
+      .forEach(input => {
+        input.addEventListener("input", updateQuickPcSummary);
+        input.addEventListener("change", updateQuickPcSummary);
+      });
+
+    updateQuickPcSummary();
+  }
+
+  function setupAboutPanel() {
+    function setAboutOpen(open) {
+      aboutPanel.hidden = !open;
+      aboutButton.setAttribute("aria-expanded", String(open));
+    }
+
+    aboutButton.addEventListener("click", () => {
+      setAboutOpen(aboutPanel.hidden);
+    });
+
+    aboutCloseButton.addEventListener("click", () => {
+      setAboutOpen(false);
+    });
+
+    document.addEventListener("click", event => {
+      if (
+        !aboutPanel.hidden &&
+        !aboutPanel.contains(event.target) &&
+        !aboutButton.contains(event.target)
+      ) {
+        setAboutOpen(false);
+      }
+    });
+  }
+
   // dark mode on!
 
   function applyTheme(theme) {
     const isDark = theme === "dark";
 
-    document.documentElement.dataset.theme = theme;
-    themeToggleButton.setAttribute("aria-pressed", String(isDark));
-    themeToggleLabel.textContent = isDark ? "Light mode" : "Dark mode";
-    themeToggleIcon.src = isDark
-  ? "assets/sprites/lightmode.png"
-  : "assets/sprites/darkmode.png";
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    lightThemeButton.classList.toggle("active", !isDark);
+    darkThemeButton.classList.toggle("active", isDark);
+    lightThemeButton.setAttribute("aria-pressed", String(!isDark));
+    darkThemeButton.setAttribute("aria-pressed", String(isDark));
   }
 
   function setupThemeToggle() {
@@ -467,21 +570,26 @@
     try {
       savedTheme = localStorage.getItem("buildmate-theme") || "light";
     } catch {
-      
+      // Continue with the default light theme if browser storage is unavailable.
     }
 
     applyTheme(savedTheme);
 
-    themeToggleButton.addEventListener("click", () => {
-      const newTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-
-      applyTheme(newTheme);
-      closeToolsMenu();
-
+    lightThemeButton.addEventListener("click", () => {
+      applyTheme("light");
       try {
-        localStorage.setItem("buildmate-theme", newTheme);
+        localStorage.setItem("buildmate-theme", "light");
       } catch {
-        
+        // Theme still works for the current page session.
+      }
+    });
+
+    darkThemeButton.addEventListener("click", () => {
+      applyTheme("dark");
+      try {
+        localStorage.setItem("buildmate-theme", "dark");
+      } catch {
+        // Theme still works for the current page session.
       }
     });
   }
@@ -562,29 +670,15 @@
       thinkButton.setAttribute("aria-pressed", String(thinkMode));
     });
 
-    // "+" menu
-    toolsMenuButton.addEventListener("click", () => {
-      const willOpen = toolsMenu.hidden;
+    // Open the PC checker from the right-hand Quick PC Check panel.
+    quickCheckerButton.addEventListener("click", showCheckerSection);
 
-      toolsMenu.hidden = !willOpen;
-      toolsMenuButton.setAttribute("aria-expanded", String(willOpen));
-    });
-
-    // Close the "+" menu pag nag click ka sa labas ng menu or sa labas ng button
-    document.addEventListener("click", event => {
-      const clickedInsideMenu = toolsMenu.contains(event.target);
-      const clickedMenuButton = toolsMenuButton.contains(event.target);
-
-      if (!clickedInsideMenu && !clickedMenuButton) {
-        closeToolsMenu();
-      }
-    });
-
-    // pindutin mo esc key para ma close yung tools menu and sidebar
+    // Pindutin ang Esc para isara ang sidebar at About panel.
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") {
-        closeToolsMenu();
         closeSidebar();
+        aboutPanel.hidden = true;
+        aboutButton.setAttribute("aria-expanded", "false");
       }
     });
   }
@@ -594,6 +688,8 @@
 
   setupDictation();
   setupThemeToggle();
+  setupAboutPanel();
+  setupQuickPcSummary();
   setupOtherOption(ramSelect, customRamInput);
   setupOtherOption(storageSelect, customStorageInput);
 
