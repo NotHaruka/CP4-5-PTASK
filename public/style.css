@@ -339,8 +339,8 @@ a {
 .message.assistant::before {
   content: "";
   display: block;
-  width: 29px;
-  height: 31px;
+  width: 34px;
+  height: 36px;
   margin: 0 0 8px;
   background: url("assets/mascot/working.png") center / contain no-repeat;
   image-rendering: auto;
@@ -702,8 +702,8 @@ a {
 .analysis-result:not(:empty)::before {
   content: "";
   display: block;
-  width: 34px;
-  height: 36px;
+  width: 38px;
+  height: 40px;
   margin-bottom: 10px;
   background: url("assets/mascot/celebrate.png") center / contain no-repeat;
   image-rendering: auto;
@@ -1715,8 +1715,8 @@ body.landing {
 }
 
 .message.assistant::before {
-  width: 29px;
-  height: 31px;
+  width: 34px;
+  height: 36px;
   margin-bottom: 8px;
 }
 
@@ -2172,8 +2172,8 @@ body.landing {
 
 .composer-image-icon {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   object-fit: contain;
 }
 
@@ -2221,121 +2221,7 @@ body.landing {
 .menu-lines::before { top: -6px; }
 .menu-lines::after { top: 6px; }
 
-/* Soft geometric shapes add character without competing with conversation text. */
-.main-area {
-  background-color: var(--page-bg);
-  background-image:
-    radial-gradient(circle at 18% 22%, rgb(112 151 190 / 10%) 0 7rem, transparent 7.1rem),
-    radial-gradient(circle at 78% 78%, rgb(112 151 190 / 8%) 0 10rem, transparent 10.1rem),
-    radial-gradient(circle at 92% 12%, rgb(190 202 218 / 15%) 0 4rem, transparent 4.1rem);
-}
-
-.workspace-layout {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background:
-    linear-gradient(135deg, transparent 0 74%, rgb(118 148 181 / 3%) 74% 74.2%, transparent 74.2%),
-    radial-gradient(ellipse at 20% 8%, rgb(112 151 190 / 7%), transparent 42%);
-}
-
-.workspace-layout::before {
-  position: absolute;
-  z-index: -1;
-  top: 25px;
-  right: 265px;
-  width: min(34vw, 360px);
-  height: min(34vw, 360px);
-  content: "";
-  background: url("assets/hardware/motherboard.png") center / contain no-repeat;
-  opacity: 0.055;
-  filter: grayscale(1);
-  pointer-events: none;
-  transform: rotate(7deg);
-}
-
-.workspace-layout::after {
-  position: absolute;
-  z-index: -1;
-  right: 29%;
-  bottom: -115px;
-  width: 255px;
-  height: 255px;
-  content: "";
-  border: 1px solid rgb(95 126 163 / 12%);
-  border-radius: 34%;
-  pointer-events: none;
-  transform: rotate(28deg);
-}
-
-.chat-section,
-.quick-pc-panel {
-  position: relative;
-  z-index: 1;
-}
-
-.quick-pc-panel {
-  overflow: hidden;
-  background: color-mix(in srgb, var(--page-bg) 92%, transparent);
-}
-
-.quick-pc-panel::after {
-  position: absolute;
-  right: -22px;
-  bottom: 8px;
-  width: 205px;
-  height: 150px;
-  content: "";
-  background: url("assets/hardware/gpu.png") center / contain no-repeat;
-  opacity: 0.09;
-  filter: grayscale(1);
-  pointer-events: none;
-}
-
-.quick-pc-card,
-.quick-tip {
-  position: relative;
-  z-index: 1;
-}
-
-.welcome-intro {
-  position: relative;
-}
-
-.welcome-intro::after {
-  position: absolute;
-  z-index: -1;
-  top: 50%;
-  left: 50%;
-  width: 310px;
-  height: 210px;
-  content: "";
-  background: url("assets/hardware/cpu.png") center / contain no-repeat;
-  opacity: 0.055;
-  filter: grayscale(1);
-  pointer-events: none;
-  transform: translate(-50%, -48%);
-}
-
-.checker-heading {
-  position: relative;
-  isolation: isolate;
-}
-
-.checker-heading::after {
-  position: absolute;
-  z-index: -1;
-  top: -15px;
-  right: 0;
-  width: 165px;
-  height: 145px;
-  content: "";
-  background: url("assets/hardware/motherboard.png") center / contain no-repeat;
-  opacity: 0.09;
-  filter: grayscale(1);
-  pointer-events: none;
-}
-
+/* Header spacing */
 .landing .topbar-brand-group {
   gap: 18px;
 }
@@ -2344,52 +2230,9 @@ body.landing {
   margin-right: 2px;
 }
 
-.landing .hero {
-  position: relative;
-  isolation: isolate;
-}
-
-.landing .hero::before {
-  position: absolute;
-  z-index: -1;
-  top: 5px;
-  left: 50%;
-  width: min(680px, 90vw);
-  height: 390px;
-  content: "";
-  background:
-    radial-gradient(circle at 16% 20%, rgb(112 151 190 / 12%) 0 5rem, transparent 5.1rem),
-    radial-gradient(circle at 82% 76%, rgb(112 151 190 / 10%) 0 7rem, transparent 7.1rem),
-    linear-gradient(135deg, transparent 0 48%, rgb(112 151 190 / 5%) 48% 48.3%, transparent 48.3%);
-  border-radius: 44% 56% 52% 48%;
-  pointer-events: none;
-  transform: translateX(-50%);
-}
-
-.landing .hero::after {
-  position: absolute;
-  z-index: -1;
-  top: 20px;
-  right: -85px;
-  width: 225px;
-  height: 185px;
-  content: "";
-  background: url("assets/hardware/gpu.png") center / contain no-repeat;
-  opacity: 0.07;
-  filter: grayscale(1);
-  pointer-events: none;
-}
-
-@media (max-width: 920px) {
-  .workspace-layout::before {
-    right: 18px;
-    width: 240px;
-    height: 240px;
-  }
-
-  .quick-pc-panel::after {
-    display: none;
-  }
+/* Slightly enlarge all monochrome sketch sprites without changing layout spacing. */
+.sketch-asset {
+  transform: scale(1.12);
 }
 
 @media (max-width: 760px) {
@@ -2412,24 +2255,6 @@ body.landing {
 
   .landing .topbar-brand-group {
     gap: 10px;
-  }
-
-  .landing .hero::after {
-    right: -36px;
-    width: 150px;
-    opacity: 0.045;
-  }
-
-  .workspace-layout::before {
-    width: 190px;
-    height: 190px;
-    opacity: 0.035;
-  }
-
-  .checker-heading::after {
-    width: 110px;
-    height: 100px;
-    opacity: 0.055;
   }
 }
 
