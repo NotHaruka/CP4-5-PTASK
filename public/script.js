@@ -201,7 +201,17 @@
     if (wasOpen) menuToggleButton.focus({ preventScroll: true });
   }
 
+  function setMenuSelection(selectedButton = null) {
+    [newChatButton, sidebarCheckerButton].forEach(button => {
+      const isSelected = button === selectedButton;
+      button.classList.toggle("active", isSelected);
+      if (isSelected) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+  }
+
   function showChatSection() {
+    setMenuSelection(getActiveChat() ? null : newChatButton);
     workspaceLayout.hidden = false;
     chatSection.hidden = false;
     checkerSection.hidden = true;
@@ -211,6 +221,7 @@
   }
 
   function showCheckerSection() {
+    setMenuSelection(sidebarCheckerButton);
     workspaceLayout.hidden = true;
     chatSection.hidden = true;
     checkerSection.hidden = false;
@@ -401,6 +412,7 @@
     }
 
     setChatMode(Boolean(chat) && chat.messages.length > 0);
+    setMenuSelection(chat ? null : newChatButton);
     scrollToBottom();
     highlightActiveRecent();
   }
@@ -772,6 +784,13 @@
 
     // Pindutin ang Esc para isara ang sidebar at About panel.
     document.addEventListener("keydown", event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "n" && !event.altKey) {
+        event.preventDefault();
+        closeSidebar();
+        void startNewChat();
+        return;
+      }
+
       if (event.key === "Escape") {
         closeSidebar();
         aboutPanel.hidden = true;
