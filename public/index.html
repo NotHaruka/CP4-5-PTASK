@@ -118,12 +118,18 @@
                   </button>
 
                   <button class="composer-button" id="dictateButton" type="button">
-                    <span class="composer-symbol" aria-hidden="true">♩</span>
+                    <svg class="composer-ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="9" y="2.5" width="6" height="12" rx="3"></rect>
+                    <path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3M9 21.5h6"></path>
+                  </svg>
                     <span>Dictate</span>
                   </button>
 
                   <button class="send-button" id="sendButton" type="submit" aria-label="Send message">
-                    <img class="pixel-sprite" src="assets/sprites/check.png" alt="">
+                    <svg class="composer-send-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M22 2 11 13"></path>
+                    <path d="m22 2-7 20-4-9-9-4 20-7Z"></path>
+                  </svg>
                   </button>
                 </div>
               </form>
