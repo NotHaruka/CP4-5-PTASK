@@ -2028,8 +2028,6 @@ body.landing {
 }
 
 
-.menu-lines::before { top: -6px; }
-.menu-lines::after { top: 6px; }
 
 /* Header spacing */
 .landing .topbar-brand-group {
