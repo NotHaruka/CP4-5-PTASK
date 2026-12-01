@@ -15,11 +15,6 @@ app.use(express.static(path.join(__dirname, "public"), { index: "landing.html" }
 const PORT = process.env.PORT || 3000;
 const MODEL = process.env.MODEL || "openrouter/free";
 
-// =====================================
-// RULES FOR THE AI
-// =====================================
-
-// Rules for the chat page
 const SYSTEM_PROMPT = `
 You are BuildMate AI, a friendly PC hardware assistant.
 
@@ -37,7 +32,7 @@ Never invent hardware specifications. Admit when you are unsure.
 Explain things in simple language and keep answers organized.
 `;
 
-// Rules for the PC Hardware Checker (the specs are sent separately as the user message)
+
 const ANALYSIS_PROMPT = `
 You are BuildMate AI, a professional PC hardware evaluator.
 You will analyze the computer specifications given by the user and evaluate
@@ -91,21 +86,12 @@ Check the input:
 const OFF_TOPIC_REPLY =
   "I can only help with PC hardware questions. Try asking about a CPU, GPU, RAM, storage or an upgrade.";
 
-// =====================================
-// SAFETY CHECKS
-// =====================================
 
-// Letters, numbers and basic symbols only, 2 to 60 characters
 const PART_PATTERN = /^[A-Za-z0-9 .,+\-\/()&']{2,60}$/;
 
-// True if the AI's answer looks like code or a file
 function looksLikeCode(text) {
   return /```|<html|<!doctype|<script/i.test(text);
 }
-
-// =====================================
-// PC HARDWARE CHECKER
-// =====================================
 
 app.post("/api/analyze", async (req, res) => {
   try {
@@ -195,10 +181,6 @@ app.post("/api/analyze", async (req, res) => {
     });
   }
 });
-
-// =====================================
-// CHAT
-// =====================================
 
 app.post("/api/chat", async (req, res) => {
   try {
