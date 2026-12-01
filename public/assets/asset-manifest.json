@@ -1,0 +1,289 @@
+[
+  {
+    "path": "decor/circuit-path.png",
+    "width": 449,
+    "height": 154,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "decor/circuit-traces.png",
+    "width": 456,
+    "height": 145,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "decor/diagonal-stripes.png",
+    "width": 291,
+    "height": 135,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "decor/honeycomb.png",
+    "width": 185,
+    "height": 146,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "decor/radar-rings.png",
+    "width": 172,
+    "height": 150,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "hardware/case-fan.png",
+    "width": 225,
+    "height": 232,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "hardware/cpu.png",
+    "width": 278,
+    "height": 241,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "hardware/gpu.png",
+    "width": 400,
+    "height": 294,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "hardware/keyboard.png",
+    "width": 261,
+    "height": 159,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "hardware/liquid-cooler.png",
+    "width": 326,
+    "height": 220,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "hardware/monitor.png",
+    "width": 288,
+    "height": 271,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "hardware/motherboard.png",
+    "width": 304,
+    "height": 307,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "hardware/mouse.png",
+    "width": 196,
+    "height": 183,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "hardware/nvme-ssd.png",
+    "width": 294,
+    "height": 215,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "hardware/pc-case.png",
+    "width": 276,
+    "height": 325,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "hardware/power-supply.png",
+    "width": 273,
+    "height": 208,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "hardware/ram.png",
+    "width": 341,
+    "height": 199,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/bulb.png",
+    "width": 77,
+    "height": 81,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/chat.png",
+    "width": 80,
+    "height": 75,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/check.png",
+    "width": 72,
+    "height": 72,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/chip.png",
+    "width": 84,
+    "height": 86,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/clock.png",
+    "width": 79,
+    "height": 79,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/close.png",
+    "width": 72,
+    "height": 71,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/document.png",
+    "width": 67,
+    "height": 75,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/folder.png",
+    "width": 71,
+    "height": 74,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/gpu.png",
+    "width": 104,
+    "height": 77,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/info.png",
+    "width": 73,
+    "height": 73,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/laptop.png",
+    "width": 102,
+    "height": 79,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/microphone.png",
+    "width": 64,
+    "height": 80,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/moon.png",
+    "width": 75,
+    "height": 76,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/ram.png",
+    "width": 105,
+    "height": 84,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/refresh.png",
+    "width": 69,
+    "height": 71,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/send.png",
+    "width": 81,
+    "height": 77,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/settings.png",
+    "width": 81,
+    "height": 81,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/storage.png",
+    "width": 94,
+    "height": 81,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/sun.png",
+    "width": 79,
+    "height": 79,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "icons/warning.png",
+    "width": 77,
+    "height": 71,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "mascot/celebrate.png",
+    "width": 225,
+    "height": 262,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "mascot/think.png",
+    "width": 185,
+    "height": 254,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "mascot/wave.png",
+    "width": 197,
+    "height": 292,
+    "transparent": true,
+    "grayscale_only": true
+  },
+  {
+    "path": "mascot/working.png",
+    "width": 196,
+    "height": 231,
+    "transparent": true,
+    "grayscale_only": true
+  }
+]
