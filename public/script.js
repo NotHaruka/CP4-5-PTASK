@@ -146,7 +146,7 @@
 
       for (const chat of restoredChats) {
         if (chat.messages.length > 0) {
-          addToRecents(chat);
+          renderRecents();
         }
       }
 
@@ -268,32 +268,7 @@
     }
     messageBody.appendChild(contentBox);
 
-    const actions = document.createElement("div");
-    actions.className = "message-actions";
-
-    const helpfulButton = document.createElement("button");
-    helpfulButton.type = "button";
-    helpfulButton.className = "message-action-button";
-    helpfulButton.textContent = "Helpful";
-    helpfulButton.setAttribute("aria-pressed", "false");
-    helpfulButton.addEventListener("click", () => {
-      const selected = helpfulButton.getAttribute("aria-pressed") === "true";
-      helpfulButton.setAttribute("aria-pressed", String(!selected));
-      helpfulButton.classList.toggle("selected", !selected);
-    });
-
-    const notHelpfulButton = document.createElement("button");
-    notHelpfulButton.type = "button";
-    notHelpfulButton.className = "message-action-button";
-    notHelpfulButton.textContent = "Not helpful";
-    notHelpfulButton.setAttribute("aria-pressed", "false");
-    notHelpfulButton.addEventListener("click", () => {
-      const selected = notHelpfulButton.getAttribute("aria-pressed") === "true";
-      notHelpfulButton.setAttribute("aria-pressed", String(!selected));
-      notHelpfulButton.classList.toggle("selected", !selected);
-    });
-
-    const copyButton = document.createElement("button");
+    const actions = document.createElement("div");\n    actions.className = "message-actions";\n\n    const copyButton = document.createElement("button");
     copyButton.type = "button";
     copyButton.className = "message-action-button";
     copyButton.textContent = "Copy";
@@ -310,7 +285,7 @@
       }
     });
 
-    actions.append(helpfulButton, notHelpfulButton, copyButton);
+    actions.append(copyButton);
     messageBody.appendChild(actions);
     message.append(profile, messageBody);
     return message;
@@ -334,34 +309,64 @@
 
  // THESE ARE THE FUNCTION FOR RECENTS, THE SIDEBAR BUTTONS, AND THE CHAT RENDERING tldr; sila yung renders
 
-  function addToRecents(chat) {
-    const button = document.createElement("button");
+  function renderRecents() {
+    recentChatsList.replaceChildren();
+    const visibleChats = [...chats].filter(chat => chat.messages.length > 0).reverse();
+    recentCount.textContent = String(visibleChats.length);
+    const empty = $("#recentEmpty");
+    if (empty) empty.hidden = visibleChats.length > 0;
 
-    button.type = "button";
-    button.className = "recent-chat-button";
-    button.textContent = chat.title;
-    button.title = chat.title;
-    button.dataset.chatId = chat.id;
+    for (const chat of visibleChats) {
+      const row = document.createElement("div");
+      row.className = "recent-chat-row";
 
-    button.addEventListener("click", () => {
-      activeChatId = chat.id;
-      void saveChatState();
-      renderActiveChat();
-      showChatSection();
-    });
+      const openButton = document.createElement("button");
+      openButton.type = "button";
+      openButton.className = "recent-chat-button";
+      openButton.textContent = chat.title;
+      openButton.title = chat.title;
+      openButton.dataset.chatId = chat.id;
+      openButton.addEventListener("click", () => {
+        activeChatId = chat.id;
+        void saveChatState();
+        renderActiveChat();
+        showChatSection();
+      });
 
-    recentChatsList.prepend(button);
-    recentCount.textContent = String(recentChatsList.children.length);
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "recent-chat-delete";
+      deleteButton.title = "Delete conversation";
+      deleteButton.setAttribute("aria-label", `Delete conversation: ${chat.title}`);
+      deleteButton.textContent = "×";
+      deleteButton.addEventListener("click", event => {
+        event.stopPropagation();
+        if (!window.confirm(`Delete “${chat.title}”? This cannot be undone.`)) return;
+        const index = chats.findIndex(item => item.id === chat.id);
+        if (index !== -1) chats.splice(index, 1);
+        if (activeChatId === chat.id) activeChatId = null;
+        renderRecents();
+        renderActiveChat();
+        void saveChatState();
+      });
+
+      row.append(openButton, deleteButton);
+      recentChatsList.appendChild(row);
+    }
     highlightActiveRecent();
   }
 
+  function addToRecents(chat) {
+    renderRecents();
+  }
+
   function highlightActiveRecent() {
-    for (const button of recentChatsList.children) {
+    for (const button of recentChatsList.querySelectorAll(".recent-chat-button")) {
       button.classList.toggle("active", button.dataset.chatId === activeChatId);
     }
   }
 
-  function renderActiveChat() {
+    function renderActiveChat() {
     messageList.replaceChildren();
 
     const chat = getActiveChat();
@@ -705,7 +710,7 @@
     mobileMenuButton.addEventListener("click", () => sidebar.classList.toggle("open"));
 
     // Checker
-    analyzeButton.addEventListener("click", analyzePc);
+    const profileTrigger = $("#profileTrigger");\n    const profileMenu = $("#profileMenu");\n    profileTrigger.addEventListener("click", () => {\n      const isOpen = !profileMenu.hidden;\n      profileMenu.hidden = isOpen;\n      profileTrigger.setAttribute("aria-expanded", String(!isOpen));\n    });\n    document.addEventListener("click", event => {\n      if (!event.target.closest(".profile-menu-wrap")) {\n        profileMenu.hidden = true;\n        profileTrigger.setAttribute("aria-expanded", "false");\n      }\n    });\n\n    analyzeButton.addEventListener("click", analyzePc);
 
     // "Think" button
     thinkButton.addEventListener("click", () => {
@@ -722,7 +727,7 @@
       if (event.key === "Escape") {
         closeSidebar();
         aboutPanel.hidden = true;
-        aboutButton.setAttribute("aria-expanded", "false");
+        aboutButton.setAttribute("aria-expanded", "false");\n        profileMenu.hidden = true;\n        profileTrigger.setAttribute("aria-expanded", "false");
       }
     });
   }
