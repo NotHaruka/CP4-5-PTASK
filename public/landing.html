@@ -9,10 +9,17 @@
 
   <body class="landing">
     <header class="topbar">
+      <div class="topbar-brand-group">
+        <div class="window-controls" aria-hidden="true">
+          <span class="window-dot red"></span>
+          <span class="window-dot yellow"></span>
+          <span class="window-dot green"></span>
+        </div>
       <a class="brand-link" href="landing.html" aria-label="BuildMate AI home">
-        <img class="brand-mascot pixel-sprite" src="assets/sprites/terminal.png" alt="">
-        <div class="brand">BuildMate AI</div>
+        <img class="brand-mascot sketch-asset" src="assets/mascot/wave.png" alt="">
+        <div class="brand">BuildMate <span>AI</span></div>
       </a>
+      </div>
       <nav class="landing-nav" aria-label="Main navigation">
         <a href="#features">Features</a>
         <a href="index.html">Open assistant</a>
@@ -21,7 +28,7 @@
 
     <main>
       <section class="hero">
-        <img class="welcome-mascot pixel-sprite" src="assets/sprites/robot-wave.png" alt="BuildMate AI mascot">
+        <img class="welcome-mascot sketch-asset" src="assets/mascot/wave.png" alt="BuildMate AI mascot">
         <p class="section-label">YOUR PC HARDWARE ASSISTANT</p>
         <h1 class="welcome-title">Where should we begin?</h1>
         <p class="hero-sub">
@@ -32,7 +39,7 @@
         <a class="message-form cta-bar" href="index.html" aria-label="Open assistant with BuildMate AI">
           <span class="cta-bar-text">Ask a question about your PC</span>
           <span class="analyze-button cta-button">
-            <img class="pixel-sprite" src="assets/sprites/chat.png" alt="">
+            <img class="sketch-asset" src="assets/icons/chat.png" alt="">
             Start chatting
           </span>
         </a>
@@ -48,7 +55,7 @@
         <div class="card-grid">
           <article class="checker-card">
             <div class="card-title-row">
-              <img class="pixel-sprite" src="assets/sprites/chat.png" alt="">
+              <img class="sketch-asset" src="assets/icons/chat.png" alt="">
               <h3>Chat about hardware</h3>
             </div>
             <p>Compare parts, ask about compatibility, and get answers in plain language.</p>
@@ -56,7 +63,7 @@
 
           <article class="checker-card">
             <div class="card-title-row">
-              <img class="pixel-sprite" src="assets/sprites/settings.png" alt="">
+              <img class="sketch-asset" src="assets/icons/settings.png" alt="">
               <h3>PC Hardware Checker</h3>
             </div>
             <p>Enter your CPU, RAM, storage and GPU to get an AI-powered assessment of your machine.</p>
@@ -64,7 +71,7 @@
 
           <article class="checker-card">
             <div class="card-title-row">
-              <img class="pixel-sprite" src="assets/sprites/cpu.png" alt="">
+              <img class="sketch-asset" src="assets/icons/chip.png" alt="">
               <h3>Programming and gaming</h3>
             </div>
             <p>Find out whether your setup can handle your code editor, your compiler or your favorite games.</p>
@@ -72,7 +79,7 @@
 
           <article class="checker-card">
             <div class="card-title-row">
-              <img class="pixel-sprite" src="assets/sprites/gpu.png" alt="">
+              <img class="sketch-asset" src="assets/icons/gpu.png" alt="">
               <h3>Upgrade advice</h3>
             </div>
             <p>Practical recommendations on what to upgrade first, without inventing specs.</p>
@@ -81,10 +88,10 @@
       </section>
 
       <section class="closing">
-        <img class="checker-mascot pixel-sprite" src="assets/sprites/robot-happy.png" alt="">
+        <img class="checker-mascot sketch-asset" src="assets/mascot/celebrate.png" alt="">
         <h2>Get a clearer picture of your PC</h2>
         <a class="analyze-button cta-button" href="index.html">
-          <img class="pixel-sprite" src="assets/sprites/check.png" alt="">
+          <img class="sketch-asset" src="assets/icons/check.png" alt="">
           Launch BuildMate AI
         </a>
       </section>
@@ -94,7 +101,7 @@
     <div class="tools-menu about-panel" id="aboutPanel" hidden>
         <div class="tools-menu-header">
             <h2>About / Credits</h2>
-            <img class="pixel-sprite" src="assets/sprites/robot-idle.png" alt="">
+            <img class="sketch-asset" src="assets/mascot/working.png" alt="">
         </div>
     
         <p>BuildMate AI is a free, open-source project that uses OpenRouter's Free API to provide information about PC hardware. It is designed to help users understand their computer's capabilities and make informed decisions about upgrades.</p>
@@ -114,7 +121,7 @@
         </p>
       </div>
       <button class="about-button" id="aboutButton" type="button" aria-expanded="false" aria-controls="aboutPanel">
-        <img class="pixel-sprite" src="assets/sprites/folder.png" alt="">
+        <img class="sketch-asset" src="assets/icons/folder.png" alt="">
         <span>About / Credits</span>
       </button>
 
