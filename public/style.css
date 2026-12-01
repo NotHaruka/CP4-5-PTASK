@@ -3991,3 +3991,19 @@ button:active:not(:disabled),
   letter-spacing: .1em;
   text-transform: uppercase;
 }
+
+
+/* The app no longer has a mobile masthead above the main header. */
+@media (max-width: 760px) {
+  .chat-section {
+    padding: 18px 14px 14px !important;
+  }
+
+  .chat-section.chat-mode {
+    padding-top: 14px !important;
+  }
+
+  .checker-section {
+    padding-top: 18px !important;
+  }
+}
