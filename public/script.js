@@ -196,7 +196,9 @@
   }
 
   function closeSidebar() {
+    const wasOpen = sidebar.classList.contains("open");
     setMenuOpen(false);
+    if (wasOpen) menuToggleButton.focus({ preventScroll: true });
   }
 
   function showChatSection() {
@@ -728,8 +730,14 @@
     // Sidebar
     newChatButton.addEventListener("click", startNewChat);
     sidebarCheckerButton.addEventListener("click", showCheckerSection);
-    menuToggleButton.addEventListener("click", openSidebar);
-    mobileMenuButton.addEventListener("click", openSidebar);
+    menuToggleButton.addEventListener("click", () => {
+      if (sidebar.classList.contains("open")) closeSidebar();
+      else openSidebar();
+    });
+    mobileMenuButton.addEventListener("click", () => {
+      if (sidebar.classList.contains("open")) closeSidebar();
+      else openSidebar();
+    });
     sidebarCloseButton.addEventListener("click", closeSidebar);
     sidebar.addEventListener("click", event => {
       if (event.target === sidebar) closeSidebar();
