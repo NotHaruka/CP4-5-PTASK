@@ -1,7 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title>BuildMate AI</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="BuildMate AI helps you understand PC hardware, compatibility, upgrades, programming, and gaming performance.">
+    <title>BuildMate AI — Hardware Assistant</title>
     <link rel="stylesheet" href="style.css">
   </head>
 
@@ -9,7 +12,7 @@
     <div class="app">
 
       <!-- Sidebar!!RAGHH!! -->
-      <aside class="sidebar" id="sidebar">
+      <aside class="sidebar" id="sidebar" aria-label="Main sidebar">
         <div class="sidebar-header">
           <img class="brand-mascot pixel-sprite" src="assets/sprites/terminal.png" alt="">
           <div class="brand">BuildMate AI</div>
@@ -48,7 +51,7 @@
         </div>
 
       <!--THIS IS WHERE THE CHAT SECTION IS, well the structure -->
-        <section class="chat-section welcome-mode" id="chatSection">
+        <section class="chat-section welcome-mode" id="chatSection" aria-label="Hardware assistant chat">
           <img class="welcome-mascot pixel-sprite" src="assets/sprites/robot-wave.png" alt="BuildMate AI mascot">
           <h1 class="welcome-title">Where should we begin?</h1>
 
@@ -97,7 +100,7 @@
         </section>
 
         <!-- Structure of hardware checker -->
-        <section class="checker-section" id="checkerSection" hidden>
+        <section class="checker-section" id="checkerSection" aria-label="PC hardware checker" hidden>
           <div class="checker-card">
             <div class="checker-heading">
               <p class="section-label">BUILDMATE TOOLS</p>
