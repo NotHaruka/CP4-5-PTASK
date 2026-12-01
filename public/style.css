@@ -1,58 +1,71 @@
-@font-face {
-  font-family: "Pixelated Elegance";
-  src: url("assets/fonts/PixelatedEleganceRegular-ovawB.ttf") format("truetype");
-  font-display: swap;
-}
-
-/* eto yung mga color variables na ginagamit sa buong app, para madali lang palitan yung theme 
-  its for ano light mode
-*/
+/* BuildMate AI — clean, readable interface */
 
 :root {
-  --page-bg: #fafafa;
-  --sidebar-bg: #f1f1f1;
+  color-scheme: light;
+  --page-bg: #f7f8fa;
+  --sidebar-bg: #f0f3f7;
   --card-bg: #ffffff;
-  --bubble-bg: #eeeeee;      /* your messages, the message box, code blocks */
-  --input-bg: #fafafa;
-  --hover-bg: #e0e0e0;
-  --border-color: #e5e5e5;
-  --strong-border: #c8c8c8;
-  --text-color: #242424;
-  --heading-color: #171717;
-  --soft-text: #555555;
-  --faint-text: #858585;
+  --surface-muted: #f4f6f9;
+  --bubble-bg: #e9f1fb;
+  --input-bg: #ffffff;
+  --hover-bg: #e6ebf2;
+  --border-color: #dce2ea;
+  --strong-border: #aab8ca;
+  --text-color: #263244;
+  --heading-color: #172235;
+  --soft-text: #58677b;
+  --faint-text: #78869a;
+  --accent: #315f91;
+  --accent-hover: #254d78;
+  --accent-soft: #e3edf9;
+  --success: #25865c;
+  --shadow-soft: 0 8px 24px rgb(30 45 65 / 6%);
+  --shadow-panel: 0 18px 48px rgb(30 45 65 / 14%);
 }
-
-/* eto for dark mode */
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page-bg: #171717;
-  --sidebar-bg: #202020;
-  --card-bg: #222222;
-  --bubble-bg: #303030;
-  --input-bg: #303030;
-  --hover-bg: #404040;
-  --border-color: #414141;
-  --strong-border: #666666;
-  --text-color: #eeeeee;
-  --heading-color: #eeeeee;
-  --soft-text: #bbbbbb;
-  --faint-text: #999999;
+  --page-bg: #171d27;
+  --sidebar-bg: #1d2633;
+  --card-bg: #222d3b;
+  --surface-muted: #283444;
+  --bubble-bg: #2c4058;
+  --input-bg: #222d3b;
+  --hover-bg: #303e50;
+  --border-color: #354457;
+  --strong-border: #64758b;
+  --text-color: #e5ebf3;
+  --heading-color: #f4f7fb;
+  --soft-text: #b7c2d0;
+  --faint-text: #8f9daf;
+  --accent: #79a9dc;
+  --accent-hover: #94bce7;
+  --accent-soft: #2d4056;
+  --success: #65c99a;
+  --shadow-soft: 0 8px 24px rgb(0 0 0 / 12%);
+  --shadow-panel: 0 18px 48px rgb(0 0 0 / 28%);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
-  height: 100dvh;
   min-width: 320px;
+  height: 100dvh;
   overflow: hidden;
-  font-family: "Pixelated Elegance", monospace;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
   color: var(--text-color);
   background: var(--page-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 button,
@@ -63,52 +76,53 @@ select {
 }
 
 button {
+  color: inherit;
   cursor: pointer;
 }
 
+a {
+  color: var(--accent);
+}
+
 :focus-visible {
-  outline: 2px solid var(--strong-border);
-  outline-offset: 2.5px;
+  outline: 3px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  outline-offset: 3px;
 }
 
 [hidden] {
   display: none !important;
 }
 
-/* eto yung mga sprite images na ginagamit sa app, like yung robot icon sa chat messages */
-.theme-button .pixel-sprite {
-  width: 40px;
-  height: 40px;
-}
-
 .pixel-sprite {
-  width: 50px;
-  height: 50px;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
   image-rendering: pixelated;
   vertical-align: middle;
+  flex: 0 0 auto;
 }
 
 .brand-mascot {
   width: 42px;
-  height: 50px;
-  margin-right: 12px;
+  height: 46px;
+  margin-right: 10px;
 }
 
 .welcome-mascot {
-  width: 102px;
-  height: 118px;
+  width: 76px;
+  height: 82px;
   margin-bottom: 18px;
 }
 
 .checker-mascot {
-  width: 68px;
-  height: 75px;
+  width: 44px;
+  height: 48px;
 }
 
- /* basically layout page */
+/* Main application layout */
 .app {
   display: flex;
+  width: 100%;
   height: 100%;
 }
 
@@ -117,18 +131,20 @@ button {
   display: flex;
   flex: 1;
   min-width: 0;
+  height: 100%;
 }
 
 .mobile-header {
   display: none;
 }
 
- /* sidebar literal */
+/* Sidebar */
 .sidebar {
   display: flex;
-  flex: 0 0 331px;
+  flex: 0 0 272px;
   flex-direction: column;
-  padding: 28px 20px;
+  min-width: 0;
+  padding: 24px 16px 18px;
   background: var(--sidebar-bg);
   border-right: 1px solid var(--border-color);
 }
@@ -136,79 +152,101 @@ button {
 .sidebar-header {
   display: flex;
   align-items: center;
-  margin: 0 5px 50px;
+  min-height: 54px;
+  margin: 0 8px 30px;
 }
 
 .brand {
-  font-size: 25px;
-  letter-spacing: -0.8px;
   color: var(--heading-color);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
 }
 
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
 }
 
 .sidebar-button {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   width: 100%;
-  min-height: 58px;
-  padding: 10px 12px;
+  min-height: 46px;
+  padding: 9px 12px;
   color: var(--text-color);
-  font-size: 18px;
+  font-size: 14px;
+  font-weight: 550;
   text-align: left;
   background: transparent;
-  border: 0;
-  border-radius: 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  transition: background 150ms ease, border-color 150ms ease;
 }
 
 .sidebar-button:hover {
   background: var(--hover-bg);
 }
 
+.sidebar-button:first-child {
+  color: #ffffff;
+  background: var(--accent);
+}
+
+.sidebar-button:first-child:hover {
+  background: var(--accent-hover);
+}
+
 .sidebar-button-icon {
   display: inline-flex;
-  flex: 0 0 40px;
+  flex: 0 0 24px;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 24px;
+  height: 24px;
+}
+
+.sidebar-button-icon .pixel-sprite {
+  width: 23px;
+  height: 23px;
 }
 
 .recent-chats-section {
-  margin: 50px 5px 0;
+  min-height: 0;
+  margin: 28px 2px 0;
+  overflow-y: auto;
 }
 
 .recent-chats-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--text-color);
+  margin: 0 8px 10px;
+  color: var(--faint-text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
 }
 
 .recent-chats-list {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  margin-top: 12px;
+  gap: 3px;
 }
 
 .recent-chat-button {
   width: 100%;
-  padding: 10px 11px;
+  min-height: 39px;
+  padding: 8px 10px;
   overflow: hidden;
   color: var(--soft-text);
-  font-size: 15px;
+  font-size: 13px;
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
   background: transparent;
-  border: 0;
-  border-radius: 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
 }
 
 .recent-chat-button:hover,
@@ -217,35 +255,38 @@ button {
   background: var(--hover-bg);
 }
 
- /* chat section */
+.recent-chat-button.active {
+  border-color: var(--border-color);
+}
+
+/* Chat workspace */
 .chat-section {
   display: flex;
   flex: 1;
   flex-direction: column;
+  align-items: center;
   min-width: 0;
-  padding: 50px 42px 22px;
+  height: 100%;
+  padding: 30px 34px 18px;
 }
 
-/* Welcome screen lahat naka center, mascot and title */
 .chat-section.welcome-mode {
-  align-items: center;
   justify-content: center;
 }
 
-/* Chat screen: para yung messages nasa taas and yung chatbox nasa baba */
 .chat-section.chat-mode {
-  align-items: center;
   justify-content: flex-end;
-  padding-top: 30px;
+  padding-top: 26px;
 }
 
 .welcome-title {
-  margin: 0 0 50px;
-  font-size: 25px;
-  font-weight: 400;
-  letter-spacing: -0.9px;
-  text-align: center;
+  margin: 0 0 12px;
   color: var(--heading-color);
+  font-size: clamp(27px, 3vw, 36px);
+  font-weight: 650;
+  letter-spacing: -1.1px;
+  line-height: 1.2;
+  text-align: center;
 }
 
 .chat-section.chat-mode .welcome-title,
@@ -257,11 +298,12 @@ button {
   display: none;
   flex: 1;
   flex-direction: column;
-  gap: 28px;
-  width: min(1025px, 100%);
-  padding: 25px 10px 50px;
+  gap: 22px;
+  width: min(820px, 100%);
+  padding: 18px 8px 30px;
   overflow-y: auto;
   scrollbar-width: thin;
+  scrollbar-color: var(--strong-border) transparent;
 }
 
 .chat-section.chat-mode .message-list {
@@ -269,31 +311,36 @@ button {
 }
 
 .message {
-  font-size: 19px;
-  line-height: 1.65;
+  font-size: 15px;
+  line-height: 1.72;
   overflow-wrap: anywhere;
 }
 
 .message.user {
   align-self: flex-end;
-  max-width: min(78%, 775px);
-  padding: 15px 21px;
+  max-width: min(78%, 680px);
+  padding: 12px 16px;
+  color: var(--text-color);
   background: var(--bubble-bg);
-  border-radius: 25px;
+  border: 1px solid color-mix(in srgb, var(--accent) 13%, var(--border-color));
+  border-radius: 15px 15px 4px 15px;
 }
 
 .message.assistant {
   align-self: stretch;
+  padding: 16px 18px 17px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 13px;
+  box-shadow: var(--shadow-soft);
 }
 
-/* robot icon for the AI messages */
 .message.assistant::before {
   content: "";
-  display: inline-block;
-  width: 40px;
-  height: 48px;
-  margin: 0 11px 6px 0;
-  vertical-align: middle;
+  display: block;
+  width: 29px;
+  height: 31px;
+  margin: 0 0 8px;
   background: url("assets/sprites/robot-idle.png") center / contain no-repeat;
   image-rendering: pixelated;
 }
@@ -306,65 +353,88 @@ button {
   margin-bottom: 0;
 }
 
+/* Message composer */
 .composer {
   position: relative;
-  width: min(850px, 100%);
+  width: min(820px, 100%);
 }
 
 .chat-section.chat-mode .composer {
-  width: min(1025px, 100%);
+  width: min(820px, 100%);
 }
 
 .message-form {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 78px;
-  padding: 11px 15px 11px 21px;
-  background: var(--bubble-bg);
-  border: 1px solid var(--border-color);
-  border-radius: 50px;
+  gap: 9px;
+  min-height: 66px;
+  padding: 8px 10px 8px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--strong-border);
+  border-radius: 13px;
+  box-shadow: var(--shadow-soft);
 }
 
 .message-form:focus-within {
-  border-color: var(--strong-border);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 13%, transparent);
 }
 
 .tools-menu-button,
 .send-button {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   padding: 0;
   background: transparent;
   border: 0;
+  border-radius: 9px;
 }
 
 .tools-menu-button {
-  flex: 0 0 40px;
-  width: 40px;
-  height: 42px;
+  width: 38px;
+  height: 38px;
+}
+
+.tools-menu-button:hover {
+  background: var(--hover-bg);
+}
+
+.tools-menu-button .pixel-sprite {
+  width: 23px;
+  height: 23px;
 }
 
 .send-button {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  color: #ffffff;
+  background: var(--accent);
+}
+
+.send-button:hover {
+  background: var(--accent-hover);
+}
+
+.send-button .pixel-sprite {
+  width: 23px;
+  height: 23px;
 }
 
 .send-button:disabled {
   cursor: default;
-  opacity: 0.35;
+  opacity: 0.45;
 }
 
 #messageInput {
   flex: 1;
   min-width: 50px;
-  max-height: 188px;
-  padding: 10px 0;
+  max-height: 180px;
+  padding: 10px 3px;
   color: var(--text-color);
-  font-size: 18px;
-  line-height: 1.45;
+  font-size: 15px;
+  line-height: 1.5;
   background: transparent;
   border: 0;
   outline: 0;
@@ -377,48 +447,55 @@ button {
 
 .composer-buttons {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 9px;
+  gap: 3px;
 }
 
 .composer-button {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 45px;
+  gap: 6px;
+  min-height: 38px;
   padding: 0 9px;
-  color: var(--text-color);
-  font-size: 16px;
+  color: var(--soft-text);
+  font-size: 13px;
   white-space: nowrap;
   background: transparent;
   border: 0;
-  border-radius: 22px;
+  border-radius: 8px;
+}
+
+.composer-button .pixel-sprite {
+  width: 21px;
+  height: 21px;
 }
 
 .composer-button:hover,
 .composer-button.active {
+  color: var(--text-color);
   background: var(--hover-bg);
 }
 
 .disclaimer {
-  margin: 12px 0 0;
-  font-size: 14px;
-  text-align: center;
+  margin: 10px 0 0;
   color: var(--faint-text);
+  font-size: 11px;
+  text-align: center;
 }
 
-/* yung menu para sa dark mode */
+/* Small popover menus */
 .tools-menu {
   position: absolute;
   z-index: 5;
-  bottom: calc(100% + 12px);
+  bottom: calc(100% + 10px);
   left: 0;
-  min-width: 275px;
-  padding: 9px;
+  min-width: 245px;
+  padding: 7px;
   background: var(--card-bg);
   border: 1px solid var(--border-color);
-  border-radius: 15px;
-  box-shadow: 0 10px 50px rgb(0 0 0 / 10%);
+  border-radius: 12px;
+  box-shadow: var(--shadow-panel);
 }
 
 .theme-button {
@@ -426,13 +503,13 @@ button {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 14px 15px;
+  padding: 11px 12px;
   color: var(--text-color);
-  font-size: 16px;
+  font-size: 14px;
   text-align: left;
   background: transparent;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
 }
 
 .theme-button:hover {
@@ -442,129 +519,165 @@ button {
 .theme-button-text {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+}
+
+.theme-button-text .pixel-sprite {
+  width: 25px;
+  height: 25px;
 }
 
 .theme-switch {
-  width: 36px;
-  height: 20px;
+  width: 34px;
+  height: 19px;
   padding: 2px;
-  background: #c7c7c7;
+  background: var(--strong-border);
   border-radius: 20px;
   transition: background 180ms ease;
 }
 
 .theme-switch-knob {
   display: block;
-  width: 16px;
-  height: 16px;
-  background: white;
+  width: 15px;
+  height: 15px;
+  background: #ffffff;
   border-radius: 50%;
   transition: transform 180ms ease;
 }
 
 .theme-button[aria-pressed="true"] .theme-switch {
-  background: #777777;
+  background: var(--accent);
 }
 
 .theme-button[aria-pressed="true"] .theme-switch-knob {
-  transform: translateX(16px);
+  transform: translateX(15px);
 }
 
-/* eto yung sectiong ng hardware pc checker */
+/* PC hardware checker */
 .checker-section {
   width: 100%;
-  padding: 50px 38px 44px;
+  height: 100%;
+  padding: 36px 32px;
   overflow-y: auto;
 }
 
 .checker-card {
-  width: min(950px, 100%);
-  margin: 38px auto;
-  padding: 50px;
+  width: min(860px, 100%);
+  margin: 18px auto;
+  padding: clamp(24px, 4vw, 40px);
   background: var(--card-bg);
-  border: 3px solid var(--border-color);
-  border-radius: 22px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
 }
 
 .checker-heading {
-  margin-bottom: 30px;
+  margin-bottom: 28px;
 }
 
 .section-label {
-  margin: 0 0 10px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
+  margin: 0 0 8px;
   color: var(--faint-text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .checker-title-row {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .checker-title-row h1 {
-  margin: 0 0 11px;
-  font-size: 50px;
-  font-weight: 400;
+  margin: 0 0 5px;
   color: var(--heading-color);
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 650;
+  letter-spacing: -0.8px;
+  line-height: 1.2;
 }
 
 .checker-heading > p:last-child {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.5;
+  margin: 9px 0 0;
   color: var(--soft-text);
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .checker-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 21px;
+  gap: 20px;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
+  min-width: 0;
 }
 
 .form-group label {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 15px;
-  font-weight: 600;
+  gap: 8px;
   color: var(--text-color);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.form-group label .pixel-sprite {
+  width: 23px;
+  height: 23px;
 }
 
 .form-group input,
 .form-group select {
   width: 100%;
-  min-height: 54px;
-  padding: 12px 15px;
-  font-size: 16px;
+  min-height: 46px;
+  padding: 10px 12px;
   color: var(--text-color);
+  font-size: 14px;
   background: var(--input-bg);
   border: 1px solid var(--border-color);
-  border-radius: 11px;
+  border-radius: 8px;
+}
+
+.form-group input::placeholder {
+  color: var(--faint-text);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--accent);
+  outline: 3px solid color-mix(in srgb, var(--accent) 13%, transparent);
 }
 
 .analyze-button {
+  display: inline-flex;
   grid-column: 1 / -1;
-  min-height: 56px;
-  color: var(--page-bg);
-  font-size: 16px;
-  font-weight: 600;
-  background: var(--text-color);
-  border: 0;
-  border-radius: 12px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 650;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  transition: background 150ms ease, transform 150ms ease;
 }
 
 .analyze-button:hover {
-  opacity: 0.85;
+  background: var(--accent-hover);
+}
+
+.analyze-button:active {
+  transform: translateY(1px);
 }
 
 .analyze-button:disabled {
@@ -572,44 +685,48 @@ button {
   opacity: 0.65;
 }
 
+.analyze-button .pixel-sprite {
+  width: 22px;
+  height: 22px;
+}
+
 .analysis-result {
-  margin-top: 28px;
+  margin-top: 26px;
 }
 
 .analysis-result:empty {
   display: none;
 }
 
-/* Robot icon above the analysis */
 .analysis-result:not(:empty)::before {
   content: "";
   display: block;
-  width: 48px;
-  height: 55px;
+  width: 34px;
+  height: 36px;
   margin-bottom: 10px;
   background: url("assets/sprites/robot-happy.png") center / contain no-repeat;
   image-rendering: pixelated;
 }
 
-/* para makita natin is BOLD talaga hindi **bold** */
+/* Readable AI response formatting */
 .markdown-content {
-  font-size: 18px;
-  line-height: 1.7;
   color: var(--text-color);
+  font-size: 15px;
+  line-height: 1.75;
   overflow-wrap: anywhere;
 }
 
 .markdown-content h1,
 .markdown-content h2,
 .markdown-content h3 {
-  margin: 26px 0 11px;
-  line-height: 1.3;
+  margin: 24px 0 10px;
   color: var(--heading-color);
+  line-height: 1.3;
 }
 
-.markdown-content h1 { font-size: 28px; }
-.markdown-content h2 { font-size: 24px; }
-.markdown-content h3 { font-size: 20px; }
+.markdown-content h1 { font-size: 25px; }
+.markdown-content h2 { font-size: 21px; }
+.markdown-content h3 { font-size: 17px; }
 
 .markdown-content p,
 .markdown-content ul,
@@ -619,7 +736,7 @@ button {
 
 .markdown-content ul,
 .markdown-content ol {
-  padding-left: 30px;
+  padding-left: 25px;
 }
 
 .markdown-content li {
@@ -627,63 +744,399 @@ button {
 }
 
 .markdown-content blockquote {
-  margin: 18px 0;
-  padding: 10px 18px;
+  margin: 16px 0;
+  padding: 10px 14px;
   color: var(--soft-text);
-  background: var(--bubble-bg);
-  border-left: 3px solid var(--strong-border);
+  background: var(--surface-muted);
+  border-left: 3px solid var(--accent);
   border-radius: 5px;
 }
 
 .markdown-content table {
   display: block;
-  margin: 19px 0;
+  width: 100%;
+  margin: 16px 0;
   overflow-x: auto;
   border-collapse: collapse;
 }
 
 .markdown-content th,
 .markdown-content td {
-  min-width: 112px;
-  padding: 11px 14px;
+  min-width: 105px;
+  padding: 10px 12px;
   text-align: left;
   border: 1px solid var(--border-color);
 }
 
 .markdown-content th {
-  background: var(--bubble-bg);
+  background: var(--surface-muted);
 }
 
 .markdown-content code {
-  padding: 2.5px 6px;
+  padding: 2px 5px;
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.9em;
-  background: var(--bubble-bg);
-  border-radius: 5px;
+  background: var(--surface-muted);
+  border-radius: 4px;
 }
 
 .markdown-content pre {
-  padding: 16px;
+  padding: 14px;
   overflow-x: auto;
-  background: var(--bubble-bg);
-  border-radius: 11px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
 }
 
 .markdown-content pre code {
   padding: 0;
+  color: inherit;
   background: transparent;
 }
 
-/* this just for de punz: for the phones sya  */
+/* Landing page */
+body.landing {
+  height: auto;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.landing a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.landing a.cta-button {
+  color: #ffffff;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 22px 28px;
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+}
+
+.topbar .brand {
+  font-size: 20px;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(780px, 100%);
+  margin: 0 auto;
+  padding: 54px 28px 66px;
+  text-align: center;
+}
+
+.hero .welcome-mascot {
+  width: 72px;
+  height: 78px;
+  margin-bottom: 16px;
+}
+
+.hero .section-label {
+  margin-bottom: 12px;
+}
+
+.hero .welcome-title {
+  max-width: 700px;
+  margin: 0 0 16px;
+  font-size: clamp(34px, 5vw, 48px);
+  font-weight: 700;
+  letter-spacing: -1.8px;
+}
+
+.hero-sub {
+  max-width: 580px;
+  margin: 0 0 30px;
+  color: var(--soft-text);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.cta-bar {
+  display: flex;
+  align-items: center;
+  width: min(590px, 100%);
+  min-height: 62px;
+  padding: 7px 8px 7px 18px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: var(--shadow-soft);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.cta-bar:hover {
+  border-color: var(--strong-border);
+  box-shadow: 0 10px 28px rgb(30 45 65 / 9%);
+}
+
+.cta-bar-text {
+  flex: 1;
+  color: var(--faint-text);
+  font-size: 14px;
+  text-align: left;
+}
+
+.cta-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 17px;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  background: var(--accent);
+  border-radius: 8px;
+  transition: background 150ms ease;
+}
+
+.cta-button:hover {
+  background: var(--accent-hover);
+}
+
+.cta-button .pixel-sprite {
+  width: 22px;
+  height: 22px;
+}
+
+.secondary-link {
+  margin-top: 16px;
+  color: var(--soft-text);
+  font-size: 13px;
+}
+
+.secondary-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.hero .disclaimer {
+  margin-top: 12px;
+}
+
+.features {
+  width: min(960px, 100%);
+  margin: 0 auto;
+  padding: 0 28px 64px;
+}
+
+.features-heading {
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.features-heading h2,
+.closing h2 {
+  margin: 0;
+  color: var(--heading-color);
+  font-size: 27px;
+  font-weight: 650;
+  letter-spacing: -0.7px;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.card-grid .checker-card {
+  width: 100%;
+  margin: 0;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: none;
+  transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.card-grid .checker-card:hover {
+  border-color: var(--strong-border);
+  box-shadow: var(--shadow-soft);
+  transform: translateY(-2px);
+}
+
+.card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 9px;
+}
+
+.card-title-row .pixel-sprite {
+  width: 27px;
+  height: 27px;
+}
+
+.card-title-row h3 {
+  margin: 0;
+  color: var(--heading-color);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.2px;
+}
+
+.card-grid p {
+  margin: 0;
+  color: var(--soft-text);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.closing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 28px 100px;
+  text-align: center;
+}
+
+.closing .checker-mascot {
+  width: 42px;
+  height: 46px;
+  margin-bottom: 10px;
+}
+
+.closing h2 {
+  margin-bottom: 17px;
+}
+
+.closing .cta-button {
+  min-width: 220px;
+  min-height: 46px;
+}
+
+/* About / Credits popover */
+.tools-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+
+.tools-menu-header h2 {
+  margin: 0;
+  color: var(--heading-color);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.tools-menu-header .pixel-sprite {
+  width: 28px;
+  height: 28px;
+}
+
+.about-button {
+  position: fixed;
+  z-index: 10;
+  right: 22px;
+  bottom: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 43px;
+  padding: 0 14px 0 10px;
+  color: var(--text-color);
+  font-size: 13px;
+  font-weight: 550;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  box-shadow: var(--shadow-soft);
+}
+
+.about-button:hover {
+  background: var(--hover-bg);
+}
+
+.about-button .pixel-sprite {
+  width: 23px;
+  height: 23px;
+}
+
+.about-panel {
+  position: fixed;
+  right: 22px;
+  bottom: 74px;
+  left: auto;
+  width: min(370px, calc(100% - 36px));
+  max-height: min(70vh, 540px);
+  padding: 18px;
+  overflow-y: auto;
+  color: var(--soft-text);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.about-panel p {
+  margin: 10px 0;
+}
+
+.about-panel ul {
+  padding-left: 19px;
+}
+
+.about-panel li {
+  margin: 4px 0;
+}
+
+.github-link {
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+.github-link a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.github-link a:hover {
+  color: var(--accent-hover);
+}
+
+/* Responsive layout */
+@media (max-width: 900px) {
+  .sidebar {
+    flex-basis: 238px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .chat-section {
+    padding-right: 22px;
+    padding-left: 22px;
+  }
+}
+
 @media (max-width: 760px) {
-  /* Sidebar slides in from the left when the menu button is pressed */
   .sidebar {
     position: fixed;
     z-index: 20;
     inset: 0 auto 0 0;
-    width: 331px;
-    transform: translateX(-100%);
+    width: min(290px, 86vw);
+    height: 100dvh;
+    transform: translateX(-105%);
     transition: transform 180ms ease;
-    box-shadow: 10px 0 38px rgb(0 0 0 / 8%);
+    box-shadow: var(--shadow-panel);
   }
 
   .sidebar.open {
@@ -697,42 +1150,83 @@ button {
     left: 0;
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 11px;
     width: 100%;
-    height: 65px;
-    padding: 0 19px;
-    font-size: 21px;
+    height: 58px;
+    padding: 0 15px;
     color: var(--text-color);
+    font-size: 15px;
+    font-weight: 650;
     background: var(--page-bg);
+    border-bottom: 1px solid var(--border-color);
   }
 
   .mobile-menu-button {
-    padding: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 4px;
     background: transparent;
     border: 0;
+    border-radius: 8px;
+  }
+
+  .mobile-menu-button:hover {
+    background: var(--hover-bg);
+  }
+
+  .mobile-menu-button .pixel-sprite {
+    width: 23px;
+    height: 23px;
   }
 
   .chat-section {
-    padding: 75px 20px 19px;
+    padding: 74px 16px 16px;
+  }
+
+  .chat-section.chat-mode {
+    padding-top: 68px;
   }
 
   .welcome-mascot {
-    width: 85px;
-    height: 98px;
+    width: 65px;
+    height: 70px;
   }
 
   .welcome-title {
-    font-size: 34px;
+    font-size: 29px;
+  }
+
+  .message-list {
+    gap: 16px;
+    padding: 12px 2px 22px;
+  }
+
+  .message {
+    font-size: 14px;
+  }
+
+  .message.user {
+    max-width: 90%;
+  }
+
+  .message.assistant {
+    padding: 13px;
   }
 
   .message-form {
     flex-wrap: wrap;
-    gap: 9px;
-    padding: 12px 15px;
+    gap: 6px;
+    min-height: 60px;
+    padding: 8px 9px;
+    border-radius: 12px;
   }
 
   #messageInput {
-    min-width: calc(100% - 69px);
+    min-width: calc(100% - 55px);
+    font-size: 14px;
   }
 
   .composer-buttons {
@@ -740,361 +1234,26 @@ button {
     justify-content: flex-end;
   }
 
-  .message.user {
-    max-width: 90%;
+  .composer-button {
+    min-height: 34px;
+  }
+
+  .send-button {
+    width: 36px;
+    height: 36px;
   }
 
   .checker-section {
-    padding: 75px 18px 30px;
+    padding: 72px 16px 24px;
   }
 
   .checker-card {
-    margin: 22px auto;
-    padding: 25px;
+    margin: 12px auto;
+    padding: 22px;
   }
 
-  .checker-mascot {
-    width: 56px;
-    height: 65px;
-  }
-}
-
-@media (max-width: 480px) {
-  .checker-form {
-    grid-template-columns: 1fr;
-  }
-
-  .composer-button {
-    font-size: 15px;
-  }
-}
-
-/* eto naman yung landing page (landing.html) */
-
-/* naka-lock yung body sa chat layout kaya pinapayagan natin mag-scroll yung landing page */
-body.landing {
-  height: auto;
-  min-height: 100dvh;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-html:has(body.landing) {
-  scroll-behavior: smooth;
-}
-
-.landing a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.landing a.cta-button {
-  color: var(--page-bg);
-}
-
-/* navigation bar sa taas */
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 22px 38px;
-}
-
-.brand-link {
-  display: flex;
-  align-items: center;
-}
-
-/* main intro section ng landing page */
-.hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 40px 42px 70px;
-  text-align: center;
-}
-
-.hero .welcome-title {
-  margin-bottom: 18px;
-  font-size: 50px;
-}
-
-.hero-sub {
-  max-width: 560px;
-  margin: 0 0 44px;
-  font-size: 18px;
-  line-height: 1.6;
-  color: var(--soft-text);
-}
-
-/* ginagamit ulit dito yung composer pill (.message-form) para sa CTA */
-.cta-bar {
-  width: min(650px, 100%);
-  color: inherit;
-}
-
-.cta-bar:hover {
-  border-color: var(--strong-border);
-}
-
-.cta-bar-text {
-  flex: 1;
-  font-size: 18px;
-  text-align: left;
-  color: var(--faint-text);
-}
-
-/* ginagamit ulit yung .analyze-button para sa mga button */
-.cta-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 24px 0 16px;
-  white-space: nowrap;
-  border-radius: 28px;
-}
-
-.cta-button:hover {
-  opacity: 0.85;
-}
-
-.cta-button .pixel-sprite {
-  width: 34px;
-  height: 34px;
-}
-
-.secondary-link {
-  margin-top: 22px;
-  font-size: 15px;
-  color: var(--faint-text);
-}
-
-.secondary-link:hover {
-  color: var(--text-color);
-}
-
-.hero .disclaimer {
-  margin-top: 12px;
-}
-
-/* reused yung .checker-card para sa feature cards */
-.features {
-  width: min(1050px, 100%);
-  margin: 0 auto;
-  padding: 0 38px 90px;
-}
-
-.features-heading,
-.closing {
-  text-align: center;
-}
-
-.features-heading {
-  margin-bottom: 26px;
-}
-
-.features-heading h2,
-.closing h2 {
-  margin: 0;
-  font-size: 34px;
-  font-weight: 400;
-  letter-spacing: -0.6px;
-  color: var(--heading-color);
-}
-
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 21px;
-}
-
-.card-grid .checker-card {
-  width: 100%;
-  margin: 0;
-  padding: 30px;
-}
-
-.card-title-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 12px;
-}
-
-.card-title-row h3 {
-  margin: 0;
-  font-size: 25px;
-  font-weight: 400;
-  color: var(--heading-color);
-}
-
-.card-grid p {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--soft-text);
-}
-
-/* last section sa baba ng landing page */
-.closing {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 10px 38px 130px;
-}
-
-.closing .checker-mascot {
-  margin-bottom: 14px;
-}
-
-.closing h2 {
-  margin-bottom: 26px;
-}
-
-.closing .cta-button {
-  min-width: 260px;
-}
-
-/* about/credits button sa corner (wala pang laman); reused yung .tools-menu para sa panel */
-.github-link {
-  color: var(--text-color);
-  text-decoration: none;
-  animation: rainbow-glow 3s linear infinite;
-  transition: color 0.3s ease;
-}
-
-
-@keyframes rainbow-glow {
-  
-  
-  0% {
-    text-shadow: 0 0 5px #ff0000, 0 0 15px #ff0000;
-  }
-
-  10% {
-    text-shadow: 0 0 5px #ff6600, 0 0 15px #ff6600;
-  }
-
-  20% {
-    text-shadow: 0 0 5px #ffff00, 0 0 15px #ffff00;
-  }
-
-  30% {
-    text-shadow: 0 0 5px #80ff00, 0 0 15px #80ff00;
-  }
-
-  40% {
-    text-shadow: 0 0 5px #00ff00, 0 0 15px #00ff00;
-  }
-
-  50% {
-    text-shadow: 0 0 5px #00ff80, 0 0 15px #00ff80;
-  }
-
-  60% {
-    text-shadow: 0 0 5px #00ffff, 0 0 15px #00ffff;
-  }
-
-  70% {
-    text-shadow: 0 0 5px #0080ff, 0 0 15px #0080ff;
-  }
-
-  80% {
-    text-shadow: 0 0 5px #0000ff, 0 0 15px #0000ff;
-  }
-
-  90% {
-    text-shadow: 0 0 5px #ff00ff, 0 0 15px #ff00ff;
-  }
-
-  100% {
-    text-shadow: 0 0 5px #ff0000, 0 0 15px #ff0000;
-  }
-
-}
-
-.about-button {
-  position: fixed;
-  z-index: 10;
-  right: 24px;
-  bottom: 24px;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 50px;
-  padding: 0 18px 0 12px;
-  color: var(--text-color);
-  font-size: 16px;
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
-  border-radius: 25px;
-  box-shadow: 0 10px 50px rgb(0 0 0 / 10%);
-}
-
-.about-button:hover {
-  background: var(--hover-bg);
-}
-
-.about-button .pixel-sprite {
-  width: 30px;
-  height: 30px;
-}
-
-.about-panel {
-  position: fixed;
-  right: 24px;
-  bottom: 88px;
-  left: auto;
-  width: min(340px, calc(100% - 48px));
-  min-height: 160px;
-  padding: 22px;
-}
-
-@media (max-width: 760px) {
-  .topbar {
-    padding: 16px 19px;
-  }
-
-  .topbar .brand {
-    font-size: 21px;
-  }
-
-  .hero {
-    padding: 20px 20px 50px;
-  }
-
-  .hero .welcome-title {
-    font-size: 34px;
-  }
-
-  .cta-bar {
-    border-radius: 34px;
-  }
-
-  .cta-bar-text {
-    min-width: 100%;
-    padding: 6px 4px 0;
-  }
-
-  .cta-bar .cta-button {
-    width: 100%;
-  }
-
-  .features {
-    padding: 0 18px 70px;
-  }
-
-  .card-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .card-grid .checker-card {
-    padding: 25px;
-  }
-
-  .closing {
-    padding: 0 20px 120px;
+  .checker-title-row h1 {
+    font-size: 26px;
   }
 
   .about-button {
@@ -1104,6 +1263,77 @@ html:has(body.landing) {
 
   .about-panel {
     right: 14px;
-    bottom: 76px;
+    bottom: 66px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    padding: 30px 18px 46px;
+  }
+
+  .hero .welcome-title {
+    font-size: 34px;
+    letter-spacing: -1.2px;
+  }
+
+  .hero-sub {
+    font-size: 14px;
+  }
+
+  .cta-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .cta-bar-text {
+    padding: 2px 4px;
+  }
+
+  .cta-bar .cta-button {
+    width: 100%;
+  }
+
+  .features {
+    padding: 0 16px 48px;
+  }
+
+  .card-grid {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+
+  .card-grid .checker-card {
+    padding: 18px;
+  }
+
+  .closing {
+    padding: 0 18px 90px;
+  }
+
+  .checker-form {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .checker-title-row {
+    align-items: flex-start;
+  }
+
+  .checker-title-row h1 {
+    font-size: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
