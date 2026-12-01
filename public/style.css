@@ -343,7 +343,7 @@ a {
   height: 31px;
   margin: 0 0 8px;
   background: url("assets/mascot/working.png") center / contain no-repeat;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 
 .message-content > :first-child {
@@ -705,8 +705,9 @@ a {
   width: 34px;
   height: 36px;
   margin-bottom: 10px;
-  background: url("assets/sprites/robot-happy.png") center / contain no-repeat;
-  image-rendering: pixelated;
+  background: url("assets/mascot/celebrate.png") center / contain no-repeat;
+  image-rendering: auto;
+  filter: grayscale(1) contrast(1.08);
 }
 
 /* Readable AI response formatting */
