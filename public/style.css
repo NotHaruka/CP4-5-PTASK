@@ -312,47 +312,29 @@ a {
 }
 
 .message {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
   font-size: 15px;
   line-height: 1.72;
   overflow-wrap: anywhere;
 }
 
-.message.user {
-  align-self: flex-end;
-  max-width: min(78%, 680px);
-  padding: 12px 16px;
-  color: var(--text-color);
-  background: var(--bubble-bg);
-  border: 1px solid color-mix(in srgb, var(--accent) 13%, var(--border-color));
-  border-radius: 15px 15px 4px 15px;
-}
-
-.message.assistant {
-  align-self: stretch;
-  padding: 16px 18px 17px;
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
-  border-radius: 13px;
-  box-shadow: var(--shadow-soft);
-}
-
-.message.assistant::before {
-  content: "";
-  display: block;
-  width: 34px;
-  height: 36px;
-  margin: 0 0 8px;
-  background: url("assets/mascot/working.png") center / contain no-repeat;
-  image-rendering: auto;
-}
-
-.message-content > :first-child {
-  margin-top: 0;
-}
-
-.message-content > :last-child {
-  margin-bottom: 0;
-}
+.message.assistant { align-self: stretch; }
+.message.user { flex-direction: row-reverse; align-self: flex-end; width: min(100%, 680px); }
+.message-profile { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; padding-top: 3px; }
+.message-avatar { display: grid; place-items: center; width: 44px; height: 44px; object-fit: contain; border-radius: 50%; }
+.bot-avatar { padding: 3px; background: var(--card-bg); border: 1px solid var(--border-color); }
+.user-avatar { color: var(--heading-color); font-size: 15px; font-weight: 700; background: var(--accent-soft); border: 1px solid var(--border-color); }
+.message-body { flex: 1; min-width: 0; }
+.message.user .message-body { flex: 0 1 auto; max-width: min(78%, 600px); }
+.message-name { margin: 0 0 5px; color: var(--soft-text); font-size: 12px; font-weight: 650; line-height: 1.4; }
+.message.user .message-name { text-align: right; }
+.message-content { padding: 12px 16px; color: var(--text-color); background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; box-shadow: var(--shadow-soft); }
+.message.user .message-content { background: var(--bubble-bg); border-color: color-mix(in srgb, var(--accent) 13%, var(--border-color)); border-radius: 14px 14px 4px 14px; }
+.message-content > :first-child { margin-top: 0; }
+.message-content > :last-child { margin-bottom: 0; }
 
 /* Message composer */
 .composer {
