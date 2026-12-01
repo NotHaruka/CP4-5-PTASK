@@ -32,7 +32,6 @@ Never invent hardware specifications. Admit when you are unsure.
 Explain things in simple language and keep answers organized.
 `;
 
-
 const ANALYSIS_PROMPT = `
 You are BuildMate AI, a professional PC hardware evaluator.
 You will analyze the computer specifications given by the user and evaluate
@@ -48,9 +47,14 @@ DO NOT:
 
 Evaluate its suitability for these tasks:
 
-1. Web Development
-2. Mobile App Development (Android Emulator)
-3. Game Development
+1. Web Development:
+CSS, HTML, JavaScript, React, Node.js, and other web technologies.
+
+2. Mobile App Development (Android Emulator):
+Android Studio, .NET MAUI, Flutter, and other mobile app development tools.
+
+3. Game Development:
+Unity, Unreal Engine, Godot, and other game development engines.
 
 Add extra information users might want to know such as:
 1. Running Triple A Games
