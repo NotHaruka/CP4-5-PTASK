@@ -4079,3 +4079,263 @@ button:active:not(:disabled),
 .landing .card-grid .checker-card::after {
   color: #e8e8eb;
 }
+
+
+/* Firebase account dialog and sync status. */
+.profile-sync-status {
+  margin: 9px 8px 3px;
+  padding-top: 9px;
+  color: var(--faint-text);
+  border-top: 1px solid var(--border-color);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.profile-menu-item[hidden] {
+  display: none !important;
+}
+
+.profile-menu-item:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.auth-modal {
+  position: fixed;
+  z-index: 120;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.auth-modal[hidden] {
+  display: none !important;
+}
+
+.auth-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 78%);
+  backdrop-filter: blur(8px);
+  animation: authBackdropIn 180ms ease both;
+}
+
+.auth-modal-panel {
+  position: relative;
+  width: min(460px, 100%);
+  max-height: min(88dvh, 760px);
+  padding: clamp(22px, 5vw, 34px);
+  overflow-y: auto;
+  color: #f2f2f5;
+  background: #141419;
+  border: 1px solid #494951;
+  border-top: 4px solid #ff2635;
+  box-shadow: 0 28px 90px rgb(0 0 0 / 55%);
+  animation: authPanelIn 250ms cubic-bezier(.18,.8,.2,1) both;
+}
+
+.auth-modal-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.auth-modal-kicker,
+.auth-modal-eyebrow {
+  color: #ff5865;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .19em;
+}
+
+.auth-close-button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: #ffffff;
+  background: #25252c;
+  border: 1px solid #44444d;
+  font-size: 23px;
+  line-height: 1;
+}
+
+.auth-close-button:hover {
+  background: #e51d2a;
+  border-color: #e51d2a;
+}
+
+.auth-modal-eyebrow {
+  margin: 25px 0 8px;
+  color: #a3a3ad;
+}
+
+.auth-modal-panel h2 {
+  margin: 0 0 9px;
+  color: #ffffff;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: clamp(32px, 7vw, 42px);
+  font-weight: 900;
+  letter-spacing: -.035em;
+  line-height: .98;
+}
+
+.auth-modal-panel > p:not(.auth-modal-eyebrow):not(.auth-privacy-note) {
+  margin: 0 0 22px;
+  color: #b5b5bd;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0 0 15px;
+}
+
+.auth-field[hidden] {
+  display: none !important;
+}
+
+.auth-field label {
+  color: #dedee3;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+
+.auth-field input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  color: #ffffff;
+  background: #202027;
+  border: 1px solid #46464f;
+  border-radius: 2px;
+  outline: none;
+}
+
+.auth-field input::placeholder {
+  color: #81818b;
+}
+
+.auth-field input:focus {
+  border-color: #ff3948;
+  box-shadow: 0 0 0 3px rgb(255 38 53 / 16%);
+}
+
+.auth-feedback {
+  min-height: 20px;
+  margin: 6px 0 12px;
+  color: #b5b5bd;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.auth-feedback.error {
+  color: #ff7881;
+}
+
+.auth-feedback.success {
+  color: #76d7a5;
+}
+
+.auth-submit-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 15px;
+  color: #ffffff;
+  background: #e51d2a;
+  border: 0;
+  border-bottom: 3px solid #a70d18;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+
+.auth-submit-button:hover:not(:disabled) {
+  background: #ff2635;
+}
+
+.auth-submit-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.auth-modal-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.auth-modal-links p {
+  margin: 0;
+  color: #a5a5ad;
+  font-size: 11px;
+}
+
+.auth-text-button {
+  padding: 0;
+  color: #ff6874;
+  background: transparent;
+  border: 0;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-text-button:hover {
+  color: #ffffff;
+}
+
+.auth-privacy-note {
+  margin: 20px 0 0;
+  padding-top: 13px;
+  color: #82828c;
+  border-top: 1px solid #383840;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+@keyframes authBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes authPanelIn {
+  from { opacity: 0; transform: translateY(16px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 520px) {
+  .auth-modal {
+    padding: 12px;
+  }
+
+  .auth-modal-panel {
+    padding: 22px 18px;
+  }
+
+  .auth-modal-links {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-modal-backdrop,
+  .auth-modal-panel {
+    animation-duration: .01ms !important;
+  }
+}
