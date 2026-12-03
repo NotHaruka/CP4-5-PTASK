@@ -322,6 +322,10 @@ let firebaseApi = null;
       cloudChats = await loadCloudConversations(user);
     } catch (error) {
       console.error("Could not load cloud conversations:", error);
+      if (chatStateRevision !== revisionAtSyncStart || currentUser?.uid !== user.uid) {
+        console.info("[Chats] Skipped stale local fallback; newer workspace changes are active.");
+        return;
+      }
       const localOnlyChats = mergeChatLists(accountState.chats, guestState.chats);
       const preferredActiveId = accountState.activeChatId || guestState.activeChatId;
       applyChatState({
@@ -569,6 +573,7 @@ let firebaseApi = null;
     if (!button) return;
     button.disabled = false;
     button.textContent = "Listen";
+    button.title = "Read this response aloud using Cloudflare voice";
     button.setAttribute("aria-pressed", "false");
   }
 
