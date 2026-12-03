@@ -217,11 +217,30 @@ app.post("/api/analyze", async (req, res) => {
 
 app.post("/api/chat", async (req, res) => {
   try {
-    const { message } = req.body;
+    const { messages: incomingMessages, message } = req.body || {};
 
-    if (!message || typeof message !== "string" || !message.trim()) {
+    // Accept the new conversation-history format, with a single-message
+    // fallback for older clients. Only user/assistant content is forwarded.
+    const suppliedMessages = Array.isArray(incomingMessages)
+      ? incomingMessages
+      : (typeof message === "string" ? [{ role: "user", content: message }] : []);
+
+    const validMessages = suppliedMessages
+      .filter(item =>
+        item &&
+        ["user", "assistant"].includes(item.role) &&
+        typeof item.content === "string" &&
+        item.content.trim()
+      )
+      .slice(-20)
+      .map(item => ({
+        role: item.role,
+        content: item.content.trim().slice(0, 6000)
+      }));
+
+    if (!validMessages.length || validMessages[validMessages.length - 1].role !== "user") {
       return res.status(400).json({
-        error: "Please enter a message."
+        error: "Please send a valid message."
       });
     }
 
@@ -241,10 +260,7 @@ app.post("/api/chat", async (req, res) => {
               role: "system",
               content: SYSTEM_PROMPT
             },
-            {
-              role: "user",
-              content: message.trim()
-            }
+            ...validMessages
           ]
         })
       }
