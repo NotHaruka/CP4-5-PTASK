@@ -46,8 +46,6 @@ let firebaseApi = null;
   const profileTriggerName = $(".profile-trigger-name");
   const topbarUserAvatar = $(".topbar-user-avatar");
   const profileMenuAvatar = $("#profileMenuAvatar");
-  const profilePhotoButton = $("#profilePhotoButton");
-  const profilePhotoInput = $("#profilePhotoInput");
   const profileMenuName = $("#profileMenuName");
   const profileMenuEmail = $("#profileMenuEmail");
   const profileSignInButton = $("#profileSignInButton");
@@ -372,19 +370,8 @@ let firebaseApi = null;
     }
   }
 
-  function renderAvatar(element, user, label) {
-    element.replaceChildren();
-
-    if (user?.photoURL) {
-      const image = document.createElement("img");
-      image.className = "avatar-photo";
-      image.src = user.photoURL;
-      image.alt = label + " profile photo";
-      element.appendChild(image);
-      return;
-    }
-
-    element.textContent = label.trim().charAt(0).toUpperCase() || "U";
+  function renderAvatar(element, label) {
+    element.textContent = String(label || "U").trim().charAt(0).toUpperCase() || "U";
   }
 
   function updateProfileUI(user) {
@@ -394,15 +381,14 @@ let firebaseApi = null;
       : "Guest";
 
     profileTriggerName.textContent = label;
-    renderAvatar(topbarUserAvatar, user, label);
-    renderAvatar(profileMenuAvatar, user, user?.displayName || "Guest");
+    renderAvatar(topbarUserAvatar, label);
+    renderAvatar(profileMenuAvatar, label);
     profileMenuName.textContent = user ? (user.displayName || "BuildMate User") : "Guest User";
     profileMenuEmail.textContent = user ? user.email : "Saved on this device";
 
     profileSignInButton.hidden = isSignedIn;
     profileCreateAccountButton.hidden = isSignedIn;
     profileSignOutButton.hidden = !isSignedIn;
-    profilePhotoButton.hidden = !isSignedIn;
 
     if (!isSignedIn && profileSyncStatus) {
       profileSyncStatus.textContent = firebaseConfigured
@@ -554,17 +540,12 @@ let firebaseApi = null;
       avatar.src = "assets/mascot/working.png";
       avatar.alt = "BuildMate AI";
       profile.appendChild(avatar);
-    } else if (currentUser?.photoURL) {
-      const avatar = document.createElement("img");
-      avatar.className = "message-avatar user-avatar avatar-photo";
-      avatar.src = currentUser.photoURL;
-      avatar.alt = (currentUser.displayName || "User") + " profile photo";
-      profile.appendChild(avatar);
     } else {
       const avatar = document.createElement("div");
       avatar.className = "message-avatar user-avatar";
       avatar.setAttribute("aria-label", "User profile");
-      avatar.textContent = (currentUser?.displayName || "U").trim().charAt(0).toUpperCase();
+      const userLabel = currentUser?.displayName || currentUser?.email?.split("@")[0] || "User";
+      avatar.textContent = userLabel.trim().charAt(0).toUpperCase() || "U";
       profile.appendChild(avatar);
     }
 
@@ -954,31 +935,49 @@ let firebaseApi = null;
     // PARA SA DICTATION/AKA YUNG MIC BUTTON ETO YUNG NAGHAHANDLE SA PAGDICTATE NG USER, PAG NAGCLICK YUNG USER SA BUTTON, MAGOOPEN YUNG MIC, PAG MAY SINABING WORDS YUNG USER, ITO YUNG MAGAADD SA TEXTBOX
   function setupDictation() {
     dictateButton.addEventListener("click", () => {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-      if (!SpeechRecognition) {
-        window.alert("Voice dictation is not supported by this browser. You can type your message instead.");
+      if (!SpeechRecognitionAPI) {
+        window.alert("This browser does not support voice dictation. Try an up-to-date version of Chrome or type your message.");
         return;
       }
 
-      const recognition = new SpeechRecognition();
+      if (!window.isSecureContext) {
+        window.alert("Voice dictation requires a secure connection (HTTPS) or localhost.");
+        return;
+      }
+
+      const recognition = new SpeechRecognitionAPI();
       const label = dictateButton.querySelector("span");
 
       recognition.lang = navigator.language || "en-US";
       recognition.interimResults = false;
+      recognition.continuous = false;
+      recognition.maxAlternatives = 1;
 
       dictateButton.disabled = true;
       label.textContent = "Listening...";
 
       recognition.onresult = event => {
-        const spokenText = event.results[0][0].transcript;
+        const spokenText = event.results?.[event.resultIndex ?? 0]?.[0]?.transcript?.trim();
+        if (!spokenText) return;
 
-        messageInput.value = `${messageInput.value} ${spokenText}`.trim();
-        messageInput.dispatchEvent(new Event("input"));
+        messageInput.value = [messageInput.value.trim(), spokenText].filter(Boolean).join(" ");
+        messageInput.dispatchEvent(new Event("input", { bubbles: true }));
       };
 
       recognition.onerror = event => {
         console.warn("Dictation error:", event.error);
+        const messages = {
+          "not-allowed": "Microphone access is blocked. Allow microphone access for this site in your browser settings.",
+          "service-not-allowed": "The browser's speech service is unavailable for this site.",
+          "audio-capture": "No microphone was detected. Check that your microphone is connected and enabled.",
+          "no-speech": "No speech was detected. Try again and speak after the microphone starts.",
+          "network": "The speech service could not be reached. Check your connection or try again later."
+        };
+        if (event.error !== "aborted") {
+          window.alert(messages[event.error] || "Dictation failed. Check your microphone permission and try again.");
+        }
       };
 
       recognition.onend = () => {
@@ -986,7 +985,14 @@ let firebaseApi = null;
         label.textContent = "Dictate";
       };
 
-      recognition.start();
+      try {
+        recognition.start();
+      } catch (error) {
+        console.error("Could not start dictation:", error);
+        dictateButton.disabled = false;
+        label.textContent = "Dictate";
+        window.alert("Could not start the microphone. Please check browser microphone permission and try again.");
+      }
     });
   }
 
@@ -1121,62 +1127,6 @@ let firebaseApi = null;
     }
   }
 
-  async function handleProfilePhotoChange(event) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-
-    if (!currentUser || !firebaseApi?.storage) {
-      if (profileSyncStatus) {
-        profileSyncStatus.textContent = "Profile photo storage is unavailable. Please sign in again.";
-      }
-      return;
-    }
-
-    const allowedTypes = {
-      "image/jpeg": "jpg",
-      "image/png": "png",
-      "image/webp": "webp",
-      "image/gif": "gif"
-    };
-
-    if (!allowedTypes[file.type]) {
-      window.alert("Choose a JPG, PNG, WEBP, or GIF image.");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      window.alert("Please choose an image smaller than 5 MB.");
-      return;
-    }
-
-    profilePhotoButton.disabled = true;
-    if (profileSyncStatus) profileSyncStatus.textContent = "Uploading profile photo...";
-
-    try {
-      const photoRef = firebaseApi.ref(
-        firebaseApi.storage,
-        "users/" + currentUser.uid + "/profile/avatar." + allowedTypes[file.type]
-      );
-      await firebaseApi.uploadBytes(photoRef, file, { contentType: file.type });
-      const photoURL = await firebaseApi.getDownloadURL(photoRef);
-      await firebaseApi.updateProfile(currentUser, { photoURL });
-      updateProfileUI(currentUser);
-      renderActiveChat();
-
-      if (profileSyncStatus) profileSyncStatus.textContent = "Profile photo updated";
-    } catch (error) {
-      console.error("Profile photo upload failed:", error);
-      if (profileSyncStatus) {
-        profileSyncStatus.textContent = error.code === "storage/unauthorized"
-          ? "Photo upload blocked · check Firebase Storage rules"
-          : "Could not update profile photo · try again";
-      }
-    } finally {
-      profilePhotoButton.disabled = false;
-    }
-  }
-
   async function handlePasswordReset() {
     if (!firebaseConfigured || !firebaseApi?.auth) {
       setAuthFeedback("Firebase is not configured yet. Add your Web App settings first.", "error");
@@ -1206,8 +1156,6 @@ let firebaseApi = null;
 
     profileSignInButton.addEventListener("click", () => openAuthModal("signin"));
     profileCreateAccountButton.addEventListener("click", () => openAuthModal("signup"));
-    profilePhotoButton.addEventListener("click", () => profilePhotoInput.click());
-    profilePhotoInput.addEventListener("change", handleProfilePhotoChange);
 
     profileSignOutButton.addEventListener("click", async () => {
       if (!firebaseApi?.auth || !currentUser) return;
