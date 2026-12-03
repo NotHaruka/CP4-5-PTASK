@@ -799,6 +799,21 @@ let firebaseApi = null;
       scrollToBottom();
     }
     void saveChatState();
+
+    // If an AI reply arrives after the user has switched conversations,
+    // persist that originating conversation to Firestore as well.
+    const userToSync = currentUser;
+    if (userToSync && activeChatId !== chat.id) {
+      cloudSaveQueue = cloudSaveQueue
+        .catch(() => {})
+        .then(() => saveCloudConversation(userToSync, chat))
+        .catch(error => {
+          console.error("Unable to sync background conversation reply:", error);
+          if (profileSyncStatus && currentUser?.uid === userToSync.uid) {
+            profileSyncStatus.textContent = "Cloud sync paused · local copy kept";
+          }
+        });
+    }
   }
 
  // THESE ARE THE FUNCTION FOR RECENTS, THE SIDEBAR BUTTONS, AND THE CHAT RENDERING tldr; sila yung renders
