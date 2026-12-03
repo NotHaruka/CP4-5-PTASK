@@ -933,7 +933,6 @@ let firebaseApi = null;
       loadingMessage.remove();
       const assistantReply = data.reply || "The AI returned an empty response.";
       addMessage("assistant", assistantReply);
-      void speakAssistantResponse(assistantReply);
       await saveChatState();
 
     } catch (error) {
@@ -994,7 +993,21 @@ let firebaseApi = null;
         analysisResult.innerHTML = safeHtml;
       }
 
-      void speakAssistantResponse(result);
+      const listenButton = document.createElement("button");
+      listenButton.type = "button";
+      listenButton.className = "message-action-button voice-replay-button";
+      listenButton.textContent = "Listen";
+      listenButton.title = "Read this PC analysis aloud using Cloudflare voice";
+      listenButton.addEventListener("click", () => {
+        listenButton.disabled = true;
+        listenButton.textContent = "Loading audio...";
+        void speakAssistantResponse(result).finally(() => {
+          listenButton.disabled = false;
+          listenButton.textContent = "Listen";
+        });
+      });
+      analysisResult.appendChild(listenButton);
+
 
     } catch (error) {
       analysisResult.textContent = `Unable to analyze your PC: ${error.message}`;
