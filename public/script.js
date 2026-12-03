@@ -1,23 +1,12 @@
-import {
-  auth,
-  collection,
-  createUserWithEmailAndPassword,
-  db,
-  deleteDoc,
-  doc,
-  firebaseConfigured,
-  getDocs,
-  onAuthStateChanged,
-  orderBy,
-  query,
-  sendEmailVerification,
-  sendPasswordResetEmail,
-  serverTimestamp,
-  setDoc,
-  signInWithEmailAndPassword,
-  signOut,
-  updateProfile
-} from "./firebase.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+const firebaseConfigured = Boolean(
+  firebaseConfig.apiKey &&
+  firebaseConfig.authDomain &&
+  firebaseConfig.projectId &&
+  firebaseConfig.appId
+);
+let firebaseApi = null;
 
 (() => {
   "use strict";
@@ -182,29 +171,29 @@ import {
   }
 
   async function saveCloudConversation(user, chat) {
-    if (!firebaseConfigured || !db || !user || !chat) return;
+    if (!firebaseConfigured || !firebaseApi?.db || !user || !chat) return;
 
-    const conversationRef = doc(
-      db,
+    const conversationRef = firebaseApi.doc(
+      firebaseApi.db,
       "users",
       user.uid,
       "conversations",
       chat.id
     );
 
-    await setDoc(conversationRef, {
+    await firebaseApi.setDoc(conversationRef, {
       title: chat.title.slice(0, 80),
       messages: chat.messages,
       createdAt: new Date(chat.createdAt || Date.now()),
-      updatedAt: serverTimestamp()
+      updatedAt: firebaseApi.serverTimestamp()
     }, { merge: true });
   }
 
   async function deleteCloudConversation(user, chatId) {
-    if (!firebaseConfigured || !db || !user || !chatId) return;
+    if (!firebaseConfigured || !firebaseApi?.db || !user || !chatId) return;
 
-    await deleteDoc(doc(
-      db,
+    await firebaseApi.deleteDoc(firebaseApi.doc(
+      firebaseApi.db,
       "users",
       user.uid,
       "conversations",
@@ -289,9 +278,9 @@ import {
   }
 
   async function loadCloudConversations(user) {
-    const conversationsRef = collection(db, "users", user.uid, "conversations");
-    const conversationsQuery = query(conversationsRef, orderBy("updatedAt", "desc"));
-    const snapshot = await getDocs(conversationsQuery);
+    const conversationsRef = firebaseApi.collection(firebaseApi.db, "users", user.uid, "conversations");
+    const conversationsQuery = firebaseApi.query(conversationsRef, firebaseApi.orderBy("updatedAt", "desc"));
+    const snapshot = await firebaseApi.getDocs(conversationsQuery);
 
     return snapshot.docs
       .map(document => normalizeChat(document.data(), document.id))
@@ -1013,7 +1002,7 @@ import {
   async function handleAuthFormSubmit(event) {
     event.preventDefault();
 
-    if (!firebaseConfigured || !auth) {
+    if (!firebaseConfigured || !firebaseApi?.auth) {
       setAuthFeedback("Firebase is not configured yet. Add your Web App settings in public/firebase-config.js first.", "error");
       return;
     }
@@ -1051,16 +1040,16 @@ import {
           return;
         }
 
-        const credential = await createUserWithEmailAndPassword(auth, email, password);
-        await updateProfile(credential.user, { displayName });
-        await sendEmailVerification(credential.user);
+        const credential = await firebaseApi.createUserWithEmailAndPassword(firebaseApi.auth, email, password);
+        await firebaseApi.updateProfile(credential.user, { displayName });
+        await firebaseApi.sendEmailVerification(credential.user);
         updateProfileUI(credential.user);
         closeAuthModal();
         if (profileSyncStatus) {
           profileSyncStatus.textContent = "Account created · verification email sent";
         }
       } else {
-        await signInWithEmailAndPassword(auth, email, password);
+        await firebaseApi.signInWithEmailAndPassword(firebaseApi.auth, email, password);
         closeAuthModal();
       }
     } catch (error) {
@@ -1088,7 +1077,7 @@ import {
 
     authForgotButton.disabled = true;
     try {
-      await sendPasswordResetEmail(auth, email);
+      await firebaseApi.sendPasswordResetEmail(firebaseApi.auth, email);
       setAuthFeedback("If an account exists for that email, a password reset message has been sent.", "success");
     } catch (error) {
       console.error("Password reset request failed:", error);
@@ -1105,11 +1094,11 @@ import {
     profileCreateAccountButton.addEventListener("click", () => openAuthModal("signup"));
 
     profileSignOutButton.addEventListener("click", async () => {
-      if (!auth || !currentUser) return;
+      if (!firebaseApi?.auth || !currentUser) return;
       profileSignOutButton.disabled = true;
       try {
         await saveChatState();
-        await signOut(auth);
+        await firebaseApi.signOut(firebaseApi.auth);
         profileMenu.hidden = true;
         profileTrigger.setAttribute("aria-expanded", "false");
       } catch (error) {
@@ -1135,17 +1124,34 @@ import {
   }
 
   function setupFirebaseAuth() {
-    if (!firebaseConfigured || !auth || !db) {
+    if (!firebaseConfigured) {
       updateProfileUI(null);
       return;
     }
 
-    onAuthStateChanged(auth, user => {
-      handleAuthStateChange(user).catch(error => {
-        console.error("Unable to restore Firebase account state:", error);
-        if (profileSyncStatus) profileSyncStatus.textContent = "Account loaded · sync needs attention";
+    if (profileSyncStatus) profileSyncStatus.textContent = "Connecting to Firebase...";
+
+    import("./firebase.js")
+      .then(api => {
+        firebaseApi = api;
+        if (!firebaseApi.auth || !firebaseApi.db) {
+          throw new Error("Firebase did not initialize. Check public/firebase-config.js.");
+        }
+
+        firebaseApi.onAuthStateChanged(firebaseApi.auth, user => {
+          handleAuthStateChange(user).catch(error => {
+            console.error("Unable to restore Firebase account state:", error);
+            if (profileSyncStatus) profileSyncStatus.textContent = "Account loaded · sync needs attention";
+          });
+        });
+      })
+      .catch(error => {
+        console.error("Firebase could not be loaded:", error);
+        updateProfileUI(null);
+        if (profileSyncStatus) {
+          profileSyncStatus.textContent = "Firebase unavailable · guest mode is active";
+        }
       });
-    });
   }
 
   function setupEvents() {
