@@ -639,6 +639,12 @@ import {
         if (!window.confirm(`Delete “${chat.title}”? This cannot be undone.`)) return;
         const index = chats.findIndex(item => item.id === chat.id);
         if (index !== -1) chats.splice(index, 1);
+        if (currentUser) {
+          void deleteCloudConversation(currentUser, chat.id).catch(error => {
+            console.error("Unable to delete cloud conversation:", error);
+            if (profileSyncStatus) profileSyncStatus.textContent = "Cloud delete failed · check connection";
+          });
+        }
         if (activeChatId === chat.id) activeChatId = null;
         renderRecents();
         renderActiveChat();
@@ -940,6 +946,208 @@ import {
 
 
 
+  let authMode = "signin";
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    const isSignUp = mode === "signup";
+
+    authNameGroup.hidden = !isSignUp;
+    authConfirmGroup.hidden = !isSignUp;
+    authNameInput.required = isSignUp;
+    authConfirmInput.required = isSignUp;
+    authForgotButton.hidden = isSignUp;
+
+    authTitle.textContent = isSignUp ? "JOIN THE TEAM." : "WELCOME BACK.";
+    authDescription.textContent = isSignUp
+      ? "Create an account to keep your BuildMate conversations synced."
+      : "Sign in to access your saved conversations across devices.";
+    authSubmitButton.innerHTML = isSignUp
+      ? 'CREATE ACCOUNT <span aria-hidden="true">→</span>'
+      : 'SIGN IN <span aria-hidden="true">→</span>';
+    authModePrompt.firstChild.textContent = isSignUp
+      ? "Already have an account? "
+      : "New to BuildMate? ";
+    authModeToggle.textContent = isSignUp ? "Sign in" : "Create an account";
+    authFeedback.textContent = "";
+    authFeedback.classList.remove("error", "success");
+  }
+
+  function openAuthModal(mode = "signin") {
+    profileMenu.hidden = true;
+    profileTrigger.setAttribute("aria-expanded", "false");
+    setAuthMode(mode);
+    authModal.hidden = false;
+    document.body.classList.add("auth-modal-open");
+    authEmailInput.focus();
+  }
+
+  function closeAuthModal() {
+    authModal.hidden = true;
+    document.body.classList.remove("auth-modal-open");
+    authPasswordInput.value = "";
+    authConfirmInput.value = "";
+  }
+
+  function setAuthFeedback(message, type = "") {
+    authFeedback.textContent = message;
+    authFeedback.classList.toggle("error", type === "error");
+    authFeedback.classList.toggle("success", type === "success");
+  }
+
+  function getFriendlyAuthError(error) {
+    const messages = {
+      "auth/email-already-in-use": "That email already has a BuildMate account. Try signing in.",
+      "auth/invalid-email": "Enter a valid email address.",
+      "auth/weak-password": "Choose a stronger password with at least 6 characters.",
+      "auth/invalid-credential": "The email or password is incorrect.",
+      "auth/user-disabled": "This account is currently disabled.",
+      "auth/too-many-requests": "Too many attempts. Please try again later.",
+      "auth/network-request-failed": "Network error. Check your internet connection.",
+      "auth/operation-not-allowed": "Email and password sign-in is not enabled in Firebase yet."
+    };
+
+    return messages[error?.code] || "Something went wrong with your account request. Please try again.";
+  }
+
+  async function handleAuthFormSubmit(event) {
+    event.preventDefault();
+
+    if (!firebaseConfigured || !auth) {
+      setAuthFeedback("Firebase is not configured yet. Add your Web App settings in public/firebase-config.js first.", "error");
+      return;
+    }
+
+    const email = authEmailInput.value.trim();
+    const password = authPasswordInput.value;
+
+    if (!authEmailInput.checkValidity()) {
+      authEmailInput.reportValidity();
+      return;
+    }
+
+    if (password.length < 6) {
+      setAuthFeedback("Your password must contain at least 6 characters.", "error");
+      authPasswordInput.focus();
+      return;
+    }
+
+    authSubmitButton.disabled = true;
+    authSubmitButton.textContent = authMode === "signup" ? "CREATING ACCOUNT..." : "SIGNING IN...";
+    setAuthFeedback("");
+
+    try {
+      if (authMode === "signup") {
+        const displayName = authNameInput.value.trim();
+        if (!displayName) {
+          setAuthFeedback("Enter a display name.", "error");
+          authNameInput.focus();
+          return;
+        }
+
+        if (password !== authConfirmInput.value) {
+          setAuthFeedback("The passwords do not match.", "error");
+          authConfirmInput.focus();
+          return;
+        }
+
+        const credential = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(credential.user, { displayName });
+        await sendEmailVerification(credential.user);
+        updateProfileUI(credential.user);
+        closeAuthModal();
+        if (profileSyncStatus) {
+          profileSyncStatus.textContent = "Account created · verification email sent";
+        }
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+        closeAuthModal();
+      }
+    } catch (error) {
+      console.error("Firebase authentication error:", error);
+      setAuthFeedback(getFriendlyAuthError(error), "error");
+    } finally {
+      authSubmitButton.disabled = false;
+      authSubmitButton.innerHTML = authMode === "signup"
+        ? 'CREATE ACCOUNT <span aria-hidden="true">→</span>'
+        : 'SIGN IN <span aria-hidden="true">→</span>';
+    }
+  }
+
+  async function handlePasswordReset() {
+    if (!firebaseConfigured || !auth) {
+      setAuthFeedback("Firebase is not configured yet. Add your Web App settings first.", "error");
+      return;
+    }
+
+    const email = authEmailInput.value.trim();
+    if (!authEmailInput.checkValidity()) {
+      authEmailInput.reportValidity();
+      return;
+    }
+
+    authForgotButton.disabled = true;
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setAuthFeedback("If an account exists for that email, a password reset message has been sent.", "success");
+    } catch (error) {
+      console.error("Password reset request failed:", error);
+      setAuthFeedback(getFriendlyAuthError(error), "error");
+    } finally {
+      authForgotButton.disabled = false;
+    }
+  }
+
+  function setupAuthUI() {
+    updateProfileUI(null);
+
+    profileSignInButton.addEventListener("click", () => openAuthModal("signin"));
+    profileCreateAccountButton.addEventListener("click", () => openAuthModal("signup"));
+
+    profileSignOutButton.addEventListener("click", async () => {
+      if (!auth || !currentUser) return;
+      profileSignOutButton.disabled = true;
+      try {
+        await saveChatState();
+        await signOut(auth);
+        profileMenu.hidden = true;
+        profileTrigger.setAttribute("aria-expanded", "false");
+      } catch (error) {
+        console.error("Sign out failed:", error);
+        if (profileSyncStatus) profileSyncStatus.textContent = "Could not sign out. Try again.";
+      } finally {
+        profileSignOutButton.disabled = false;
+      }
+    });
+
+    authForm.addEventListener("submit", handleAuthFormSubmit);
+    authCloseButton.addEventListener("click", closeAuthModal);
+    authModeToggle.addEventListener("click", () => {
+      setAuthMode(authMode === "signin" ? "signup" : "signin");
+    });
+    authForgotButton.addEventListener("click", handlePasswordReset);
+
+    authModal.addEventListener("click", event => {
+      if (event.target === authModal || event.target.classList.contains("auth-modal-backdrop")) {
+        closeAuthModal();
+      }
+    });
+  }
+
+  function setupFirebaseAuth() {
+    if (!firebaseConfigured || !auth || !db) {
+      updateProfileUI(null);
+      return;
+    }
+
+    onAuthStateChanged(auth, user => {
+      handleAuthStateChange(user).catch(error => {
+        console.error("Unable to restore Firebase account state:", error);
+        if (profileSyncStatus) profileSyncStatus.textContent = "Account loaded · sync needs attention";
+      });
+    });
+  }
+
   function setupEvents() {
     chatForm.addEventListener("submit", event => {
       event.preventDefault();
@@ -973,8 +1181,6 @@ import {
     });
 
     // Checker
-    const profileTrigger = $("#profileTrigger");
-    const profileMenu = $("#profileMenu");
     profileTrigger.addEventListener("click", () => {
       const isOpen = !profileMenu.hidden;
       profileMenu.hidden = isOpen;
@@ -1010,6 +1216,7 @@ import {
 
       if (event.key === "Escape") {
         closeSidebar();
+        closeAuthModal();
         aboutPanel.hidden = true;
         aboutButton.setAttribute("aria-expanded", "false");
         profileMenu.hidden = true;
@@ -1019,9 +1226,11 @@ import {
   }
  
   setupEvents();
-  chatStorageReady = restoreChatState();
+  chatStorageReady = restoreChatState(CHAT_STORAGE_KEY);
 
   setupDictation();
+  setupAuthUI();
+  setupFirebaseAuth();
   setupAboutPanel();
   setupQuickPcSummary();
   setupOtherOption(ramSelect, customRamInput);
