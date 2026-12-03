@@ -1,6 +1,4 @@
 api.env
 .env
 node_modules/
-
-# Local Firebase Web App config (copy from the example)
 /public/firebase-config.js
