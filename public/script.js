@@ -735,10 +735,21 @@ let firebaseApi = null;
     messageInput.value = "";
     messageInput.style.height = "auto";
 
-    // eto for think mode, pag naka on siya mag bibigay ng mas detailed answer yung AI
-    const messageForApi = thinkMode
-      ? `Please give a more detailed answer and explain the key factors behind your response.\n\n${message}`
-      : message;
+    // Send this conversation's history so the AI can follow the current chat.
+    // The server adds the system prompt and applies a context-size limit.
+    const activeChat = getActiveChat();
+    const conversationMessages = activeChat.messages.map(item => ({
+      role: item.role,
+      content: item.content
+    }));
+
+    if (thinkMode && conversationMessages.length) {
+      const lastMessage = conversationMessages[conversationMessages.length - 1];
+      if (lastMessage.role === "user") {
+        lastMessage.content =
+          `Please give a more detailed answer and explain the key factors behind your response.\n\n${lastMessage.content}`;
+      }
+    }
 
     sendButton.disabled = true;
     messageInput.disabled = true;
@@ -751,7 +762,7 @@ let firebaseApi = null;
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: messageForApi })
+        body: JSON.stringify({ messages: conversationMessages })
       });
 
       const data = await readJsonResponse(response);
