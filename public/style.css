@@ -4340,18 +4340,3 @@ button:active:not(:disabled),
   }
 }
 
-
-/* User-selected profile photos are cropped consistently in every avatar. */
-.topbar-user-avatar,
-.profile-menu-avatar,
-.message-avatar.user-avatar {
-  overflow: hidden;
-}
-
-.avatar-photo {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: inherit;
-}
