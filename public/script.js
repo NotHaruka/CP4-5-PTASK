@@ -543,106 +543,194 @@ let firebaseApi = null;
     speechEngine.addEventListener("voiceschanged", refreshSpeechVoices);
   }
 
-  function getPreferredSpeechVoice() {
+  function getPreferredSpeechVoices() {
     const voices = refreshSpeechVoices();
-    if (!voices.length) return null;
-
     const englishVoices = voices.filter(voice => /^en([_-]|$)/i.test(voice.lang));
-    const candidates = englishVoices.length ? englishVoices : voices;
 
     const scoreVoice = voice => {
       const details = `${voice.name || ""} ${voice.voiceURI || ""}`.toLowerCase();
       let score = 0;
 
-      // Prefer voices explicitly described by the platform as enhanced.
       if (/(natural|neural|enhanced|premium)/i.test(details)) score += 100;
-      if (/(online|remote)/i.test(details) || voice.localService === false) score += 15;
       if (/^en[-_]us$/i.test(voice.lang)) score += 12;
+      else if (/^en[-_]ph$/i.test(voice.lang)) score += 11;
       else if (/^en[-_]/i.test(voice.lang)) score += 8;
-      if (voice.default) score += 3;
-
-      // Avoid older compact/robotic engines when a better voice is present.
+      if (voice.default) score += 4;
       if (/(espeak|festival|flite|compact)/i.test(details)) score -= 100;
+
       return score;
     };
 
-    return [...candidates].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0] || null;
+    // Try device-installed voices before online/remote voices. Some browser
+    // speech services fail even though their voice appears in getVoices().
+    const localVoices = englishVoices.filter(voice => voice.localService !== false);
+    const remoteVoices = englishVoices.filter(voice => voice.localService === false);
+    const sortByQuality = list => [...list].sort((a, b) => scoreVoice(b) - scoreVoice(a));
+
+    return [...sortByQuality(localVoices), ...sortByQuality(remoteVoices)];
   }
 
-  function getSpeakableText(content) {
-    const safeHtml = markdownToHtml(content);
-    let plainText = String(content);
+  function splitSpeechIntoChunks(text, maxLength = 220) {
+    const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+    const chunks = [];
+    let current = "";
 
-    if (safeHtml !== null) {
-      const temporaryElement = document.createElement("div");
-      temporaryElement.innerHTML = safeHtml;
-      // Don't read source-code blocks aloud.
-      temporaryElement.querySelectorAll("pre, img, svg").forEach(element => element.remove());
-      plainText = temporaryElement.textContent || "";
-    } else {
-      plainText = plainText
-        .replace(/`{3}[\\s\\S]*?`{3}/g, " ")
-        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-        .replace(/[#>*_~]/g, " ");
+    for (const rawSentence of sentences) {
+      const sentence = rawSentence.trim();
+      if (!sentence) continue;
+
+      if (sentence.length > maxLength) {
+        if (current) {
+          chunks.push(current);
+          current = "";
+        }
+
+        let segment = "";
+        for (const word of sentence.split(/\\s+/)) {
+          const next = segment ? `${segment} ${word}` : word;
+          if (next.length > maxLength && segment) {
+            chunks.push(segment);
+            segment = word;
+          } else {
+            segment = next;
+          }
+        }
+        if (segment) chunks.push(segment);
+        continue;
+      }
+
+      const next = current ? `${current} ${sentence}` : sentence;
+      if (next.length > maxLength && current) {
+        chunks.push(current);
+        current = sentence;
+      } else {
+        current = next;
+      }
     }
 
-    return plainText
-      .replace(/[ \t]+/g, " ")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
+    if (current) chunks.push(current);
+    return chunks;
   }
 
-  function speakAssistantResponse(content) {
-    const text = getSpeakableText(content);
-
-    if (!text) return Promise.resolve();
-    if (!speechEngine || typeof SpeechSynthesisUtterance === "undefined") {
-      console.warn("BuildMate voice is unavailable: this browser does not support speech synthesis.");
-      return Promise.resolve();
-    }
-
-    // A new response replaces any previous speech already in progress.
-    speechEngine.cancel();
-
+  function speakUtterance(text, voice) {
     return new Promise(resolve => {
       const utterance = new SpeechSynthesisUtterance(text);
-      const voice = getPreferredSpeechVoice();
+      let settled = false;
 
-      if (voice) {
-        utterance.voice = voice;
-        utterance.lang = voice.lang || "en-US";
+      const finish = result => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timeoutId);
+        resolve(result);
+      };
 
-        const voiceLabel = `${voice.name} (${voice.lang})`;
-        if (voiceLabel !== lastLoggedSpeechVoice) {
-          console.info("BuildMate selected browser voice:", voiceLabel);
-          lastLoggedSpeechVoice = voiceLabel;
-        }
-      } else {
-        utterance.lang = /^en/i.test(navigator.language || "")
+      utterance.lang = voice?.lang || (
+        /^en([_-]|$)/i.test(navigator.language || "")
           ? navigator.language
-          : "en-US";
-      }
+          : "en-US"
+      );
+
+      if (voice) utterance.voice = voice;
 
       // A relaxed pace and neutral pitch keep the delivery conversational.
       utterance.rate = 0.96;
       utterance.pitch = 1.0;
       utterance.volume = 1.0;
 
-      utterance.onend = () => resolve();
-      utterance.onerror = event => {
-        if (event.error !== "canceled" && event.error !== "interrupted") {
-          console.warn("BuildMate browser speech synthesis failed:", event.error);
-        }
-        resolve();
-      };
+      utterance.onend = () => finish({ ok: true });
+      utterance.onerror = event => finish({
+        ok: false,
+        error: event.error || "unknown"
+      });
+
+      const timeoutId = window.setTimeout(() => {
+        finish({ ok: false, error: "timeout" });
+      }, 15000);
 
       try {
         speechEngine.speak(utterance);
       } catch (error) {
-        console.warn("BuildMate could not start browser speech:", error.message);
-        resolve();
+        finish({ ok: false, error: error.message || "start-failed" });
       }
     });
+  }
+
+  async function speakAssistantResponse(content) {
+    const text = getSpeakableText(content);
+
+    if (!text) return;
+    if (!speechEngine || typeof SpeechSynthesisUtterance === "undefined") {
+      console.warn("BuildMate voice is unavailable: this browser does not support speech synthesis.");
+      return;
+    }
+
+    // A new response replaces any previous speech already in progress.
+    speechEngine.cancel();
+    speechEngine.resume();
+
+    const voiceCandidates = getPreferredSpeechVoices();
+    const chunks = splitSpeechIntoChunks(text);
+    let activeVoice = voiceCandidates[0] || null;
+    let hasLoggedVoice = false;
+
+    for (const chunk of chunks) {
+      const candidates = [
+        activeVoice,
+        ...voiceCandidates.filter(voice => voice !== activeVoice),
+        null
+      ].filter((voice, index, list) => list.indexOf(voice) === index);
+
+      let spoken = false;
+      let lastError = "unknown";
+
+      for (const candidate of candidates) {
+        const result = await speakUtterance(chunk, candidate);
+
+        if (result.ok) {
+          activeVoice = candidate;
+          spoken = true;
+
+          if (!hasLoggedVoice) {
+            const voiceLabel = candidate
+              ? `${candidate.name} (${candidate.lang})${candidate.localService === false ? " · online" : " · device"}`
+              : "Browser default voice";
+
+            console.info("BuildMate selected browser voice:", voiceLabel);
+            hasLoggedVoice = true;
+          }
+          break;
+        }
+
+        lastError = result.error;
+
+        if (["canceled", "interrupted"].includes(result.error)) {
+          return;
+        }
+
+        const nextVoiceLabel = candidates[candidates.indexOf(candidate) + 1]?.name ||
+          "the browser default voice";
+
+        console.warn(
+          `BuildMate voice failed with ${result.error}; trying ${nextVoiceLabel}.`
+        );
+
+        // Clear a failed/stalled item before trying another voice.
+        speechEngine.cancel();
+        speechEngine.resume();
+      }
+
+      if (!spoken) {
+        const listedVoices = refreshSpeechVoices()
+          .map(voice => `${voice.name} (${voice.lang})`)
+          .slice(0, 12);
+
+        console.warn(
+          "BuildMate could not speak this response. Check the device's speech engine and audio output.",
+          { error: lastError, availableVoices: listedVoices }
+        );
+        return;
+      }
+    }
   }
 
   function createMessageElement(role, content) {
