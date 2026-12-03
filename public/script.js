@@ -655,6 +655,30 @@ let firebaseApi = null;
     });
   }
 
+  function getSpeakableText(content) {
+    const safeHtml = markdownToHtml(content);
+    let plainText = String(content);
+
+    if (safeHtml !== null) {
+      const temporaryElement = document.createElement("div");
+      temporaryElement.innerHTML = safeHtml;
+
+      // Don't read source-code blocks, images, or decorative SVGs aloud.
+      temporaryElement.querySelectorAll("pre, img, svg").forEach(element => element.remove());
+      plainText = temporaryElement.textContent || "";
+    } else {
+      plainText = plainText
+        .replace(/`{3}[\\s\\S]*?`{3}/g, " ")
+        .replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g, "$1")
+        .replace(/[#>*_~]/g, " ");
+    }
+
+    return plainText
+      .replace(/[ \\t]+/g, " ")
+      .replace(/\\n{3,}/g, "\\n\\n")
+      .trim();
+  }
+
   async function speakAssistantResponse(content) {
     const text = getSpeakableText(content);
 
