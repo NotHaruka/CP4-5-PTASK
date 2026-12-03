@@ -97,6 +97,9 @@ let firebaseApi = null;
   const chats = [];          // every chat: { id, title, messages: [{ role, content }] }
   let activeChatId = null;   // which chat is open right now
   let thinkMode = false;     // true when the "Think" button is on
+  let activeSpeechAudio = null;
+  let activeSpeechUrl = null;
+  let speechRequestVersion = 0;
 
   // LocalForage para ma-save yung chats kahit i-refresh or isara yung browser
   const CHAT_STORAGE_KEY = "chat-state";
@@ -527,6 +530,93 @@ let firebaseApi = null;
     return window.DOMPurify.sanitize(html);
   }
 
+
+  function getSpeakableText(content) {
+    const safeHtml = markdownToHtml(content);
+    let plainText = String(content);
+
+    if (safeHtml !== null) {
+      const temporaryElement = document.createElement("div");
+      temporaryElement.innerHTML = safeHtml;
+      plainText = temporaryElement.textContent || "";
+    } else {
+      plainText = plainText
+        .replace(/\x60\x60\x60[\\s\\S]*?\x60\x60\x60/g, " ")
+        .replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g, "$1")
+        .replace(/[#>*_~]/g, " ");
+    }
+
+    return plainText
+      .replace(/[ \\t]+/g, " ")
+      .replace(/\\n{3,}/g, "\\n\\n")
+      .trim();
+  }
+
+  async function speakAssistantResponse(content) {
+    const text = getSpeakableText(content);
+    if (!text) return;
+
+    const requestVersion = ++speechRequestVersion;
+
+    try {
+      const response = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+      });
+
+      if (!response.ok) {
+        let message = "Gemini voice is temporarily unavailable.";
+        try {
+          const data = await response.json();
+          message = data.error || message;
+        } catch {
+          // Keep the friendly fallback message if the server did not return JSON.
+        }
+        throw new Error(message);
+      }
+
+      const audioBlob = await response.blob();
+      if (!audioBlob.size) {
+        throw new Error("Gemini returned an empty audio file.");
+      }
+
+      if (requestVersion !== speechRequestVersion) return;
+
+      if (activeSpeechAudio) {
+        activeSpeechAudio.pause();
+        activeSpeechAudio.removeAttribute("src");
+        activeSpeechAudio.load();
+        activeSpeechAudio = null;
+      }
+
+      if (activeSpeechUrl) {
+        URL.revokeObjectURL(activeSpeechUrl);
+        activeSpeechUrl = null;
+      }
+
+      const audioUrl = URL.createObjectURL(audioBlob);
+      const audio = new Audio(audioUrl);
+      activeSpeechUrl = audioUrl;
+      activeSpeechAudio = audio;
+
+      audio.addEventListener("ended", () => {
+        if (activeSpeechAudio === audio) activeSpeechAudio = null;
+        if (activeSpeechUrl === audioUrl) {
+          URL.revokeObjectURL(audioUrl);
+          activeSpeechUrl = null;
+        }
+      }, { once: true });
+
+      await audio.play();
+    } catch (error) {
+      console.warn(
+        "BuildMate Gemini voice playback was unavailable; the text reply is still available:",
+        error.message
+      );
+    }
+  }
+
   function createMessageElement(role, content) {
     const message = document.createElement("article");
     message.className = `message ${role}`;
@@ -596,6 +686,24 @@ let firebaseApi = null;
     });
 
     actions.append(copyButton);
+
+    if (content !== "BuildMate AI is thinking..." && !content.startsWith("**Connection error:**")) {
+      const listenButton = document.createElement("button");
+      listenButton.type = "button";
+      listenButton.className = "message-action-button voice-replay-button";
+      listenButton.textContent = "Listen";
+      listenButton.title = "Play this BuildMate response aloud";
+      listenButton.addEventListener("click", () => {
+        listenButton.disabled = true;
+        listenButton.textContent = "Preparing...";
+        void speakAssistantResponse(content).finally(() => {
+          listenButton.disabled = false;
+          listenButton.textContent = "Listen";
+        });
+      });
+      actions.append(listenButton);
+    }
+
     messageBody.appendChild(actions);
     message.append(profile, messageBody);
     return message;
@@ -784,7 +892,9 @@ let firebaseApi = null;
       const data = await readJsonResponse(response);
 
       loadingMessage.remove();
-      addMessage("assistant", data.reply || "The AI returned an empty response.");
+      const assistantReply = data.reply || "The AI returned an empty response.";
+      addMessage("assistant", assistantReply);
+      void speakAssistantResponse(assistantReply);
       await saveChatState();
 
     } catch (error) {
@@ -844,6 +954,8 @@ let firebaseApi = null;
       } else {
         analysisResult.innerHTML = safeHtml;
       }
+
+      void speakAssistantResponse(result);
 
     } catch (error) {
       analysisResult.textContent = `Unable to analyze your PC: ${error.message}`;
