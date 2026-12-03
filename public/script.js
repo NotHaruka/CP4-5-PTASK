@@ -100,7 +100,9 @@ let firebaseApi = null;
   let activeSpeechAudio = null;
   let activeSpeechObjectUrl = null;
   let speechRequestController = null;
+  let activeSpeechButton = null;
   const speechAudioCache = new Map();
+  let chatStateRevision = 0;
 
   // LocalForage para ma-save yung chats kahit i-refresh or isara yung browser
   const CHAT_STORAGE_KEY = "chat-state";
@@ -311,6 +313,7 @@ let firebaseApi = null;
   }
 
   async function syncUserConversations(user, guestState) {
+    const revisionAtSyncStart = chatStateRevision;
     const accountCacheKey = getChatStorageKey(user);
     const accountState = await readLocalChatState(accountCacheKey);
 
@@ -332,6 +335,11 @@ let firebaseApi = null;
       if (profileSyncStatus) {
         profileSyncStatus.textContent = "Cloud unavailable · local copy kept";
       }
+      return;
+    }
+
+    if (chatStateRevision !== revisionAtSyncStart || currentUser?.uid !== user.uid) {
+      console.info("[Chats] Skipped stale cloud restore; newer local changes are active.");
       return;
     }
 
@@ -455,6 +463,7 @@ let firebaseApi = null;
 
     chats.push(chat);
     activeChatId = chat.id;
+    chatStateRevision += 1;
 
     return chat;
   }
@@ -556,29 +565,40 @@ let firebaseApi = null;
       .trim();
   }
 
+  function resetSpeechButton(button) {
+    if (!button) return;
+    button.disabled = false;
+    button.textContent = "Listen";
+    button.setAttribute("aria-pressed", "false");
+  }
+
   function stopCurrentSpeech() {
     if (speechRequestController) {
       speechRequestController.abort();
       speechRequestController = null;
     }
-
     if (activeSpeechAudio) {
       activeSpeechAudio.pause();
       activeSpeechAudio.currentTime = 0;
       activeSpeechAudio = null;
     }
-
     if (activeSpeechObjectUrl) {
       URL.revokeObjectURL(activeSpeechObjectUrl);
       activeSpeechObjectUrl = null;
     }
+    resetSpeechButton(activeSpeechButton);
+    activeSpeechButton = null;
   }
 
-  async function speakAssistantResponse(content) {
+  async function speakAssistantResponse(content, listenButton) {
     const text = getSpeakableText(content);
-    if (!text) return false;
+    if (!text || !listenButton) return false;
 
     stopCurrentSpeech();
+    activeSpeechButton = listenButton;
+    listenButton.disabled = false;
+    listenButton.textContent = "Loading...";
+    listenButton.setAttribute("aria-pressed", "true");
 
     let audioBlob = speechAudioCache.get(text);
     if (!audioBlob) {
@@ -617,6 +637,8 @@ let firebaseApi = null;
       } catch (error) {
         if (error.name === "AbortError") return false;
         console.error("BuildMate Cloudflare TTS failed:", error);
+        resetSpeechButton(listenButton);
+        if (activeSpeechButton === listenButton) activeSpeechButton = null;
         return false;
       } finally {
         if (speechRequestController === controller) {
@@ -636,6 +658,10 @@ let firebaseApi = null;
         URL.revokeObjectURL(objectUrl);
         activeSpeechObjectUrl = null;
       }
+      if (activeSpeechButton === listenButton) {
+        resetSpeechButton(listenButton);
+        activeSpeechButton = null;
+      }
     };
 
     audio.addEventListener("ended", cleanup, { once: true });
@@ -643,12 +669,14 @@ let firebaseApi = null;
 
     try {
       await audio.play();
+      listenButton.textContent = "Stop";
+      listenButton.title = "Stop BuildMate voice playback";
       console.info("BuildMate is speaking with Cloudflare Workers AI.");
       return true;
     } catch (error) {
       cleanup();
       if (error.name === "NotAllowedError") {
-        console.info("BuildMate audio autoplay was blocked. Use the Listen button to play this response.");
+        console.info("BuildMate audio playback was blocked. Click Listen to try again.");
       } else {
         console.error("BuildMate audio playback failed:", error);
       }
@@ -731,14 +759,13 @@ let firebaseApi = null;
       listenButton.type = "button";
       listenButton.className = "message-action-button voice-replay-button";
       listenButton.textContent = "Listen";
-      listenButton.title = "Play this BuildMate response using Cloudflare voice";
+      listenButton.title = "Read this BuildMate response aloud using Cloudflare voice";
       listenButton.addEventListener("click", () => {
-        listenButton.disabled = true;
-        listenButton.textContent = "Loading audio...";
-        void speakAssistantResponse(content).finally(() => {
-          listenButton.disabled = false;
-          listenButton.textContent = "Listen";
-        });
+        if (activeSpeechButton === listenButton) {
+          stopCurrentSpeech();
+          return;
+        }
+        void speakAssistantResponse(content, listenButton);
       });
       actions.append(listenButton);
     }
@@ -748,9 +775,11 @@ let firebaseApi = null;
     return message;
   }
 
-  function addMessage(role, content) {
-    const chat = getActiveChat();
+  function addMessage(role, content, targetChatId = activeChatId) {
+    const chat = chats.find(item => item.id === targetChatId);
+    if (!chat) return;
     chat.messages.push({ role, content });
+    chatStateRevision += 1;
     chat.updatedAt = Date.now();
 
     // kung anong unang type mo sa ai yun yung magiging title ng chat
@@ -759,9 +788,11 @@ let firebaseApi = null;
       addToRecents(chat);
     }
 
-    messageList.appendChild(createMessageElement(role, content));
-    setChatMode(true);
-    scrollToBottom();
+    if (activeChatId === chat.id) {
+      messageList.appendChild(createMessageElement(role, content));
+      setChatMode(true);
+      scrollToBottom();
+    }
     void saveChatState();
   }
 
@@ -786,6 +817,7 @@ let firebaseApi = null;
       openButton.dataset.chatId = chat.id;
       openButton.addEventListener("click", () => {
         activeChatId = chat.id;
+        chatStateRevision += 1;
         void saveChatState();
         renderActiveChat();
         showChatSection();
@@ -809,6 +841,7 @@ let firebaseApi = null;
           });
         }
         if (activeChatId === chat.id) activeChatId = null;
+        chatStateRevision += 1;
         renderRecents();
         renderActiveChat();
         void saveChatState();
@@ -851,6 +884,7 @@ let firebaseApi = null;
     await chatStorageReady;
 
     activeChatId = null;
+    chatStateRevision += 1;
     await saveChatState();
 
     messageInput.value = "";
@@ -901,6 +935,7 @@ let firebaseApi = null;
     // Send this conversation's history so the AI can follow the current chat.
     // The server adds the system prompt and applies a context-size limit.
     const activeChat = getActiveChat();
+    const targetChatId = activeChat.id;
     const conversationMessages = activeChat.messages.map(item => ({
       role: item.role,
       content: item.content
@@ -932,13 +967,12 @@ let firebaseApi = null;
 
       loadingMessage.remove();
       const assistantReply = data.reply || "The AI returned an empty response.";
-      addMessage("assistant", assistantReply);
-      void speakAssistantResponse(assistantReply);
+      addMessage("assistant", assistantReply, targetChatId);
       await saveChatState();
 
     } catch (error) {
       loadingMessage.remove();
-      addMessage("assistant", `**Connection error:** ${error.message}`);
+      addMessage("assistant", `**Connection error:** ${error.message}`, targetChatId);
       await saveChatState();
       console.error("BuildMate chat error:", error);
 
@@ -994,7 +1028,19 @@ let firebaseApi = null;
         analysisResult.innerHTML = safeHtml;
       }
 
-      void speakAssistantResponse(result);
+      const listenButton = document.createElement("button");
+      listenButton.type = "button";
+      listenButton.className = "message-action-button voice-replay-button";
+      listenButton.textContent = "Listen";
+      listenButton.title = "Read this PC analysis aloud using Cloudflare voice";
+      listenButton.addEventListener("click", () => {
+        if (activeSpeechButton === listenButton) {
+          stopCurrentSpeech();
+          return;
+        }
+        void speakAssistantResponse(result, listenButton);
+      });
+      analysisResult.appendChild(listenButton);
 
     } catch (error) {
       analysisResult.textContent = `Unable to analyze your PC: ${error.message}`;
