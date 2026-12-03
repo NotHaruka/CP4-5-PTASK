@@ -20,12 +20,6 @@ import {
   serverTimestamp,
   setDoc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import {
-  getStorage,
-  ref,
-  uploadBytes,
-  getDownloadURL
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 export const firebaseConfigured = Boolean(
@@ -39,7 +33,6 @@ const app = firebaseConfigured ? initializeApp(firebaseConfig) : null;
 
 export const auth = app ? getAuth(app) : null;
 export const db = app ? getFirestore(app) : null;
-export const storage = app ? getStorage(app, "gs://" + firebaseConfig.storageBucket) : null;
 
 export {
   collection,
@@ -57,7 +50,4 @@ export {
   signInWithEmailAndPassword,
   signOut,
   updateProfile,
-  getDownloadURL,
-  ref,
-  uploadBytes
 };
