@@ -1,10 +1,17 @@
-import { firebaseConfig } from "./firebase-config.js";
+let firebaseConfig = null;
+
+try {
+  ({ firebaseConfig } = await import("./firebase-config.js"));
+} catch (error) {
+  // The real project config is intentionally local and git-ignored.
+  console.info("Firebase config not found. BuildMate will stay in guest mode.");
+}
 
 const firebaseConfigured = Boolean(
-  firebaseConfig.apiKey &&
-  firebaseConfig.authDomain &&
-  firebaseConfig.projectId &&
-  firebaseConfig.appId
+  firebaseConfig?.apiKey &&
+  firebaseConfig?.authDomain &&
+  firebaseConfig?.projectId &&
+  firebaseConfig?.appId
 );
 let firebaseApi = null;
 
