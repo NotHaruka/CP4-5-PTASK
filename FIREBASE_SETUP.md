@@ -77,4 +77,4 @@ Guest conversations are kept in the existing LocalForage store. When a guest sig
 - Never share your account password with anyone.
 - Do not download or commit a Firebase service-account private key for this browser integration.
 - Firestore Security Rules are essential; Firebase web config alone does not protect user data.
-- This first integration stores each conversation as one Firestore document with a bounded messages list. If conversations grow toward Firestore's 1 MiB document limit, move individual messages to a subcollection as a follow-up.
+- This first integration stores each conversation as one Firestore document with its message list. Firestore documents have a 1 MiB size limit; exceptionally long conversations may remain available in that device's LocalForage cache but fail to sync. A future scale-up can move individual messages into a subcollection.
