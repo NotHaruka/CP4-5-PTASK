@@ -11,7 +11,13 @@ This project uses Firebase Authentication (email/password) and Cloud Firestore. 
 
 ## 2. Add the web configuration
 
-Open `public/firebase-config.js` and paste the six public config values from the Firebase Web App config:
+Copy the example file, then put your project's six public config values in the local copy:
+
+```bash
+cp public/firebase-config.example.js public/firebase-config.js
+```
+
+Edit `public/firebase-config.js` and paste the six values from the Firebase Web App config. The real file is ignored by Git; commit only `firebase-config.example.js`.
 
 - `apiKey`
 - `authDomain`
