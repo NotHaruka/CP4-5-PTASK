@@ -334,16 +334,20 @@ let firebaseApi = null;
       });
     }
 
+    let uploadFailures = 0;
     for (const chat of mergedChats) {
       try {
         await saveCloudConversation(user, chat);
       } catch (error) {
+        uploadFailures += 1;
         console.error("Unable to sync conversation:", chat.id, error);
       }
     }
 
     if (profileSyncStatus) {
-      profileSyncStatus.textContent = `Cloud sync active · ${mergedChats.length} conversation(s)`;
+      profileSyncStatus.textContent = uploadFailures
+        ? `Cloud sync incomplete · ${uploadFailures} conversation(s) kept locally`
+        : `Cloud sync active · ${mergedChats.length} conversation(s)`;
     }
   }
 
@@ -945,6 +949,7 @@ let firebaseApi = null;
     authConfirmGroup.hidden = !isSignUp;
     authNameInput.required = isSignUp;
     authConfirmInput.required = isSignUp;
+    authPasswordInput.autocomplete = isSignUp ? "new-password" : "current-password";
     authForgotButton.hidden = isSignUp;
 
     authTitle.textContent = isSignUp ? "JOIN THE TEAM." : "WELCOME BACK.";
