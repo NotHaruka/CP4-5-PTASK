@@ -46,6 +46,8 @@ let firebaseApi = null;
   const profileTriggerName = $(".profile-trigger-name");
   const topbarUserAvatar = $(".topbar-user-avatar");
   const profileMenuAvatar = $("#profileMenuAvatar");
+  const profilePhotoButton = $("#profilePhotoButton");
+  const profilePhotoInput = $("#profilePhotoInput");
   const profileMenuName = $("#profileMenuName");
   const profileMenuEmail = $("#profileMenuEmail");
   const profileSignInButton = $("#profileSignInButton");
@@ -109,6 +111,7 @@ let firebaseApi = null;
 
   let chatStorageReady = Promise.resolve();
   let chatSaveQueue = Promise.resolve();
+  let cloudSaveQueue = Promise.resolve();
   let currentUser = null;
 
   function getChatStorageKey(user = currentUser) {
@@ -227,25 +230,36 @@ let firebaseApi = null;
     const userToSync = currentUser;
     const activeChat = savedState.chats.find(chat => chat.id === activeChatId);
 
+    // Local persistence is the critical path for sending a message.
+    // Firestore sync runs separately so a blocked/slow cloud request cannot
+    // prevent the user from reaching /api/chat.
     chatSaveQueue = chatSaveQueue
       .catch(() => {})
       .then(async () => {
         if (chatStore) {
           await chatStore.setItem(storageKey, savedState);
         }
-        if (userToSync && activeChat) {
-          await saveCloudConversation(userToSync, activeChat);
-          if (profileSyncStatus) {
-            profileSyncStatus.textContent = "Cloud sync active";
-          }
-        }
       })
       .catch(error => {
-        console.error("Unable to save BuildMate conversations:", error);
-        if (profileSyncStatus && userToSync) {
-          profileSyncStatus.textContent = "Cloud sync paused · local copy kept";
-        }
+        console.error("Unable to save BuildMate conversations locally:", error);
       });
+
+    if (userToSync && activeChat) {
+      cloudSaveQueue = cloudSaveQueue
+        .catch(() => {})
+        .then(() => saveCloudConversation(userToSync, activeChat))
+        .then(() => {
+          if (profileSyncStatus && currentUser?.uid === userToSync.uid) {
+            profileSyncStatus.textContent = "Cloud sync active";
+          }
+        })
+        .catch(error => {
+          console.error("Unable to sync BuildMate conversation to Firestore:", error);
+          if (profileSyncStatus && currentUser?.uid === userToSync.uid) {
+            profileSyncStatus.textContent = "Cloud sync paused · local copy kept";
+          }
+        });
+    }
 
     return chatSaveQueue;
   }
@@ -358,22 +372,37 @@ let firebaseApi = null;
     }
   }
 
+  function renderAvatar(element, user, label) {
+    element.replaceChildren();
+
+    if (user?.photoURL) {
+      const image = document.createElement("img");
+      image.className = "avatar-photo";
+      image.src = user.photoURL;
+      image.alt = label + " profile photo";
+      element.appendChild(image);
+      return;
+    }
+
+    element.textContent = label.trim().charAt(0).toUpperCase() || "U";
+  }
+
   function updateProfileUI(user) {
     const isSignedIn = Boolean(user);
     const label = user
       ? (user.displayName || user.email?.split("@")[0] || "Account")
       : "Guest";
-    const initial = label.trim().charAt(0).toUpperCase() || "U";
 
     profileTriggerName.textContent = label;
-    topbarUserAvatar.textContent = initial;
-    profileMenuAvatar.textContent = initial;
+    renderAvatar(topbarUserAvatar, user, label);
+    renderAvatar(profileMenuAvatar, user, user?.displayName || "Guest");
     profileMenuName.textContent = user ? (user.displayName || "BuildMate User") : "Guest User";
     profileMenuEmail.textContent = user ? user.email : "Saved on this device";
 
     profileSignInButton.hidden = isSignedIn;
     profileCreateAccountButton.hidden = isSignedIn;
     profileSignOutButton.hidden = !isSignedIn;
+    profilePhotoButton.hidden = !isSignedIn;
 
     if (!isSignedIn && profileSyncStatus) {
       profileSyncStatus.textContent = firebaseConfigured
@@ -525,11 +554,17 @@ let firebaseApi = null;
       avatar.src = "assets/mascot/working.png";
       avatar.alt = "BuildMate AI";
       profile.appendChild(avatar);
+    } else if (currentUser?.photoURL) {
+      const avatar = document.createElement("img");
+      avatar.className = "message-avatar user-avatar avatar-photo";
+      avatar.src = currentUser.photoURL;
+      avatar.alt = (currentUser.displayName || "User") + " profile photo";
+      profile.appendChild(avatar);
     } else {
       const avatar = document.createElement("div");
       avatar.className = "message-avatar user-avatar";
       avatar.setAttribute("aria-label", "User profile");
-      avatar.textContent = "U";
+      avatar.textContent = (currentUser?.displayName || "U").trim().charAt(0).toUpperCase();
       profile.appendChild(avatar);
     }
 
@@ -1086,6 +1121,62 @@ let firebaseApi = null;
     }
   }
 
+  async function handleProfilePhotoChange(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    if (!currentUser || !firebaseApi?.storage) {
+      if (profileSyncStatus) {
+        profileSyncStatus.textContent = "Profile photo storage is unavailable. Please sign in again.";
+      }
+      return;
+    }
+
+    const allowedTypes = {
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp",
+      "image/gif": "gif"
+    };
+
+    if (!allowedTypes[file.type]) {
+      window.alert("Choose a JPG, PNG, WEBP, or GIF image.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      window.alert("Please choose an image smaller than 5 MB.");
+      return;
+    }
+
+    profilePhotoButton.disabled = true;
+    if (profileSyncStatus) profileSyncStatus.textContent = "Uploading profile photo...";
+
+    try {
+      const photoRef = firebaseApi.ref(
+        firebaseApi.storage,
+        "users/" + currentUser.uid + "/profile/avatar." + allowedTypes[file.type]
+      );
+      await firebaseApi.uploadBytes(photoRef, file, { contentType: file.type });
+      const photoURL = await firebaseApi.getDownloadURL(photoRef);
+      await firebaseApi.updateProfile(currentUser, { photoURL });
+      updateProfileUI(currentUser);
+      renderActiveChat();
+
+      if (profileSyncStatus) profileSyncStatus.textContent = "Profile photo updated";
+    } catch (error) {
+      console.error("Profile photo upload failed:", error);
+      if (profileSyncStatus) {
+        profileSyncStatus.textContent = error.code === "storage/unauthorized"
+          ? "Photo upload blocked · check Firebase Storage rules"
+          : "Could not update profile photo · try again";
+      }
+    } finally {
+      profilePhotoButton.disabled = false;
+    }
+  }
+
   async function handlePasswordReset() {
     if (!firebaseConfigured || !firebaseApi?.auth) {
       setAuthFeedback("Firebase is not configured yet. Add your Web App settings first.", "error");
@@ -1115,6 +1206,8 @@ let firebaseApi = null;
 
     profileSignInButton.addEventListener("click", () => openAuthModal("signin"));
     profileCreateAccountButton.addEventListener("click", () => openAuthModal("signup"));
+    profilePhotoButton.addEventListener("click", () => profilePhotoInput.click());
+    profilePhotoInput.addEventListener("change", handleProfilePhotoChange);
 
     profileSignOutButton.addEventListener("click", async () => {
       if (!firebaseApi?.auth || !currentUser) return;
