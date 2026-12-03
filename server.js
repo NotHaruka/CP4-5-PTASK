@@ -383,7 +383,25 @@ app.post("/api/tts", async (req, res) => {
     }
 
     if (!response.ok) {
-      console.error(`[TTS] Gemini returned HTTP ${response.status}.`);
+      const providerError = data?.error || {};
+      const detailMessages = Array.isArray(providerError.details)
+        ? providerError.details
+            .map(detail => detail?.reason || detail?.message)
+            .filter(Boolean)
+            .join(" | ")
+        : "";
+      const diagnostic = [
+        providerError.status,
+        providerError.message || data?.message,
+        detailMessages
+      ].filter(Boolean).join(" — ");
+
+      // Log Google's rejection reason for debugging. Never log the API key
+      // or the text that BuildMate is converting to speech.
+      console.error(
+        `[TTS] Gemini API request failed (HTTP ${response.status})${diagnostic ? `: ${diagnostic}` : "."}`
+      );
+
       return res.status(502).json({
         error: "BuildMate's voice service is temporarily unavailable."
       });
