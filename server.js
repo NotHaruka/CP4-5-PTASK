@@ -235,6 +235,96 @@ function looksLikeCode(text) {
   return /```|<html|<!doctype|<script/i.test(text);
 }
 
+app.post("/api/tts", async (req, res) => {
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+  const model = process.env.CLOUDFLARE_TTS_MODEL || "@cf/deepgram/aura-2-en";
+  const speaker = process.env.CLOUDFLARE_TTS_VOICE || "luna";
+
+  if (!accountId || !apiToken) {
+    return res.status(503).json({
+      error: "Cloudflare TTS is not configured on the server."
+    });
+  }
+
+  const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
+  if (!text || text.length > 4000) {
+    return res.status(400).json({
+      error: "Please provide text between 1 and 4,000 characters."
+    });
+  }
+
+  try {
+    const endpoint =
+      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${encodeURIComponent(model)}`;
+
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiToken}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        text,
+        speaker,
+        encoding: "mp3"
+      })
+    });
+
+    if (!response.ok) {
+      const rawError = await response.text();
+      let providerMessage = "";
+      try {
+        const errorData = rawError ? JSON.parse(rawError) : {};
+        providerMessage =
+          errorData.errors?.map(item => item.message).filter(Boolean).join("; ") ||
+          errorData.error?.message ||
+          errorData.message ||
+          "";
+      } catch {
+        providerMessage = rawError.slice(0, 300);
+      }
+
+      console.error(
+        `[TTS] Cloudflare request failed (HTTP ${response.status}): ${providerMessage || "No error details"}`
+      );
+
+      return res.status(502).json({
+        error: "Cloudflare could not generate speech. Check the TTS token, model access, and account limits."
+      });
+    }
+
+    const contentType = response.headers.get("content-type") || "audio/mpeg";
+    if (contentType.includes("application/json")) {
+      const result = await response.json();
+      console.error("[TTS] Cloudflare returned JSON instead of audio:", result.errors || result);
+      return res.status(502).json({
+        error: "Cloudflare returned an unexpected TTS response."
+      });
+    }
+
+    const audio = Buffer.from(await response.arrayBuffer());
+    if (!audio.length) {
+      return res.status(502).json({
+        error: "Cloudflare returned an empty audio response."
+      });
+    }
+
+    res.set({
+      "Content-Type": contentType.includes("audio/") ? contentType : "audio/mpeg",
+      "Content-Length": String(audio.length),
+      "Cache-Control": "no-store"
+    });
+    return res.status(200).send(audio);
+  } catch (error) {
+    console.error("[TTS] Cloudflare request error:", error.message);
+    return res.status(502).json({
+      error: "Unable to reach Cloudflare TTS. Please try again."
+    });
+  }
+});
+
+
 app.post("/api/analyze", async (req, res) => {
   try {
     const {

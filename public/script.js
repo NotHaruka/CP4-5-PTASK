@@ -97,9 +97,10 @@ let firebaseApi = null;
   const chats = [];          // every chat: { id, title, messages: [{ role, content }] }
   let activeChatId = null;   // which chat is open right now
   let thinkMode = false;     // true when the "Think" button is on
-  const speechEngine = "speechSynthesis" in window ? window.speechSynthesis : null;
-  let availableSpeechVoices = [];
-  let lastLoggedSpeechVoice = "";
+  let activeSpeechAudio = null;
+  let activeSpeechObjectUrl = null;
+  let speechRequestController = null;
+  const speechAudioCache = new Map();
 
   // LocalForage para ma-save yung chats kahit i-refresh or isara yung browser
   const CHAT_STORAGE_KEY = "chat-state";
@@ -531,130 +532,6 @@ let firebaseApi = null;
   }
 
 
-  function refreshSpeechVoices() {
-    if (!speechEngine) return [];
-    availableSpeechVoices = speechEngine.getVoices() || [];
-    return availableSpeechVoices;
-  }
-
-  // Some browsers populate the voice list asynchronously.
-  if (speechEngine) {
-    refreshSpeechVoices();
-    speechEngine.addEventListener("voiceschanged", refreshSpeechVoices);
-  }
-
-  function getPreferredSpeechVoices() {
-    const voices = refreshSpeechVoices();
-    const englishVoices = voices.filter(voice => /^en([_-]|$)/i.test(voice.lang));
-
-    const scoreVoice = voice => {
-      const details = `${voice.name || ""} ${voice.voiceURI || ""}`.toLowerCase();
-      let score = 0;
-
-      if (/(natural|neural|enhanced|premium)/i.test(details)) score += 100;
-      if (/^en[-_]us$/i.test(voice.lang)) score += 12;
-      else if (/^en[-_]ph$/i.test(voice.lang)) score += 11;
-      else if (/^en[-_]/i.test(voice.lang)) score += 8;
-      if (voice.default) score += 4;
-      if (/(espeak|festival|flite|compact)/i.test(details)) score -= 100;
-
-      return score;
-    };
-
-    // Try device-installed voices before online/remote voices. Some browser
-    // speech services fail even though their voice appears in getVoices().
-    const localVoices = englishVoices.filter(voice => voice.localService !== false);
-    const remoteVoices = englishVoices.filter(voice => voice.localService === false);
-    const sortByQuality = list => [...list].sort((a, b) => scoreVoice(b) - scoreVoice(a));
-
-    return [...sortByQuality(localVoices), ...sortByQuality(remoteVoices)];
-  }
-
-  function splitSpeechIntoChunks(text, maxLength = 220) {
-    const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
-    const chunks = [];
-    let current = "";
-
-    for (const rawSentence of sentences) {
-      const sentence = rawSentence.trim();
-      if (!sentence) continue;
-
-      if (sentence.length > maxLength) {
-        if (current) {
-          chunks.push(current);
-          current = "";
-        }
-
-        let segment = "";
-        for (const word of sentence.split(/\\s+/)) {
-          const next = segment ? `${segment} ${word}` : word;
-          if (next.length > maxLength && segment) {
-            chunks.push(segment);
-            segment = word;
-          } else {
-            segment = next;
-          }
-        }
-        if (segment) chunks.push(segment);
-        continue;
-      }
-
-      const next = current ? `${current} ${sentence}` : sentence;
-      if (next.length > maxLength && current) {
-        chunks.push(current);
-        current = sentence;
-      } else {
-        current = next;
-      }
-    }
-
-    if (current) chunks.push(current);
-    return chunks;
-  }
-
-  function speakUtterance(text, voice) {
-    return new Promise(resolve => {
-      const utterance = new SpeechSynthesisUtterance(text);
-      let settled = false;
-
-      const finish = result => {
-        if (settled) return;
-        settled = true;
-        window.clearTimeout(timeoutId);
-        resolve(result);
-      };
-
-      utterance.lang = voice?.lang || (
-        /^en([_-]|$)/i.test(navigator.language || "")
-          ? navigator.language
-          : "en-US"
-      );
-
-      if (voice) utterance.voice = voice;
-
-      // A relaxed pace and neutral pitch keep the delivery conversational.
-      utterance.rate = 0.96;
-      utterance.pitch = 1.0;
-      utterance.volume = 1.0;
-
-      utterance.onend = () => finish({ ok: true });
-      utterance.onerror = event => finish({
-        ok: false,
-        error: event.error || "unknown"
-      });
-
-      const timeoutId = window.setTimeout(() => {
-        finish({ ok: false, error: "timeout" });
-      }, 15000);
-
-      try {
-        speechEngine.speak(utterance);
-      } catch (error) {
-        finish({ ok: false, error: error.message || "start-failed" });
-      }
-    });
-  }
-
   function getSpeakableText(content) {
     const safeHtml = markdownToHtml(content);
     let plainText = String(content);
@@ -679,81 +556,103 @@ let firebaseApi = null;
       .trim();
   }
 
-  async function speakAssistantResponse(content) {
-    const text = getSpeakableText(content);
-
-    if (!text) return;
-    if (!speechEngine || typeof SpeechSynthesisUtterance === "undefined") {
-      console.warn("BuildMate voice is unavailable: this browser does not support speech synthesis.");
-      return;
+  function stopCurrentSpeech() {
+    if (speechRequestController) {
+      speechRequestController.abort();
+      speechRequestController = null;
     }
 
-    // A new response replaces any previous speech already in progress.
-    speechEngine.cancel();
-    speechEngine.resume();
+    if (activeSpeechAudio) {
+      activeSpeechAudio.pause();
+      activeSpeechAudio.currentTime = 0;
+      activeSpeechAudio = null;
+    }
 
-    const voiceCandidates = getPreferredSpeechVoices();
-    const chunks = splitSpeechIntoChunks(text);
-    let activeVoice = voiceCandidates[0] || null;
-    let hasLoggedVoice = false;
+    if (activeSpeechObjectUrl) {
+      URL.revokeObjectURL(activeSpeechObjectUrl);
+      activeSpeechObjectUrl = null;
+    }
+  }
 
-    for (const chunk of chunks) {
-      const candidates = [
-        activeVoice,
-        ...voiceCandidates.filter(voice => voice !== activeVoice),
-        null
-      ].filter((voice, index, list) => list.indexOf(voice) === index);
+  async function speakAssistantResponse(content) {
+    const text = getSpeakableText(content);
+    if (!text) return false;
 
-      let spoken = false;
-      let lastError = "unknown";
+    stopCurrentSpeech();
 
-      for (const candidate of candidates) {
-        const result = await speakUtterance(chunk, candidate);
+    let audioBlob = speechAudioCache.get(text);
+    if (!audioBlob) {
+      const controller = new AbortController();
+      speechRequestController = controller;
 
-        if (result.ok) {
-          activeVoice = candidate;
-          spoken = true;
+      try {
+        const response = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+          signal: controller.signal
+        });
 
-          if (!hasLoggedVoice) {
-            const voiceLabel = candidate
-              ? `${candidate.name} (${candidate.lang})${candidate.localService === false ? " · online" : " · device"}`
-              : "Browser default voice";
-
-            console.info("BuildMate selected browser voice:", voiceLabel);
-            hasLoggedVoice = true;
+        if (!response.ok) {
+          let errorMessage = "Cloudflare TTS request failed.";
+          try {
+            const data = await response.json();
+            errorMessage = data.error || errorMessage;
+          } catch {
+            // Keep the friendly fallback if the server did not return JSON.
           }
-          break;
+          throw new Error(errorMessage);
         }
 
-        lastError = result.error;
-
-        if (["canceled", "interrupted"].includes(result.error)) {
-          return;
+        audioBlob = await response.blob();
+        if (!audioBlob.size || !audioBlob.type.startsWith("audio/")) {
+          throw new Error("Cloudflare returned an invalid audio file.");
         }
 
-        const nextVoiceLabel = candidates[candidates.indexOf(candidate) + 1]?.name ||
-          "the browser default voice";
-
-        console.warn(
-          `BuildMate voice failed with ${result.error}; trying ${nextVoiceLabel}.`
-        );
-
-        // Clear a failed/stalled item before trying another voice.
-        speechEngine.cancel();
-        speechEngine.resume();
+        speechAudioCache.set(text, audioBlob);
+        if (speechAudioCache.size > 12) {
+          const oldestKey = speechAudioCache.keys().next().value;
+          speechAudioCache.delete(oldestKey);
+        }
+      } catch (error) {
+        if (error.name === "AbortError") return false;
+        console.error("BuildMate Cloudflare TTS failed:", error);
+        return false;
+      } finally {
+        if (speechRequestController === controller) {
+          speechRequestController = null;
+        }
       }
+    }
 
-      if (!spoken) {
-        const listedVoices = refreshSpeechVoices()
-          .map(voice => `${voice.name} (${voice.lang})`)
-          .slice(0, 12);
+    const objectUrl = URL.createObjectURL(audioBlob);
+    activeSpeechObjectUrl = objectUrl;
+    const audio = new Audio(objectUrl);
+    activeSpeechAudio = audio;
 
-        console.warn(
-          "BuildMate could not speak this response. Check the device's speech engine and audio output.",
-          { error: lastError, availableVoices: listedVoices }
-        );
-        return;
+    const cleanup = () => {
+      if (activeSpeechAudio === audio) activeSpeechAudio = null;
+      if (activeSpeechObjectUrl === objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+        activeSpeechObjectUrl = null;
       }
+    };
+
+    audio.addEventListener("ended", cleanup, { once: true });
+    audio.addEventListener("error", cleanup, { once: true });
+
+    try {
+      await audio.play();
+      console.info("BuildMate is speaking with Cloudflare Workers AI.");
+      return true;
+    } catch (error) {
+      cleanup();
+      if (error.name === "NotAllowedError") {
+        console.info("BuildMate audio autoplay was blocked. Use the Listen button to play this response.");
+      } else {
+        console.error("BuildMate audio playback failed:", error);
+      }
+      return false;
     }
   }
 
@@ -832,10 +731,10 @@ let firebaseApi = null;
       listenButton.type = "button";
       listenButton.className = "message-action-button voice-replay-button";
       listenButton.textContent = "Listen";
-      listenButton.title = "Replay this BuildMate response using your device voice";
+      listenButton.title = "Play this BuildMate response using Cloudflare voice";
       listenButton.addEventListener("click", () => {
         listenButton.disabled = true;
-        listenButton.textContent = "Speaking...";
+        listenButton.textContent = "Loading audio...";
         void speakAssistantResponse(content).finally(() => {
           listenButton.disabled = false;
           listenButton.textContent = "Listen";
