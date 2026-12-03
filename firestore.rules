@@ -10,6 +10,12 @@ service cloud.firestore {
       allow read, delete: if isOwner(userId);
 
       allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasAll([
+          'title',
+          'messages',
+          'createdAt',
+          'updatedAt'
+        ])
         && request.resource.data.keys().hasOnly([
           'title',
           'messages',
