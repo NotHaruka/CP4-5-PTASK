@@ -1064,7 +1064,7 @@ let firebaseApi = null;
   }
 
   async function handlePasswordReset() {
-    if (!firebaseConfigured || !auth) {
+    if (!firebaseConfigured || !firebaseApi?.auth) {
       setAuthFeedback("Firebase is not configured yet. Add your Web App settings first.", "error");
       return;
     }
