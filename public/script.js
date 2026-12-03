@@ -541,7 +541,7 @@ let firebaseApi = null;
       plainText = temporaryElement.textContent || "";
     } else {
       plainText = plainText
-        .replace(/\x60\x60\x60[\\s\\S]*?\x60\x60\x60/g, " ")
+        .replace(/[\\x60]{3}[\\s\\S]*?[\\x60]{3}/g, " ")
         .replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g, "$1")
         .replace(/[#>*_~]/g, " ");
     }
