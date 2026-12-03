@@ -1,6 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
   createUserWithEmailAndPassword,
+  getAuth,
   onAuthStateChanged,
   sendEmailVerification,
   sendPasswordResetEmail,
@@ -30,7 +31,7 @@ export const firebaseConfigured = Boolean(
 
 const app = firebaseConfigured ? initializeApp(firebaseConfig) : null;
 
-export const auth = app ? (await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js")).getAuth(app) : null;
+export const auth = app ? getAuth(app) : null;
 export const db = app ? getFirestore(app) : null;
 
 export {
