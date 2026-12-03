@@ -194,7 +194,7 @@ import {
 
     await setDoc(conversationRef, {
       title: chat.title.slice(0, 80),
-      messages: chat.messages.slice(-250),
+      messages: chat.messages,
       createdAt: new Date(chat.createdAt || Date.now()),
       updatedAt: serverTimestamp()
     }, { merge: true });
