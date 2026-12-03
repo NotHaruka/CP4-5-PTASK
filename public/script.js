@@ -541,14 +541,14 @@ let firebaseApi = null;
       plainText = temporaryElement.textContent || "";
     } else {
       plainText = plainText
-        .replace(/[\\x60]{3}[\\s\\S]*?[\\x60]{3}/g, " ")
-        .replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g, "$1")
+        .replace(/[\x60]{3}[\s\S]*?[\x60]{3}/g, " ")
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
         .replace(/[#>*_~]/g, " ");
     }
 
     return plainText
-      .replace(/[ \\t]+/g, " ")
-      .replace(/\\n{3,}/g, "\\n\\n")
+      .replace(/[ \t]+/g, " ")
+      .replace(/\n{3,}/g, "\n\n")
       .trim();
   }
 
