@@ -1,3 +1,13 @@
+import { firebaseConfig } from "./firebase-config.js";
+
+const firebaseConfigured = Boolean(
+  firebaseConfig.apiKey &&
+  firebaseConfig.authDomain &&
+  firebaseConfig.projectId &&
+  firebaseConfig.appId
+);
+let firebaseApi = null;
+
 (() => {
   "use strict";
 
@@ -24,6 +34,33 @@
   const aboutButton = $("#aboutButton");
   const aboutPanel = $("#aboutPanel");
   const aboutCloseButton = $("#aboutCloseButton");
+  const profileTrigger = $("#profileTrigger");
+  const profileMenu = $("#profileMenu");
+  const profileTriggerName = $(".profile-trigger-name");
+  const topbarUserAvatar = $(".topbar-user-avatar");
+  const profileMenuAvatar = $("#profileMenuAvatar");
+  const profileMenuName = $("#profileMenuName");
+  const profileMenuEmail = $("#profileMenuEmail");
+  const profileSignInButton = $("#profileSignInButton");
+  const profileCreateAccountButton = $("#profileCreateAccountButton");
+  const profileSignOutButton = $("#profileSignOutButton");
+  const profileSyncStatus = $("#profileSyncStatus");
+  const authModal = $("#authModal");
+  const authCloseButton = $("#authCloseButton");
+  const authTitle = $("#authTitle");
+  const authDescription = $("#authDescription");
+  const authForm = $("#authForm");
+  const authNameGroup = $("#authNameGroup");
+  const authNameInput = $("#authNameInput");
+  const authEmailInput = $("#authEmailInput");
+  const authPasswordInput = $("#authPasswordInput");
+  const authConfirmGroup = $("#authConfirmGroup");
+  const authConfirmInput = $("#authConfirmInput");
+  const authFeedback = $("#authFeedback");
+  const authSubmitButton = $("#authSubmitButton");
+  const authForgotButton = $("#authForgotButton");
+  const authModePrompt = $("#authModePrompt");
+  const authModeToggle = $("#authModeToggle");
   const quickPcPanel = $("#quickPcPanel");
   const quickCheckerButton = $("#quickCheckerButton");
   const quickPcStatus = $("#quickPcStatus");
@@ -65,11 +102,106 @@
 
   let chatStorageReady = Promise.resolve();
   let chatSaveQueue = Promise.resolve();
+  let currentUser = null;
+
+  function getChatStorageKey(user = currentUser) {
+    return user ? `${CHAT_STORAGE_KEY}:${user.uid}` : CHAT_STORAGE_KEY;
+  }
+
+  function timestampToMillis(value) {
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+    if (value instanceof Date) return value.getTime();
+    if (value && typeof value.toMillis === "function") return value.toMillis();
+    return Date.now();
+  }
+
+  function normalizeChat(chat, idOverride = null) {
+    if (!chat || typeof (idOverride || chat.id) !== "string") return null;
+
+    const messages = Array.isArray(chat.messages)
+      ? chat.messages
+          .filter(message =>
+            message &&
+            ["user", "assistant"].includes(message.role) &&
+            typeof message.content === "string"
+          )
+          .map(message => ({
+            role: message.role,
+            content: message.content
+          }))
+      : [];
+
+    return {
+      id: idOverride || chat.id,
+      title: typeof chat.title === "string" ? chat.title : "New chat",
+      messages,
+      createdAt: timestampToMillis(chat.createdAt),
+      updatedAt: timestampToMillis(chat.updatedAt || chat.createdAt)
+    };
+  }
+
+  async function readLocalChatState(storageKey) {
+    if (!chatStore) return { chats: [], activeChatId: null };
+
+    await chatStore.ready();
+    const savedState = await chatStore.getItem(storageKey);
+
+    return {
+      chats: Array.isArray(savedState?.chats)
+        ? savedState.chats.map(chat => normalizeChat(chat)).filter(Boolean)
+        : [],
+      activeChatId: typeof savedState?.activeChatId === "string"
+        ? savedState.activeChatId
+        : null
+    };
+  }
+
+  function applyChatState(savedState) {
+    const restoredChats = Array.isArray(savedState?.chats)
+      ? savedState.chats.map(chat => normalizeChat(chat)).filter(Boolean)
+      : [];
+
+    chats.splice(0, chats.length, ...restoredChats);
+    activeChatId = restoredChats.some(chat => chat.id === savedState?.activeChatId)
+      ? savedState.activeChatId
+      : null;
+
+    renderRecents();
+    renderActiveChat();
+  }
+
+  async function saveCloudConversation(user, chat) {
+    if (!firebaseConfigured || !firebaseApi?.db || !user || !chat) return;
+
+    const conversationRef = firebaseApi.doc(
+      firebaseApi.db,
+      "users",
+      user.uid,
+      "conversations",
+      chat.id
+    );
+
+    await firebaseApi.setDoc(conversationRef, {
+      title: chat.title.slice(0, 80),
+      messages: chat.messages,
+      createdAt: new Date(chat.createdAt || Date.now()),
+      updatedAt: firebaseApi.serverTimestamp()
+    }, { merge: true });
+  }
+
+  async function deleteCloudConversation(user, chatId) {
+    if (!firebaseConfigured || !firebaseApi?.db || !user || !chatId) return;
+
+    await firebaseApi.deleteDoc(firebaseApi.doc(
+      firebaseApi.db,
+      "users",
+      user.uid,
+      "conversations",
+      chatId
+    ));
+  }
 
   function saveChatState() {
-    if (!chatStore) return Promise.resolve();
-
-    // Snapshot ng conversations para consistent yung order ng saves
     const savedState = {
       chats: chats.map(chat => ({
         id: chat.id,
@@ -77,83 +209,208 @@
         messages: chat.messages.map(message => ({
           role: message.role,
           content: message.content
-        }))
+        })),
+        createdAt: chat.createdAt || Date.now(),
+        updatedAt: chat.updatedAt || Date.now()
       })),
       activeChatId
     };
 
-    // Queue yung saves para hindi mauna yung older data sa newer messages
+    const storageKey = getChatStorageKey();
+    const userToSync = currentUser;
+    const activeChat = savedState.chats.find(chat => chat.id === activeChatId);
+
     chatSaveQueue = chatSaveQueue
       .catch(() => {})
-      .then(() => chatStore.setItem(CHAT_STORAGE_KEY, savedState))
+      .then(async () => {
+        if (chatStore) {
+          await chatStore.setItem(storageKey, savedState);
+        }
+        if (userToSync && activeChat) {
+          await saveCloudConversation(userToSync, activeChat);
+          if (profileSyncStatus) {
+            profileSyncStatus.textContent = "Cloud sync active";
+          }
+        }
+      })
       .catch(error => {
-        console.error("Hindi ma-save yung chat history:", error);
+        console.error("Unable to save BuildMate conversations:", error);
+        if (profileSyncStatus && userToSync) {
+          profileSyncStatus.textContent = "Cloud sync paused · local copy kept";
+        }
       });
 
     return chatSaveQueue;
   }
 
-  async function restoreChatState() {
-    if (!chatStore) {
-      console.error("LocalForage did not load. Chat history will not persist.");
-      renderActiveChat();
-      return;
-    }
-
+  async function restoreChatState(storageKey = getChatStorageKey()) {
     try {
-      await chatStore.ready();
-
-      const savedState = await chatStore.getItem(CHAT_STORAGE_KEY);
-
-      if (!savedState || !Array.isArray(savedState.chats)) {
-        renderActiveChat();
+      if (!chatStore) {
+        console.error("LocalForage did not load. Chat history will not persist.");
+        applyChatState({ chats: [], activeChatId: null });
         return;
       }
 
-      // I-validate muna yung saved data bago ilagay sa chats array
-      const restoredChats = savedState.chats
-        .filter(chat => chat && typeof chat.id === "string")
-        .map(chat => ({
-          id: chat.id,
-          title: typeof chat.title === "string" ? chat.title : "New chat",
-          messages: Array.isArray(chat.messages)
-            ? chat.messages
-                .filter(message =>
-                  message &&
-                  ["user", "assistant"].includes(message.role) &&
-                  typeof message.content === "string"
-                )
-                .map(message => ({
-                  role: message.role,
-                  content: message.content
-                }))
-            : []
-        }));
+      const savedState = await readLocalChatState(storageKey);
+      applyChatState(savedState);
+    } catch (error) {
+      console.error("Unable to restore BuildMate conversations:", error);
+      applyChatState({ chats: [], activeChatId: null });
+    }
+  }
 
-      chats.splice(0, chats.length, ...restoredChats);
+  function mergeChatLists(...lists) {
+    const byId = new Map();
 
-      // Ibalik kung anong conversation yung huling binuksan
-      activeChatId = restoredChats.some(
-        chat => chat.id === savedState.activeChatId
-      )
-        ? savedState.activeChatId
-        : null;
+    for (const list of lists) {
+      for (const rawChat of list || []) {
+        const chat = normalizeChat(rawChat);
+        if (!chat) continue;
 
-      // Rebuild yung Recents sidebar; yung latest chat ang nasa taas
-      recentChatsList.replaceChildren();
-      recentCount.textContent = "0";
-
-      for (const chat of restoredChats) {
-        if (chat.messages.length > 0) {
-          renderRecents();
+        const existing = byId.get(chat.id);
+        if (!existing || chat.updatedAt >= existing.updatedAt) {
+          byId.set(chat.id, chat);
         }
       }
+    }
 
-      renderActiveChat();
+    return [...byId.values()].sort((a, b) => a.createdAt - b.createdAt);
+  }
 
+  async function loadCloudConversations(user) {
+    const conversationsRef = firebaseApi.collection(firebaseApi.db, "users", user.uid, "conversations");
+    const conversationsQuery = firebaseApi.query(conversationsRef, firebaseApi.orderBy("updatedAt", "desc"));
+    const snapshot = await firebaseApi.getDocs(conversationsQuery);
+
+    return snapshot.docs
+      .map(document => normalizeChat(document.data(), document.id))
+      .filter(Boolean);
+  }
+
+  async function syncUserConversations(user, guestState) {
+    const accountCacheKey = getChatStorageKey(user);
+    const accountState = await readLocalChatState(accountCacheKey);
+
+    let cloudChats = [];
+    try {
+      cloudChats = await loadCloudConversations(user);
     } catch (error) {
-      console.error("Hindi ma-restore yung chat history:", error);
-      renderActiveChat();
+      console.error("Could not load cloud conversations:", error);
+      const localOnlyChats = mergeChatLists(accountState.chats, guestState.chats);
+      const preferredActiveId = accountState.activeChatId || guestState.activeChatId;
+      applyChatState({
+        chats: localOnlyChats,
+        activeChatId: preferredActiveId
+      });
+      await chatStore?.setItem(accountCacheKey, {
+        chats: localOnlyChats,
+        activeChatId
+      });
+      if (profileSyncStatus) {
+        profileSyncStatus.textContent = "Cloud unavailable · local copy kept";
+      }
+      return;
+    }
+
+    const mergedChats = mergeChatLists(
+      accountState.chats,
+      guestState.chats,
+      cloudChats
+    );
+
+    const preferredActiveId = [accountState.activeChatId, guestState.activeChatId]
+      .find(id => mergedChats.some(chat => chat.id === id)) || null;
+
+    applyChatState({
+      chats: mergedChats,
+      activeChatId: preferredActiveId
+    });
+
+    // Cache the merged list for fast startup and upload guest-only/local-only chats.
+    if (chatStore) {
+      await chatStore.setItem(accountCacheKey, {
+        chats: mergedChats,
+        activeChatId
+      });
+    }
+
+    let uploadFailures = 0;
+    for (const chat of mergedChats) {
+      try {
+        await saveCloudConversation(user, chat);
+      } catch (error) {
+        uploadFailures += 1;
+        console.error("Unable to sync conversation:", chat.id, error);
+      }
+    }
+
+    if (profileSyncStatus) {
+      profileSyncStatus.textContent = uploadFailures
+        ? `Cloud sync incomplete · ${uploadFailures} conversation(s) kept locally`
+        : `Cloud sync active · ${mergedChats.length} conversation(s)`;
+    }
+  }
+
+  function updateProfileUI(user) {
+    const isSignedIn = Boolean(user);
+    const label = user
+      ? (user.displayName || user.email?.split("@")[0] || "Account")
+      : "Guest";
+    const initial = label.trim().charAt(0).toUpperCase() || "U";
+
+    profileTriggerName.textContent = label;
+    topbarUserAvatar.textContent = initial;
+    profileMenuAvatar.textContent = initial;
+    profileMenuName.textContent = user ? (user.displayName || "BuildMate User") : "Guest User";
+    profileMenuEmail.textContent = user ? user.email : "Saved on this device";
+
+    profileSignInButton.hidden = isSignedIn;
+    profileCreateAccountButton.hidden = isSignedIn;
+    profileSignOutButton.hidden = !isSignedIn;
+
+    if (!isSignedIn && profileSyncStatus) {
+      profileSyncStatus.textContent = firebaseConfigured
+        ? "Guest mode · chats stay on this device"
+        : "Firebase setup needed · guest mode is active";
+    }
+  }
+
+  async function handleAuthStateChange(user) {
+    await chatStorageReady;
+
+    if (user?.uid === currentUser?.uid) {
+      updateProfileUI(user);
+      return;
+    }
+
+    // Save whichever workspace is currently open before switching identities.
+    await saveChatState();
+
+    const previousUser = currentUser;
+    const guestState = previousUser
+      ? null
+      : await readLocalChatState(CHAT_STORAGE_KEY);
+
+    if (!user) {
+      currentUser = null;
+      updateProfileUI(null);
+
+      if (previousUser) {
+        await restoreChatState(CHAT_STORAGE_KEY);
+      }
+      return;
+    }
+
+    currentUser = user;
+    updateProfileUI(user);
+
+    try {
+      await syncUserConversations(user, guestState || { chats: [], activeChatId: null });
+    } catch (error) {
+      console.error("Firebase conversation sync failed:", error);
+      if (profileSyncStatus) {
+        profileSyncStatus.textContent = "Sync error · local copy kept";
+      }
     }
   }
 
@@ -165,7 +422,9 @@
     const chat = {
       id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
       title: "New chat",
-      messages: []
+      messages: [],
+      createdAt: Date.now(),
+      updatedAt: Date.now()
     };
 
     chats.push(chat);
@@ -322,6 +581,7 @@
   function addMessage(role, content) {
     const chat = getActiveChat();
     chat.messages.push({ role, content });
+    chat.updatedAt = Date.now();
 
     // kung anong unang type mo sa ai yun yung magiging title ng chat
     if (role === "user" && chat.title === "New chat") {
@@ -372,6 +632,12 @@
         if (!window.confirm(`Delete “${chat.title}”? This cannot be undone.`)) return;
         const index = chats.findIndex(item => item.id === chat.id);
         if (index !== -1) chats.splice(index, 1);
+        if (currentUser) {
+          void deleteCloudConversation(currentUser, chat.id).catch(error => {
+            console.error("Unable to delete cloud conversation:", error);
+            if (profileSyncStatus) profileSyncStatus.textContent = "Cloud delete failed · check connection";
+          });
+        }
         if (activeChatId === chat.id) activeChatId = null;
         renderRecents();
         renderActiveChat();
@@ -673,6 +939,226 @@
 
 
 
+  let authMode = "signin";
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    const isSignUp = mode === "signup";
+
+    authNameGroup.hidden = !isSignUp;
+    authConfirmGroup.hidden = !isSignUp;
+    authNameInput.required = isSignUp;
+    authConfirmInput.required = isSignUp;
+    authPasswordInput.autocomplete = isSignUp ? "new-password" : "current-password";
+    authForgotButton.hidden = isSignUp;
+
+    authTitle.textContent = isSignUp ? "JOIN THE TEAM." : "WELCOME BACK.";
+    authDescription.textContent = isSignUp
+      ? "Create an account to keep your BuildMate conversations synced."
+      : "Sign in to access your saved conversations across devices.";
+    authSubmitButton.innerHTML = isSignUp
+      ? 'CREATE ACCOUNT <span aria-hidden="true">→</span>'
+      : 'SIGN IN <span aria-hidden="true">→</span>';
+    authModePrompt.firstChild.textContent = isSignUp
+      ? "Already have an account? "
+      : "New to BuildMate? ";
+    authModeToggle.textContent = isSignUp ? "Sign in" : "Create an account";
+    authFeedback.textContent = "";
+    authFeedback.classList.remove("error", "success");
+  }
+
+  function openAuthModal(mode = "signin") {
+    profileMenu.hidden = true;
+    profileTrigger.setAttribute("aria-expanded", "false");
+    setAuthMode(mode);
+    authModal.hidden = false;
+    document.body.classList.add("auth-modal-open");
+    authEmailInput.focus();
+  }
+
+  function closeAuthModal() {
+    authModal.hidden = true;
+    document.body.classList.remove("auth-modal-open");
+    authPasswordInput.value = "";
+    authConfirmInput.value = "";
+  }
+
+  function setAuthFeedback(message, type = "") {
+    authFeedback.textContent = message;
+    authFeedback.classList.toggle("error", type === "error");
+    authFeedback.classList.toggle("success", type === "success");
+  }
+
+  function getFriendlyAuthError(error) {
+    const messages = {
+      "auth/email-already-in-use": "That email already has a BuildMate account. Try signing in.",
+      "auth/invalid-email": "Enter a valid email address.",
+      "auth/weak-password": "Choose a stronger password with at least 6 characters.",
+      "auth/invalid-credential": "The email or password is incorrect.",
+      "auth/user-disabled": "This account is currently disabled.",
+      "auth/too-many-requests": "Too many attempts. Please try again later.",
+      "auth/network-request-failed": "Network error. Check your internet connection.",
+      "auth/operation-not-allowed": "Email and password sign-in is not enabled in Firebase yet."
+    };
+
+    return messages[error?.code] || "Something went wrong with your account request. Please try again.";
+  }
+
+  async function handleAuthFormSubmit(event) {
+    event.preventDefault();
+
+    if (!firebaseConfigured || !firebaseApi?.auth) {
+      setAuthFeedback("Firebase is not configured yet. Add your Web App settings in public/firebase-config.js first.", "error");
+      return;
+    }
+
+    const email = authEmailInput.value.trim();
+    const password = authPasswordInput.value;
+
+    if (!authEmailInput.checkValidity()) {
+      authEmailInput.reportValidity();
+      return;
+    }
+
+    if (password.length < 6) {
+      setAuthFeedback("Your password must contain at least 6 characters.", "error");
+      authPasswordInput.focus();
+      return;
+    }
+
+    authSubmitButton.disabled = true;
+    authSubmitButton.textContent = authMode === "signup" ? "CREATING ACCOUNT..." : "SIGNING IN...";
+    setAuthFeedback("");
+
+    try {
+      if (authMode === "signup") {
+        const displayName = authNameInput.value.trim();
+        if (!displayName) {
+          setAuthFeedback("Enter a display name.", "error");
+          authNameInput.focus();
+          return;
+        }
+
+        if (password !== authConfirmInput.value) {
+          setAuthFeedback("The passwords do not match.", "error");
+          authConfirmInput.focus();
+          return;
+        }
+
+        const credential = await firebaseApi.createUserWithEmailAndPassword(firebaseApi.auth, email, password);
+        await firebaseApi.updateProfile(credential.user, { displayName });
+        await firebaseApi.sendEmailVerification(credential.user);
+        updateProfileUI(credential.user);
+        closeAuthModal();
+        if (profileSyncStatus) {
+          profileSyncStatus.textContent = "Account created · verification email sent";
+        }
+      } else {
+        await firebaseApi.signInWithEmailAndPassword(firebaseApi.auth, email, password);
+        closeAuthModal();
+      }
+    } catch (error) {
+      console.error("Firebase authentication error:", error);
+      setAuthFeedback(getFriendlyAuthError(error), "error");
+    } finally {
+      authSubmitButton.disabled = false;
+      authSubmitButton.innerHTML = authMode === "signup"
+        ? 'CREATE ACCOUNT <span aria-hidden="true">→</span>'
+        : 'SIGN IN <span aria-hidden="true">→</span>';
+    }
+  }
+
+  async function handlePasswordReset() {
+    if (!firebaseConfigured || !firebaseApi?.auth) {
+      setAuthFeedback("Firebase is not configured yet. Add your Web App settings first.", "error");
+      return;
+    }
+
+    const email = authEmailInput.value.trim();
+    if (!authEmailInput.checkValidity()) {
+      authEmailInput.reportValidity();
+      return;
+    }
+
+    authForgotButton.disabled = true;
+    try {
+      await firebaseApi.sendPasswordResetEmail(firebaseApi.auth, email);
+      setAuthFeedback("If an account exists for that email, a password reset message has been sent.", "success");
+    } catch (error) {
+      console.error("Password reset request failed:", error);
+      setAuthFeedback(getFriendlyAuthError(error), "error");
+    } finally {
+      authForgotButton.disabled = false;
+    }
+  }
+
+  function setupAuthUI() {
+    updateProfileUI(null);
+
+    profileSignInButton.addEventListener("click", () => openAuthModal("signin"));
+    profileCreateAccountButton.addEventListener("click", () => openAuthModal("signup"));
+
+    profileSignOutButton.addEventListener("click", async () => {
+      if (!firebaseApi?.auth || !currentUser) return;
+      profileSignOutButton.disabled = true;
+      try {
+        await saveChatState();
+        await firebaseApi.signOut(firebaseApi.auth);
+        profileMenu.hidden = true;
+        profileTrigger.setAttribute("aria-expanded", "false");
+      } catch (error) {
+        console.error("Sign out failed:", error);
+        if (profileSyncStatus) profileSyncStatus.textContent = "Could not sign out. Try again.";
+      } finally {
+        profileSignOutButton.disabled = false;
+      }
+    });
+
+    authForm.addEventListener("submit", handleAuthFormSubmit);
+    authCloseButton.addEventListener("click", closeAuthModal);
+    authModeToggle.addEventListener("click", () => {
+      setAuthMode(authMode === "signin" ? "signup" : "signin");
+    });
+    authForgotButton.addEventListener("click", handlePasswordReset);
+
+    authModal.addEventListener("click", event => {
+      if (event.target === authModal || event.target.classList.contains("auth-modal-backdrop")) {
+        closeAuthModal();
+      }
+    });
+  }
+
+  function setupFirebaseAuth() {
+    if (!firebaseConfigured) {
+      updateProfileUI(null);
+      return;
+    }
+
+    if (profileSyncStatus) profileSyncStatus.textContent = "Connecting to Firebase...";
+
+    import("./firebase.js")
+      .then(api => {
+        firebaseApi = api;
+        if (!firebaseApi.auth || !firebaseApi.db) {
+          throw new Error("Firebase did not initialize. Check public/firebase-config.js.");
+        }
+
+        firebaseApi.onAuthStateChanged(firebaseApi.auth, user => {
+          handleAuthStateChange(user).catch(error => {
+            console.error("Unable to restore Firebase account state:", error);
+            if (profileSyncStatus) profileSyncStatus.textContent = "Account loaded · sync needs attention";
+          });
+        });
+      })
+      .catch(error => {
+        console.error("Firebase could not be loaded:", error);
+        updateProfileUI(null);
+        if (profileSyncStatus) {
+          profileSyncStatus.textContent = "Firebase unavailable · guest mode is active";
+        }
+      });
+  }
+
   function setupEvents() {
     chatForm.addEventListener("submit", event => {
       event.preventDefault();
@@ -706,8 +1192,6 @@
     });
 
     // Checker
-    const profileTrigger = $("#profileTrigger");
-    const profileMenu = $("#profileMenu");
     profileTrigger.addEventListener("click", () => {
       const isOpen = !profileMenu.hidden;
       profileMenu.hidden = isOpen;
@@ -743,6 +1227,7 @@
 
       if (event.key === "Escape") {
         closeSidebar();
+        closeAuthModal();
         aboutPanel.hidden = true;
         aboutButton.setAttribute("aria-expanded", "false");
         profileMenu.hidden = true;
@@ -752,9 +1237,11 @@
   }
  
   setupEvents();
-  chatStorageReady = restoreChatState();
+  chatStorageReady = restoreChatState(CHAT_STORAGE_KEY);
 
   setupDictation();
+  setupAuthUI();
+  setupFirebaseAuth();
   setupAboutPanel();
   setupQuickPcSummary();
   setupOtherOption(ramSelect, customRamInput);

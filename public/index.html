@@ -96,9 +96,17 @@
           <div class="profile-menu-wrap">
             <button class="profile-trigger" id="profileTrigger" type="button" aria-expanded="false" aria-controls="profileMenu" aria-label="Open user profile"><span class="topbar-user-avatar">U</span><span class="profile-trigger-name">Guest</span><span class="profile-chevron" aria-hidden="true">⌄</span></button>
             <section class="profile-menu" id="profileMenu" hidden>
-              <div class="profile-menu-card"><div class="profile-menu-avatar">U</div><div><strong>Guest User</strong><span>Local profile · Firebase later</span></div></div>
-              <button type="button" class="profile-menu-item" disabled><span>Account settings</span><span class="profile-menu-note">Coming soon</span></button>
-              <button type="button" class="profile-menu-item" disabled><span>Sign in / Create account</span><span class="profile-menu-note">Coming soon</span></button>
+              <div class="profile-menu-card">
+                <div class="profile-menu-avatar" id="profileMenuAvatar">G</div>
+                <div>
+                  <strong id="profileMenuName">Guest User</strong>
+                  <span id="profileMenuEmail">Saved on this device</span>
+                </div>
+              </div>
+              <button type="button" class="profile-menu-item" id="profileSignInButton"><span>Sign In</span><span class="profile-menu-note">EXISTING ACCOUNT</span></button>
+              <button type="button" class="profile-menu-item" id="profileCreateAccountButton"><span>Create Account</span><span class="profile-menu-note">NEW ACCOUNT</span></button>
+              <button type="button" class="profile-menu-item" id="profileSignOutButton" hidden><span>Sign Out</span><span class="profile-menu-note">END SESSION</span></button>
+              <p class="profile-sync-status" id="profileSyncStatus" aria-live="polite">Guest mode · chats stay on this device</p>
             </section>
           </div>
         </header>
@@ -272,6 +280,44 @@
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js"></script>
-    <script src="script.js"></script>
+    <div class="auth-modal" id="authModal" hidden>
+      <div class="auth-modal-backdrop" aria-hidden="true"></div>
+      <section class="auth-modal-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-describedby="authDescription">
+        <div class="auth-modal-topline">
+          <span class="auth-modal-kicker">BUILDMATE AI // ACCOUNT</span>
+          <button class="auth-close-button" id="authCloseButton" type="button" aria-label="Close account dialog">×</button>
+        </div>
+        <p class="auth-modal-eyebrow">YOUR BUILDMATE ACCOUNT</p>
+        <h2 id="authTitle">WELCOME BACK.</h2>
+        <p id="authDescription">Sign in to access your saved conversations across devices.</p>
+        <form id="authForm" novalidate>
+          <div class="auth-field" id="authNameGroup" hidden>
+            <label for="authNameInput">DISPLAY NAME</label>
+            <input id="authNameInput" type="text" maxlength="40" autocomplete="name" placeholder="What should we call you?">
+          </div>
+          <div class="auth-field">
+            <label for="authEmailInput">EMAIL ADDRESS</label>
+            <input id="authEmailInput" type="email" autocomplete="username" maxlength="254" placeholder="you@example.com" required>
+          </div>
+          <div class="auth-field">
+            <label for="authPasswordInput">PASSWORD</label>
+            <input id="authPasswordInput" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
+          </div>
+          <div class="auth-field" id="authConfirmGroup" hidden>
+            <label for="authConfirmInput">CONFIRM PASSWORD</label>
+            <input id="authConfirmInput" type="password" autocomplete="new-password" minlength="6" placeholder="Enter your password again">
+          </div>
+          <p class="auth-feedback" id="authFeedback" role="status" aria-live="polite"></p>
+          <button class="auth-submit-button" id="authSubmitButton" type="submit">SIGN IN <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="auth-modal-links">
+          <button type="button" class="auth-text-button" id="authForgotButton">Forgot password?</button>
+          <p id="authModePrompt">New to BuildMate? <button type="button" class="auth-text-button" id="authModeToggle">Create an account</button></p>
+        </div>
+        <p class="auth-privacy-note">Your conversations are private to your account. Never share your password.</p>
+      </section>
+    </div>
+
+    <script type="module" src="script.js"></script>
   </body>
 </html>
