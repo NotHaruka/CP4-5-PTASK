@@ -97,9 +97,9 @@ let firebaseApi = null;
   const chats = [];          // every chat: { id, title, messages: [{ role, content }] }
   let activeChatId = null;   // which chat is open right now
   let thinkMode = false;     // true when the "Think" button is on
-  let activeSpeechAudio = null;
-  let activeSpeechUrl = null;
-  let speechRequestVersion = 0;
+  const speechEngine = "speechSynthesis" in window ? window.speechSynthesis : null;
+  let availableSpeechVoices = [];
+  let lastLoggedSpeechVoice = "";
 
   // LocalForage para ma-save yung chats kahit i-refresh or isara yung browser
   const CHAT_STORAGE_KEY = "chat-state";
@@ -531,6 +531,44 @@ let firebaseApi = null;
   }
 
 
+  function refreshSpeechVoices() {
+    if (!speechEngine) return [];
+    availableSpeechVoices = speechEngine.getVoices() || [];
+    return availableSpeechVoices;
+  }
+
+  // Some browsers populate the voice list asynchronously.
+  if (speechEngine) {
+    refreshSpeechVoices();
+    speechEngine.addEventListener("voiceschanged", refreshSpeechVoices);
+  }
+
+  function getPreferredSpeechVoice() {
+    const voices = refreshSpeechVoices();
+    if (!voices.length) return null;
+
+    const englishVoices = voices.filter(voice => /^en([_-]|$)/i.test(voice.lang));
+    const candidates = englishVoices.length ? englishVoices : voices;
+
+    const scoreVoice = voice => {
+      const details = `${voice.name || ""} ${voice.voiceURI || ""}`.toLowerCase();
+      let score = 0;
+
+      // Prefer voices explicitly described by the platform as enhanced.
+      if (/(natural|neural|enhanced|premium)/i.test(details)) score += 100;
+      if (/(online|remote)/i.test(details) || voice.localService === false) score += 15;
+      if (/^en[-_]us$/i.test(voice.lang)) score += 12;
+      else if (/^en[-_]/i.test(voice.lang)) score += 8;
+      if (voice.default) score += 3;
+
+      // Avoid older compact/robotic engines when a better voice is present.
+      if (/(espeak|festival|flite|compact)/i.test(details)) score -= 100;
+      return score;
+    };
+
+    return [...candidates].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0] || null;
+  }
+
   function getSpeakableText(content) {
     const safeHtml = markdownToHtml(content);
     let plainText = String(content);
@@ -538,10 +576,12 @@ let firebaseApi = null;
     if (safeHtml !== null) {
       const temporaryElement = document.createElement("div");
       temporaryElement.innerHTML = safeHtml;
+      // Don't read source-code blocks aloud.
+      temporaryElement.querySelectorAll("pre, img, svg").forEach(element => element.remove());
       plainText = temporaryElement.textContent || "";
     } else {
       plainText = plainText
-        .replace(/[\x60]{3}[\s\S]*?[\x60]{3}/g, " ")
+        .replace(/[`]{3}[sS]*?[`]{3}/g, " ")
         .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
         .replace(/[#>*_~]/g, " ");
     }
@@ -552,69 +592,57 @@ let firebaseApi = null;
       .trim();
   }
 
-  async function speakAssistantResponse(content) {
+  function speakAssistantResponse(content) {
     const text = getSpeakableText(content);
-    if (!text) return;
 
-    const requestVersion = ++speechRequestVersion;
-
-    try {
-      const response = await fetch("/api/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text })
-      });
-
-      if (!response.ok) {
-        let message = "Gemini voice is temporarily unavailable.";
-        try {
-          const data = await response.json();
-          message = data.error || message;
-        } catch {
-          // Keep the friendly fallback message if the server did not return JSON.
-        }
-        throw new Error(message);
-      }
-
-      const audioBlob = await response.blob();
-      if (!audioBlob.size) {
-        throw new Error("Gemini returned an empty audio file.");
-      }
-
-      if (requestVersion !== speechRequestVersion) return;
-
-      if (activeSpeechAudio) {
-        activeSpeechAudio.pause();
-        activeSpeechAudio.removeAttribute("src");
-        activeSpeechAudio.load();
-        activeSpeechAudio = null;
-      }
-
-      if (activeSpeechUrl) {
-        URL.revokeObjectURL(activeSpeechUrl);
-        activeSpeechUrl = null;
-      }
-
-      const audioUrl = URL.createObjectURL(audioBlob);
-      const audio = new Audio(audioUrl);
-      activeSpeechUrl = audioUrl;
-      activeSpeechAudio = audio;
-
-      audio.addEventListener("ended", () => {
-        if (activeSpeechAudio === audio) activeSpeechAudio = null;
-        if (activeSpeechUrl === audioUrl) {
-          URL.revokeObjectURL(audioUrl);
-          activeSpeechUrl = null;
-        }
-      }, { once: true });
-
-      await audio.play();
-    } catch (error) {
-      console.warn(
-        "BuildMate Gemini voice playback was unavailable; the text reply is still available:",
-        error.message
-      );
+    if (!text) return Promise.resolve();
+    if (!speechEngine || typeof SpeechSynthesisUtterance === "undefined") {
+      console.warn("BuildMate voice is unavailable: this browser does not support speech synthesis.");
+      return Promise.resolve();
     }
+
+    // A new response replaces any previous speech already in progress.
+    speechEngine.cancel();
+
+    return new Promise(resolve => {
+      const utterance = new SpeechSynthesisUtterance(text);
+      const voice = getPreferredSpeechVoice();
+
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang || "en-US";
+
+        const voiceLabel = `${voice.name} (${voice.lang})`;
+        if (voiceLabel !== lastLoggedSpeechVoice) {
+          console.info("BuildMate selected browser voice:", voiceLabel);
+          lastLoggedSpeechVoice = voiceLabel;
+        }
+      } else {
+        utterance.lang = /^en/i.test(navigator.language || "")
+          ? navigator.language
+          : "en-US";
+      }
+
+      // A relaxed pace and neutral pitch keep the delivery conversational.
+      utterance.rate = 0.96;
+      utterance.pitch = 1.0;
+      utterance.volume = 1.0;
+
+      utterance.onend = () => resolve();
+      utterance.onerror = event => {
+        if (event.error !== "canceled" && event.error !== "interrupted") {
+          console.warn("BuildMate browser speech synthesis failed:", event.error);
+        }
+        resolve();
+      };
+
+      try {
+        speechEngine.speak(utterance);
+      } catch (error) {
+        console.warn("BuildMate could not start browser speech:", error.message);
+        resolve();
+      }
+    });
   }
 
   function createMessageElement(role, content) {
@@ -692,10 +720,10 @@ let firebaseApi = null;
       listenButton.type = "button";
       listenButton.className = "message-action-button voice-replay-button";
       listenButton.textContent = "Listen";
-      listenButton.title = "Play this BuildMate response aloud";
+      listenButton.title = "Replay this BuildMate response using your device voice";
       listenButton.addEventListener("click", () => {
         listenButton.disabled = true;
-        listenButton.textContent = "Preparing...";
+        listenButton.textContent = "Speaking...";
         void speakAssistantResponse(content).finally(() => {
           listenButton.disabled = false;
           listenButton.textContent = "Listen";
