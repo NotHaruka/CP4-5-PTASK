@@ -256,7 +256,7 @@ app.post("/api/tts", async (req, res) => {
 
   try {
     const endpoint =
-      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${encodeURIComponent(model)}`;
+      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${model}`;
 
     const response = await fetch(endpoint, {
       method: "POST",
