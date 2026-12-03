@@ -16,8 +16,6 @@ const PORT = process.env.PORT || 3000;
 const OPENROUTER_MODEL =
   process.env.OPENROUTER_MODEL || process.env.MODEL || "openrouter/free";
 const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
-const GEMINI_TTS_MODEL = process.env.GEMINI_TTS_MODEL || "gemini-3.8-flash-lite-tts";
-const GEMINI_TTS_VOICE = process.env.GEMINI_TTS_VOICE || "Sadaltager";
 
 const SYSTEM_PROMPT = `
 You are BuildMate AI, a friendly PC hardware assistant.
@@ -323,125 +321,6 @@ app.post("/api/analyze", async (req, res) => {
   }
 });
 
-
-app.post("/api/tts", async (req, res) => {
-  const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
-
-  if (!text) {
-    return res.status(400).json({ error: "There is no text to speak." });
-  }
-
-  if (text.length > 12000) {
-    return res.status(413).json({ error: "That response is too long to read aloud." });
-  }
-
-  if (!process.env.GEMINI_API_KEY) {
-    return res.status(503).json({ error: "Gemini voice is not configured on the server." });
-  }
-
-  try {
-    const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/interactions",
-      {
-        method: "POST",
-        headers: {
-          "x-goog-api-key": process.env.GEMINI_API_KEY,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model: GEMINI_TTS_MODEL,
-          input: [{
-            type: "user_input",
-            content: [{
-              type: "text",
-              text,
-              annotations: [{
-                type: "speech_metadata",
-                style: "A friendly, confident, knowledgeable PC hardware specialist. Warm and conversational, with natural pacing. Speak clearly and calmly, and pronounce computer component names accurately."
-              }]
-            }]
-          }],
-          response_format: {
-            type: "audio",
-            mime_type: "audio/wav",
-            sample_rate: 24000
-          },
-          generation_config: {
-            speech_config: [{ voice: GEMINI_TTS_VOICE }]
-          }
-        })
-      }
-    );
-
-    const rawBody = await response.text();
-    let data = {};
-
-    try {
-      data = rawBody ? JSON.parse(rawBody) : {};
-    } catch {
-      data = {};
-    }
-
-    if (!response.ok) {
-      const providerError = data?.error || {};
-      const detailMessages = Array.isArray(providerError.details)
-        ? providerError.details
-            .map(detail => detail?.reason || detail?.message)
-            .filter(Boolean)
-            .join(" | ")
-        : "";
-      const diagnostic = [
-        providerError.status,
-        providerError.message || data?.message,
-        detailMessages
-      ].filter(Boolean).join(" — ");
-
-      // Log Google's rejection reason for debugging. Never log the API key
-      // or the text that BuildMate is converting to speech.
-      console.error(
-        `[TTS] Gemini API request failed (HTTP ${response.status})${diagnostic ? `: ${diagnostic}` : "."}`
-      );
-
-      return res.status(502).json({
-        error: "BuildMate's voice service is temporarily unavailable."
-      });
-    }
-
-    const audioParts = (Array.isArray(data.steps) ? data.steps : [])
-      .filter(step => step?.type === "model_output")
-      .flatMap(step => Array.isArray(step.content) ? step.content : []);
-    const audioBase64 =
-      data.output_audio?.data ||
-      audioParts.find(part => part?.type === "audio" && typeof part.data === "string")?.data;
-
-    if (!audioBase64) {
-      console.error("[TTS] Gemini returned no audio data.");
-      return res.status(502).json({
-        error: "Gemini did not return any speech audio."
-      });
-    }
-
-    const audioBuffer = Buffer.from(audioBase64, "base64");
-    if (audioBuffer.length < 44) {
-      return res.status(502).json({
-        error: "Gemini returned an incomplete audio file."
-      });
-    }
-
-    res.set({
-      "Content-Type": "audio/wav",
-      "Content-Length": String(audioBuffer.length),
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff"
-    });
-    return res.send(audioBuffer);
-  } catch (error) {
-    console.error("[TTS] Gemini voice request failed:", error.message);
-    return res.status(502).json({
-      error: "BuildMate's voice service is temporarily unavailable."
-    });
-  }
-});
 
 app.post("/api/chat", async (req, res) => {
   try {
