@@ -1,3 +1,24 @@
+import {
+  auth,
+  collection,
+  createUserWithEmailAndPassword,
+  db,
+  deleteDoc,
+  doc,
+  firebaseConfigured,
+  getDocs,
+  onAuthStateChanged,
+  orderBy,
+  query,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  serverTimestamp,
+  setDoc,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile
+} from "./firebase.js";
+
 (() => {
   "use strict";
 
@@ -24,6 +45,33 @@
   const aboutButton = $("#aboutButton");
   const aboutPanel = $("#aboutPanel");
   const aboutCloseButton = $("#aboutCloseButton");
+  const profileTrigger = $("#profileTrigger");
+  const profileMenu = $("#profileMenu");
+  const profileTriggerName = $(".profile-trigger-name");
+  const topbarUserAvatar = $(".topbar-user-avatar");
+  const profileMenuAvatar = $("#profileMenuAvatar");
+  const profileMenuName = $("#profileMenuName");
+  const profileMenuEmail = $("#profileMenuEmail");
+  const profileSignInButton = $("#profileSignInButton");
+  const profileCreateAccountButton = $("#profileCreateAccountButton");
+  const profileSignOutButton = $("#profileSignOutButton");
+  const profileSyncStatus = $("#profileSyncStatus");
+  const authModal = $("#authModal");
+  const authCloseButton = $("#authCloseButton");
+  const authTitle = $("#authTitle");
+  const authDescription = $("#authDescription");
+  const authForm = $("#authForm");
+  const authNameGroup = $("#authNameGroup");
+  const authNameInput = $("#authNameInput");
+  const authEmailInput = $("#authEmailInput");
+  const authPasswordInput = $("#authPasswordInput");
+  const authConfirmGroup = $("#authConfirmGroup");
+  const authConfirmInput = $("#authConfirmInput");
+  const authFeedback = $("#authFeedback");
+  const authSubmitButton = $("#authSubmitButton");
+  const authForgotButton = $("#authForgotButton");
+  const authModePrompt = $("#authModePrompt");
+  const authModeToggle = $("#authModeToggle");
   const quickPcPanel = $("#quickPcPanel");
   const quickCheckerButton = $("#quickCheckerButton");
   const quickPcStatus = $("#quickPcStatus");
@@ -65,11 +113,106 @@
 
   let chatStorageReady = Promise.resolve();
   let chatSaveQueue = Promise.resolve();
+  let currentUser = null;
+
+  function getChatStorageKey(user = currentUser) {
+    return user ? `${CHAT_STORAGE_KEY}:${user.uid}` : CHAT_STORAGE_KEY;
+  }
+
+  function timestampToMillis(value) {
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+    if (value instanceof Date) return value.getTime();
+    if (value && typeof value.toMillis === "function") return value.toMillis();
+    return Date.now();
+  }
+
+  function normalizeChat(chat, idOverride = null) {
+    if (!chat || typeof (idOverride || chat.id) !== "string") return null;
+
+    const messages = Array.isArray(chat.messages)
+      ? chat.messages
+          .filter(message =>
+            message &&
+            ["user", "assistant"].includes(message.role) &&
+            typeof message.content === "string"
+          )
+          .map(message => ({
+            role: message.role,
+            content: message.content
+          }))
+      : [];
+
+    return {
+      id: idOverride || chat.id,
+      title: typeof chat.title === "string" ? chat.title : "New chat",
+      messages,
+      createdAt: timestampToMillis(chat.createdAt),
+      updatedAt: timestampToMillis(chat.updatedAt || chat.createdAt)
+    };
+  }
+
+  async function readLocalChatState(storageKey) {
+    if (!chatStore) return { chats: [], activeChatId: null };
+
+    await chatStore.ready();
+    const savedState = await chatStore.getItem(storageKey);
+
+    return {
+      chats: Array.isArray(savedState?.chats)
+        ? savedState.chats.map(chat => normalizeChat(chat)).filter(Boolean)
+        : [],
+      activeChatId: typeof savedState?.activeChatId === "string"
+        ? savedState.activeChatId
+        : null
+    };
+  }
+
+  function applyChatState(savedState) {
+    const restoredChats = Array.isArray(savedState?.chats)
+      ? savedState.chats.map(chat => normalizeChat(chat)).filter(Boolean)
+      : [];
+
+    chats.splice(0, chats.length, ...restoredChats);
+    activeChatId = restoredChats.some(chat => chat.id === savedState?.activeChatId)
+      ? savedState.activeChatId
+      : null;
+
+    renderRecents();
+    renderActiveChat();
+  }
+
+  async function saveCloudConversation(user, chat) {
+    if (!firebaseConfigured || !db || !user || !chat) return;
+
+    const conversationRef = doc(
+      db,
+      "users",
+      user.uid,
+      "conversations",
+      chat.id
+    );
+
+    await setDoc(conversationRef, {
+      title: chat.title.slice(0, 80),
+      messages: chat.messages.slice(-250),
+      createdAt: new Date(chat.createdAt || Date.now()),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+  }
+
+  async function deleteCloudConversation(user, chatId) {
+    if (!firebaseConfigured || !db || !user || !chatId) return;
+
+    await deleteDoc(doc(
+      db,
+      "users",
+      user.uid,
+      "conversations",
+      chatId
+    ));
+  }
 
   function saveChatState() {
-    if (!chatStore) return Promise.resolve();
-
-    // Snapshot ng conversations para consistent yung order ng saves
     const savedState = {
       chats: chats.map(chat => ({
         id: chat.id,
@@ -77,83 +220,204 @@
         messages: chat.messages.map(message => ({
           role: message.role,
           content: message.content
-        }))
+        })),
+        createdAt: chat.createdAt || Date.now(),
+        updatedAt: chat.updatedAt || Date.now()
       })),
       activeChatId
     };
 
-    // Queue yung saves para hindi mauna yung older data sa newer messages
+    const storageKey = getChatStorageKey();
+    const userToSync = currentUser;
+    const activeChat = savedState.chats.find(chat => chat.id === activeChatId);
+
     chatSaveQueue = chatSaveQueue
       .catch(() => {})
-      .then(() => chatStore.setItem(CHAT_STORAGE_KEY, savedState))
+      .then(async () => {
+        if (chatStore) {
+          await chatStore.setItem(storageKey, savedState);
+        }
+        if (userToSync && activeChat) {
+          await saveCloudConversation(userToSync, activeChat);
+          if (profileSyncStatus) {
+            profileSyncStatus.textContent = "Cloud sync active";
+          }
+        }
+      })
       .catch(error => {
-        console.error("Hindi ma-save yung chat history:", error);
+        console.error("Unable to save BuildMate conversations:", error);
+        if (profileSyncStatus && userToSync) {
+          profileSyncStatus.textContent = "Cloud sync paused · local copy kept";
+        }
       });
 
     return chatSaveQueue;
   }
 
-  async function restoreChatState() {
-    if (!chatStore) {
-      console.error("LocalForage did not load. Chat history will not persist.");
-      renderActiveChat();
-      return;
-    }
-
+  async function restoreChatState(storageKey = getChatStorageKey()) {
     try {
-      await chatStore.ready();
-
-      const savedState = await chatStore.getItem(CHAT_STORAGE_KEY);
-
-      if (!savedState || !Array.isArray(savedState.chats)) {
-        renderActiveChat();
+      if (!chatStore) {
+        console.error("LocalForage did not load. Chat history will not persist.");
+        applyChatState({ chats: [], activeChatId: null });
         return;
       }
 
-      // I-validate muna yung saved data bago ilagay sa chats array
-      const restoredChats = savedState.chats
-        .filter(chat => chat && typeof chat.id === "string")
-        .map(chat => ({
-          id: chat.id,
-          title: typeof chat.title === "string" ? chat.title : "New chat",
-          messages: Array.isArray(chat.messages)
-            ? chat.messages
-                .filter(message =>
-                  message &&
-                  ["user", "assistant"].includes(message.role) &&
-                  typeof message.content === "string"
-                )
-                .map(message => ({
-                  role: message.role,
-                  content: message.content
-                }))
-            : []
-        }));
+      const savedState = await readLocalChatState(storageKey);
+      applyChatState(savedState);
+    } catch (error) {
+      console.error("Unable to restore BuildMate conversations:", error);
+      applyChatState({ chats: [], activeChatId: null });
+    }
+  }
 
-      chats.splice(0, chats.length, ...restoredChats);
+  function mergeChatLists(...lists) {
+    const byId = new Map();
 
-      // Ibalik kung anong conversation yung huling binuksan
-      activeChatId = restoredChats.some(
-        chat => chat.id === savedState.activeChatId
-      )
-        ? savedState.activeChatId
-        : null;
+    for (const list of lists) {
+      for (const rawChat of list || []) {
+        const chat = normalizeChat(rawChat);
+        if (!chat) continue;
 
-      // Rebuild yung Recents sidebar; yung latest chat ang nasa taas
-      recentChatsList.replaceChildren();
-      recentCount.textContent = "0";
-
-      for (const chat of restoredChats) {
-        if (chat.messages.length > 0) {
-          renderRecents();
+        const existing = byId.get(chat.id);
+        if (!existing || chat.updatedAt >= existing.updatedAt) {
+          byId.set(chat.id, chat);
         }
       }
+    }
 
-      renderActiveChat();
+    return [...byId.values()].sort((a, b) => a.createdAt - b.createdAt);
+  }
 
+  async function loadCloudConversations(user) {
+    const conversationsRef = collection(db, "users", user.uid, "conversations");
+    const conversationsQuery = query(conversationsRef, orderBy("updatedAt", "desc"));
+    const snapshot = await getDocs(conversationsQuery);
+
+    return snapshot.docs
+      .map(document => normalizeChat(document.data(), document.id))
+      .filter(Boolean);
+  }
+
+  async function syncUserConversations(user, guestState) {
+    const accountCacheKey = getChatStorageKey(user);
+    const accountState = await readLocalChatState(accountCacheKey);
+
+    let cloudChats = [];
+    try {
+      cloudChats = await loadCloudConversations(user);
     } catch (error) {
-      console.error("Hindi ma-restore yung chat history:", error);
-      renderActiveChat();
+      console.error("Could not load cloud conversations:", error);
+      const localOnlyChats = mergeChatLists(accountState.chats, guestState.chats);
+      const preferredActiveId = accountState.activeChatId || guestState.activeChatId;
+      applyChatState({
+        chats: localOnlyChats,
+        activeChatId: preferredActiveId
+      });
+      await chatStore?.setItem(accountCacheKey, {
+        chats: localOnlyChats,
+        activeChatId
+      });
+      if (profileSyncStatus) {
+        profileSyncStatus.textContent = "Cloud unavailable · local copy kept";
+      }
+      return;
+    }
+
+    const mergedChats = mergeChatLists(
+      accountState.chats,
+      guestState.chats,
+      cloudChats
+    );
+
+    const preferredActiveId = [accountState.activeChatId, guestState.activeChatId]
+      .find(id => mergedChats.some(chat => chat.id === id)) || null;
+
+    applyChatState({
+      chats: mergedChats,
+      activeChatId: preferredActiveId
+    });
+
+    // Cache the merged list for fast startup and upload guest-only/local-only chats.
+    if (chatStore) {
+      await chatStore.setItem(accountCacheKey, {
+        chats: mergedChats,
+        activeChatId
+      });
+    }
+
+    for (const chat of mergedChats) {
+      try {
+        await saveCloudConversation(user, chat);
+      } catch (error) {
+        console.error("Unable to sync conversation:", chat.id, error);
+      }
+    }
+
+    if (profileSyncStatus) {
+      profileSyncStatus.textContent = `Cloud sync active · ${mergedChats.length} conversation(s)`;
+    }
+  }
+
+  function updateProfileUI(user) {
+    const isSignedIn = Boolean(user);
+    const label = user
+      ? (user.displayName || user.email?.split("@")[0] || "Account")
+      : "Guest";
+    const initial = label.trim().charAt(0).toUpperCase() || "U";
+
+    profileTriggerName.textContent = label;
+    topbarUserAvatar.textContent = initial;
+    profileMenuAvatar.textContent = initial;
+    profileMenuName.textContent = user ? (user.displayName || "BuildMate User") : "Guest User";
+    profileMenuEmail.textContent = user ? user.email : "Saved on this device";
+
+    profileSignInButton.hidden = isSignedIn;
+    profileCreateAccountButton.hidden = isSignedIn;
+    profileSignOutButton.hidden = !isSignedIn;
+
+    if (!isSignedIn && profileSyncStatus) {
+      profileSyncStatus.textContent = firebaseConfigured
+        ? "Guest mode · chats stay on this device"
+        : "Firebase setup needed · guest mode is active";
+    }
+  }
+
+  async function handleAuthStateChange(user) {
+    await chatStorageReady;
+
+    if (user?.uid === currentUser?.uid) {
+      updateProfileUI(user);
+      return;
+    }
+
+    // Save whichever workspace is currently open before switching identities.
+    await saveChatState();
+
+    const previousUser = currentUser;
+    const guestState = previousUser
+      ? null
+      : await readLocalChatState(CHAT_STORAGE_KEY);
+
+    if (!user) {
+      currentUser = null;
+      updateProfileUI(null);
+
+      if (previousUser) {
+        await restoreChatState(CHAT_STORAGE_KEY);
+      }
+      return;
+    }
+
+    currentUser = user;
+    updateProfileUI(user);
+
+    try {
+      await syncUserConversations(user, guestState || { chats: [], activeChatId: null });
+    } catch (error) {
+      console.error("Firebase conversation sync failed:", error);
+      if (profileSyncStatus) {
+        profileSyncStatus.textContent = "Sync error · local copy kept";
+      }
     }
   }
 
@@ -165,7 +429,9 @@
     const chat = {
       id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
       title: "New chat",
-      messages: []
+      messages: [],
+      createdAt: Date.now(),
+      updatedAt: Date.now()
     };
 
     chats.push(chat);
@@ -322,6 +588,7 @@
   function addMessage(role, content) {
     const chat = getActiveChat();
     chat.messages.push({ role, content });
+    chat.updatedAt = Date.now();
 
     // kung anong unang type mo sa ai yun yung magiging title ng chat
     if (role === "user" && chat.title === "New chat") {
