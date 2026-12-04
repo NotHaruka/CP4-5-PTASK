@@ -1,3 +1,4 @@
+// ETO YUNG BACKEND ENTRY POINT NG BUILDMATE. Dito muna niloload yung environment settings bago simulan yung Express server.
 const path = require("path");
 
 require("dotenv").config({
@@ -17,6 +18,7 @@ const OPENROUTER_MODEL =
   process.env.OPENROUTER_MODEL || process.env.MODEL || "openrouter/free";
 const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 
+// SYSTEM PROMPT PARA SA CHAT ASSISTANT. Ito yung rules na sinusundan ng AI para PC hardware topics lang ang sagot niya.
 const SYSTEM_PROMPT = `
 You are BuildMate AI, a friendly PC hardware assistant.
 
@@ -34,6 +36,7 @@ Never invent hardware specifications. Admit when you are unsure.
 Explain things in simple language and keep answers organized.
 `;
 
+// PROMPT NAMAN ITO PARA SA PC CHECKER. Mas structured yung instructions dito dahil kailangan mag-rate ng specs, bottlenecks, at possible upgrades.
 const ANALYSIS_PROMPT = `
 You are BuildMate AI, a professional PC hardware evaluator.
 You will analyze the computer specifications given by the user and evaluate
@@ -97,12 +100,14 @@ Check the input:
 const OFF_TOPIC_REPLY =
   "I can only help with PC hardware questions. Try asking about a CPU, GPU, RAM, storage or an upgrade.";
 
+// TINUTUKOY DITO KUNG RETRYABLE YUNG PROVIDER ERROR. Kapag quota, rate limit, network, or temporary server issue, puwedeng subukan yung backup AI.
 function isRetryableProviderError(error) {
   const status = Number(error?.status);
   return !Number.isInteger(status) ||
     [402, 408, 429, 500, 502, 503, 504].includes(status);
 }
 
+// KINUKUHA DITO YUNG ACTUAL TEXT REPLY SA OPENAI-COMPATIBLE RESPONSE FORMAT, kahit string or array of content parts yung ibinalik.
 function extractCompletionText(data) {
   const content = data?.choices?.[0]?.message?.content;
 
@@ -118,6 +123,7 @@ function extractCompletionText(data) {
   return "";
 }
 
+// ITO YUNG GENERIC REQUEST FUNCTION PARA SA AI PROVIDERS. Pareho yung request format, tapos chine-check kung may error or empty response bago ibalik yung reply.
 async function requestChatProvider({ provider, endpoint, apiKey, model, messages, maxTokens }) {
   const response = await fetch(endpoint, {
     method: "POST",
@@ -163,6 +169,7 @@ async function requestChatProvider({ provider, endpoint, apiKey, model, messages
 
 // OpenRouter is the primary chatbot. Groq is the backup for exhausted
 // credits, rate limits, network errors, and provider availability failures.
+// ETO YUNG PROVIDER ROUTER NG BUILDMATE: OpenRouter muna, then Groq kapag may retryable error or walang OpenRouter key.
 async function generateAiResponse(messages, maxTokens) {
   let openRouterError = null;
 
@@ -219,6 +226,7 @@ async function generateAiResponse(messages, maxTokens) {
   }
 }
 
+// GINAGAWAN DITO NG SAFE HTTP RESPONSE YUNG AI ERROR para maipadala sa frontend yung tamang status code at message.
 function sendAiError(res, error, fallbackMessage) {
   const status = Number.isInteger(error?.status) && error.status >= 400 && error.status <= 599
     ? error.status
@@ -231,10 +239,12 @@ function sendAiError(res, error, fallbackMessage) {
 
 const PART_PATTERN = /^[A-Za-z0-9 .,+\-\/()&']{2,60}$/;
 
+// QUICK CHECK ITO KUNG CODE OR HTML YUNG IBINALIK NG AI. Ginagamit para hindi makalusot sa hardware-only assistant yung unrelated code response.
 function looksLikeCode(text) {
   return /```|<html|<!doctype|<script/i.test(text);
 }
 
+// TTS ENDPOINT: frontend sends the AI text here, then the server talks to Cloudflare and returns audio. Nasa server ang token para hindi exposed sa browser.
 app.post("/api/tts", async (req, res) => {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
   const apiToken = process.env.CLOUDFLARE_API_TOKEN;
@@ -325,6 +335,7 @@ app.post("/api/tts", async (req, res) => {
 });
 
 
+// PC CHECKER API. Vine-validate dito yung required specs at optional motherboard/PSU, then ipinapadala yung formatted data sa AI analysis prompt.
 app.post("/api/analyze", async (req, res) => {
   try {
     const {
@@ -412,6 +423,7 @@ app.post("/api/analyze", async (req, res) => {
 });
 
 
+// CHAT API. Ina-accept yung recent conversation history, sinasala yung valid user/assistant messages, then pinapasa sa AI provider router.
 app.post("/api/chat", async (req, res) => {
   try {
     const { messages: incomingMessages, message } = req.body || {};
@@ -467,6 +479,7 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
+// DITO SINISIMULAN YUNG EXPRESS SERVER gamit yung PORT na galing sa environment, or 3000 kapag local default.
 app.listen(PORT, () => {
   console.log(`BuildMate AI running at http://localhost:${PORT}`);
 });
