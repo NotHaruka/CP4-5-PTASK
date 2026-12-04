@@ -8,6 +8,7 @@
   </head>
 
   <body class="landing">
+    <!-- LANDING HEADER: brand sa left, then page navigation sa right. -->
     <header class="topbar">
       <div class="topbar-brand-group">
         <div class="window-controls" aria-hidden="true">
@@ -20,6 +21,7 @@
         <div class="brand">BuildMate <span>AI</span></div>
       </a>
       </div>
+      <!-- SIMPLE NAVIGATION PAPUNTA SA FEATURES OR SA ACTUAL ASSISTANT APP. -->
       <nav class="landing-nav" aria-label="Main navigation">
         <a href="#features">Features</a>
         <a href="index.html">Open assistant</a>
@@ -27,6 +29,7 @@
     </header>
 
     <main>
+      <!-- HERO SECTION: ito yung unang intro ng BuildMate at main button papunta sa chat app. -->
       <section class="hero">
         <img class="welcome-mascot sketch-asset" src="assets/mascot/wave.png" alt="BuildMate AI mascot">
         <p class="section-label">YOUR PC HARDWARE ASSISTANT</p>
@@ -46,12 +49,14 @@
 
       </section>
 
+      <!-- FEATURES GRID: quick overview ng mga main things na kayang gawin ng BuildMate AI. -->
       <section class="features" id="features">
         <div class="features-heading">
           <p class="section-label">WHAT IT DOES</p>
           <h2>Everything you need to understand your PC</h2>
         </div>
 
+        <!-- BAWAT CARD DITO NAG-EEXPLAIN NG ISANG FEATURE, para madaling makita ng visitor yung purpose ng app. -->
         <div class="card-grid">
           <article class="checker-card">
             <div class="card-title-row">
@@ -87,6 +92,7 @@
         </div>
       </section>
 
+      <!-- FINAL CALL-TO-ACTION: another launch button pagkatapos makita ng visitor yung features. -->
       <section class="closing">
         <img class="checker-mascot sketch-asset" src="assets/mascot/celebrate.png" alt="">
         <h2>Get a clearer picture of your PC</h2>
@@ -98,6 +104,7 @@
     </main>
 
     <!-- About / credits panel -->
+    <!-- ABOUT/CREDITS POPUP: details ng project at credits, hidden muna hanggang i-click yung button. -->
     <div class="tools-menu about-panel landing-credits-panel" id="aboutPanel" hidden>
         <div class="tools-menu-header">
             <h2>About / Credits</h2>
@@ -120,11 +127,13 @@
           For more information, visit our <a href="https://github.com/NotHaruka/CP4-5-PTASK" target="_blank" rel="noopener noreferrer">GitHub repository</a>
         </p>
       </div>
+      <!-- BUTTON NA NAGTO-TOGGLE SA ABOUT/CREDITS POPUP sa landing page. -->
       <button class="about-button" id="aboutButton" type="button" aria-expanded="false" aria-controls="aboutPanel">
         <img class="sketch-asset" src="assets/icons/folder.png" alt="">
         <span>About / Credits</span>
       </button>
 
+    <!-- SMALL LANDING-PAGE SCRIPT: open/close lang nito yung About/Credits panel at ina-update yung accessibility state. -->
     <script>
       (() => {
         const aboutButton = document.getElementById("aboutButton");

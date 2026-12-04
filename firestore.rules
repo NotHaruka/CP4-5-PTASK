@@ -2,13 +2,16 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // CHECK ITO KUNG YUNG NAKA-SIGN IN NA USER ANG MAY-ARI NG UID SA PATH.
     function isOwner(userId) {
       return request.auth != null && request.auth.uid == userId;
     }
 
+    // BAWAT USER MAY SARILING CONVERSATIONS FOLDER. Dito lang siya puwedeng mag-read, write, or delete ng sarili niyang chats.
     match /users/{userId}/conversations/{conversationId} {
       allow read, delete: if isOwner(userId);
 
+      // Sa pag-save/update, required ang fields at dapat correct types ang values para consistent yung documents sa Firestore.
       allow create, update: if isOwner(userId)
         && request.resource.data.keys().hasAll([
           'title',
@@ -29,6 +32,7 @@ service cloud.firestore {
         && request.resource.data.updatedAt is timestamp;
     }
 
+    // DEFAULT DENY: lahat ng ibang Firestore paths blocked unless may explicit rule sa taas.
     // All other paths are private by default.
     match /{document=**} {
       allow read, write: if false;

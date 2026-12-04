@@ -1,3 +1,4 @@
+// FIREBASE SDK IMPORTS: Auth para sa accounts/session, at Firestore naman para sa cloud conversation storage.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
   browserLocalPersistence,
@@ -24,6 +25,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
+// Chine-check muna kung kumpleto yung Web App config bago mag-initialize ng Firebase services.
 export const firebaseConfigured = Boolean(
   firebaseConfig.apiKey &&
   firebaseConfig.authDomain &&
@@ -31,8 +33,10 @@ export const firebaseConfigured = Boolean(
   firebaseConfig.appId
 );
 
+// Kapag configured lang yung project saka gagawa ng Firebase app instance; kung hindi, guest mode muna.
 const app = firebaseConfigured ? initializeApp(firebaseConfig) : null;
 
+// Ibinibigay natin sa main script yung Auth at Firestore instances, plus yung functions na kailangan nitong gamitin.
 export const auth = app ? getAuth(app) : null;
 export const db = app ? getFirestore(app) : null;
 

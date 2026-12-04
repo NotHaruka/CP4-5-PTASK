@@ -1,3 +1,4 @@
+// KINUKUHA DITO YUNG FIREBASE WEB CONFIG. Kapag wala or kulang yung values, guest mode muna ang gagamitin ng BuildMate.
 let firebaseConfig = null;
 
 try {
@@ -94,6 +95,7 @@ let firebaseApi = null;
 
 
 
+  // ETO YUNG MAIN STATE NG CHAT APP: dito naka-store yung conversations habang bukas ang page, pati kung alin yung currently active.
   const chats = [];          // every chat: { id, title, messages: [{ role, content }] }
   let activeChatId = null;   // which chat is open right now
   let thinkMode = false;     // true when the "Think" button is on
@@ -113,16 +115,19 @@ let firebaseApi = null;
       })
     : null;
 
+  // Separate queues para hindi ma-block ng cloud sync yung local save, lalo na kapag nagsesend ng message yung user.
   let chatStorageReady = Promise.resolve();
   let chatSaveQueue = Promise.resolve();
   let cloudSaveQueue = Promise.resolve();
   let currentUser = null;
   let authStateVersion = 0;
 
+  // GUMAGAWA ITO NG MAGKAIBANG LOCAL STORAGE KEY PARA SA GUEST AT SA BAWAT SIGNED-IN ACCOUNT, para hindi naghahalo yung chats nila.
   function getChatStorageKey(user = currentUser) {
     return user ? `${CHAT_STORAGE_KEY}:${user.uid}` : CHAT_STORAGE_KEY;
   }
 
+  // KINOCONVERT LANG DITO YUNG IBA'T IBANG DATE FORMAT INTO milliseconds para madaling ma-compare kung alin yung latest na conversation.
   function timestampToMillis(value) {
     if (typeof value === "number" && Number.isFinite(value)) return value;
     if (value instanceof Date) return value.getTime();
@@ -130,6 +135,7 @@ let firebaseApi = null;
     return Date.now();
   }
 
+  // INAAYOS DITO YUNG CHAT DATA SA IISA AT EXPECTED NA FORMAT. Sinasala rin yung messages para valid user/assistant messages lang ang matira.
   function normalizeChat(chat, idOverride = null) {
     if (!chat || typeof (idOverride || chat.id) !== "string") return null;
 
@@ -155,6 +161,7 @@ let firebaseApi = null;
     };
   }
 
+  // KINUKUHA DITO YUNG SAVED CONVERSATIONS SA LOCALFORAGE, kasama kung anong chat yung last na active.
   async function readLocalChatState(storageKey) {
     if (!chatStore) return { chats: [], activeChatId: null };
 
@@ -171,6 +178,7 @@ let firebaseApi = null;
     };
   }
 
+  // ITO YUNG NAG-AAPPLY NG RESTORED CHAT DATA SA APP para ma-update yung Recents at yung mismong chat window.
   function applyChatState(savedState) {
     const restoredChats = Array.isArray(savedState?.chats)
       ? savedState.chats.map(chat => normalizeChat(chat)).filter(Boolean)
@@ -185,6 +193,7 @@ let firebaseApi = null;
     renderActiveChat();
   }
 
+  // ITO YUNG NAGSASAVE NG ISANG CONVERSATION SA FIRESTORE sa loob ng sariling UID folder ng signed-in user.
   async function saveCloudConversation(user, chat) {
     if (!firebaseConfigured || !firebaseApi?.db || !user || !chat) return;
 
@@ -204,6 +213,7 @@ let firebaseApi = null;
     }, { merge: true });
   }
 
+  // ITO NAMAN YUNG NAGDE-DELETE NG ISANG CONVERSATION SA FIRESTORE kapag tinanggal ng user yung chat.
   async function deleteCloudConversation(user, chatId) {
     if (!firebaseConfigured || !firebaseApi?.db || !user || !chatId) return;
 
@@ -216,6 +226,7 @@ let firebaseApi = null;
     ));
   }
 
+  // ETO YUNG MAIN SAVE FUNCTION. Local muna yung save para hindi naghihintay sa internet, tapos hiwalay na queue yung cloud upload.
   function saveChatState() {
     const savedState = {
       chats: chats.map(chat => ({
@@ -269,6 +280,7 @@ let firebaseApi = null;
     return chatSaveQueue;
   }
 
+  // TINATAWAG ITO PAG NAG-LOAD ANG APP para ibalik yung local chat history. Kapag may storage error, empty state muna para hindi mag-crash yung UI.
   async function restoreChatState(storageKey = getChatStorageKey()) {
     try {
       if (!chatStore) {
@@ -285,6 +297,7 @@ let firebaseApi = null;
     }
   }
 
+  // PINAGSASAMA DITO YUNG CHAT LISTS FROM DIFFERENT SOURCES. Gumagamit ng chat ID para walang duplicate at pinipili yung mas updated na copy.
   function mergeChatLists(...lists) {
     const byId = new Map();
 
@@ -303,6 +316,7 @@ let firebaseApi = null;
     return [...byId.values()].sort((a, b) => a.createdAt - b.createdAt);
   }
 
+  // KINUKUHA DITO LAHAT NG CONVERSATIONS NG CURRENT USER SA FIRESTORE, naka-sort mula newest update pababa.
   async function loadCloudConversations(user) {
     const conversationsRef = firebaseApi.collection(firebaseApi.db, "users", user.uid, "conversations");
     const conversationsQuery = firebaseApi.query(conversationsRef, firebaseApi.orderBy("updatedAt", "desc"));
@@ -313,6 +327,7 @@ let firebaseApi = null;
       .filter(Boolean);
   }
 
+  // ETO YUNG MAIN CLOUD SYNC PROCESS: kinukuha yung local at cloud chats, pinagsasama, kinacache, tapos inu-upload yung local-only conversations.
   async function syncUserConversations(user, guestState) {
     const revisionAtSyncStart = chatStateRevision;
     const accountCacheKey = getChatStorageKey(user);
@@ -387,10 +402,12 @@ let firebaseApi = null;
     }
   }
 
+  // KINUKUHA LANG DITO YUNG FIRST LETTER NG NAME para yun yung ipakitang initial sa profile avatar.
   function renderAvatar(element, label) {
     element.textContent = String(label || "U").trim().charAt(0).toUpperCase() || "U";
   }
 
+  // ITO YUNG NAG-AUPDATE NG PROFILE DROPDOWN. Kapag may user, account details at Sign Out ang lalabas; kapag wala, Guest mode naman.
   function updateProfileUI(user) {
     const isSignedIn = Boolean(user);
     const label = user
@@ -414,6 +431,7 @@ let firebaseApi = null;
     }
   }
 
+  // DUMADAAN DITO LAHAT NG FIREBASE AUTH UPDATES. May version counter para hindi makapag-overwrite ng UI yung older callback na late natapos.
   function applyFirebaseAuthState(user) {
     // Firebase can emit auth changes while an earlier async workspace restore is
     // still running. Only the newest auth event is allowed to update the UI.
@@ -427,6 +445,7 @@ let firebaseApi = null;
     });
   }
 
+  // ETO YUNG NAGHAHANDLE KAPAG MAY NAG-SIGN IN, SIGN OUT, OR MAY NA-RESTORE NA SESSION. Sine-save muna yung current workspace bago magpalit ng account at mag-sync.
   async function handleAuthStateChange(user, stateVersion) {
     await chatStorageReady;
     if (stateVersion !== authStateVersion) return;
@@ -472,10 +491,12 @@ let firebaseApi = null;
     }
   }
 
+  // KINUKUHA LANG DITO YUNG CHAT NA MATCH SA activeChatId para alam ng app kung anong conversation yung ipapakita.
   function getActiveChat() {
     return chats.find(chat => chat.id === activeChatId);
   }
 
+  // GUMAGAWA ITO NG BAGONG EMPTY CONVERSATION, binibigyan ng unique ID, at ginagawa siyang active chat.
   function createChat() {
     const chat = {
       id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
@@ -493,6 +514,7 @@ let firebaseApi = null;
   }
 
 
+  // ITO YUNG NAGBUBUKAS OR NAGSASARA NG SIDEBAR MENU, kasama yung accessibility states para hindi ma-focus yung nakatagong menu.
   function setMenuOpen(open) {
     sidebar.classList.toggle("open", open);
     document.body.classList.toggle("menu-open", open);
@@ -501,18 +523,21 @@ let firebaseApi = null;
     menuToggleButton.setAttribute("aria-expanded", String(open));
   }
 
+  // BINUBUKSAN YUNG SIDEBAR at nililipat yung keyboard focus sa first menu item para mas madaling gamitin.
   function openSidebar() {
     setMenuOpen(true);
     const firstItem = sidebar.querySelector(".sidebar-button");
     if (firstItem) firstItem.focus();
   }
 
+  // ISINASARA YUNG SIDEBAR. Kapag galing sa open state, ibinabalik din yung focus sa menu button.
   function closeSidebar() {
     const wasOpen = sidebar.classList.contains("open");
     setMenuOpen(false);
     if (wasOpen) menuToggleButton.focus({ preventScroll: true });
   }
 
+  // INAAYOS NITO KUNG ALING SIDEBAR BUTTON ANG ACTIVE para kita kung nasa New Chat ba or PC Hardware Checker.
   function setMenuSelection(selectedButton = null) {
     [newChatButton, sidebarCheckerButton].forEach(button => {
       const isSelected = button === selectedButton;
@@ -522,6 +547,7 @@ let firebaseApi = null;
     });
   }
 
+  // ITO YUNG LUMILIPAT PABALIK SA CHAT VIEW at itinatago muna yung PC Hardware Checker.
   function showChatSection() {
     setMenuSelection(getActiveChat() ? null : newChatButton);
     workspaceLayout.hidden = false;
@@ -532,6 +558,7 @@ let firebaseApi = null;
     closeSidebar();
   }
 
+  // ITO NAMAN YUNG NAGPAPAKITA NG PC HARDWARE CHECKER at tinatago yung chat workspace.
   function showCheckerSection() {
     setMenuSelection(sidebarCheckerButton);
     workspaceLayout.hidden = true;
@@ -543,11 +570,13 @@ let firebaseApi = null;
   }
 
   // Welcome screen (no messages yet) or chat screen (has messages)
+  // PINAPALITAN DITO YUNG CHAT LAYOUT DEPENDING KUNG MAY MESSAGES NA. Welcome screen kapag wala pa, normal chat view kapag meron na.
   function setChatMode(hasMessages) {
     chatSection.classList.toggle("chat-mode", hasMessages);
     chatSection.classList.toggle("welcome-mode", !hasMessages);
   }
 
+  // DINADALA YUNG CHAT SCROLL SA PINAKABABA para automatic makita yung latest message.
   function scrollToBottom() {
     messageList.scrollTop = messageList.scrollHeight;
   }
@@ -555,6 +584,7 @@ let firebaseApi = null;
 
   // Turns the AI's markdown (**bold**, ## headings...) kasi first ver nakikita ng mga user yung **bold** instead of bold
   // Returns null pag ndi nag load yung libraries
+  // KINOCONVERT DITO YUNG MARKDOWN RESPONSE INTO HTML. Dumadaan din sa DOMPurify para ma-sanitize muna bago ilagay sa page.
   function markdownToHtml(text) {
     if (!window.marked || !window.DOMPurify) {
       return null;
@@ -565,6 +595,7 @@ let firebaseApi = null;
   }
 
 
+  // INAALIS DITO YUNG MARKDOWN SYMBOLS AT CODE BLOCKS SA AI RESPONSE para readable na plain text yung ipapabasa sa TTS.
   function getSpeakableText(content) {
     const safeHtml = markdownToHtml(content);
     let plainText = String(content);
@@ -589,6 +620,7 @@ let firebaseApi = null;
       .trim();
   }
 
+  // IBINABALIK YUNG LISTEN BUTTON SA NORMAL STATE kapag tapos na or nag-fail yung audio playback.
   function resetSpeechButton(button) {
     if (!button) return;
     button.disabled = false;
@@ -597,6 +629,7 @@ let firebaseApi = null;
     button.setAttribute("aria-pressed", "false");
   }
 
+  // PINAPATIGIL NITO YUNG CURRENT AUDIO REQUEST OR PLAYBACK kapag pinindot ng user yung Stop.
   function stopCurrentSpeech() {
     if (speechRequestController) {
       speechRequestController.abort();
@@ -615,6 +648,7 @@ let firebaseApi = null;
     activeSpeechButton = null;
   }
 
+  // ETO YUNG NAGHAHANDLE NG AI VOICE PLAYBACK. Ipinapadala yung cleaned response sa TTS endpoint, then pinapatugtog yung audio kapag successful.
   async function speakAssistantResponse(content, listenButton) {
     const text = getSpeakableText(content);
     if (!text || !listenButton) return false;
@@ -709,6 +743,7 @@ let firebaseApi = null;
     }
   }
 
+  // BINUBUO DITO YUNG ISANG CHAT MESSAGE ELEMENT. Inaayos kung user or assistant message, pati formatting at action buttons.
   function createMessageElement(role, content) {
     const message = document.createElement("article");
     message.className = `message ${role}`;
@@ -800,6 +835,7 @@ let firebaseApi = null;
     return message;
   }
 
+  // DINADAGDAG DITO YUNG MESSAGE SA TAMANG CONVERSATION, tapos ina-update yung timestamp, local save, at chat display.
   function addMessage(role, content, targetChatId = activeChatId) {
     const chat = chats.find(item => item.id === targetChatId);
     if (!chat) return;
@@ -838,6 +874,7 @@ let firebaseApi = null;
 
  // THESE ARE THE FUNCTION FOR RECENTS, THE SIDEBAR BUTTONS, AND THE CHAT RENDERING tldr; sila yung renders
 
+  // ETO YUNG NAGRE-RENDER NG RECENT CONVERSATIONS SA SIDEBAR. Hindi kasama yung empty chats dahil wala pang messages.
   function renderRecents() {
     recentChatsList.replaceChildren();
     const visibleChats = [...chats].filter(chat => chat.messages.length > 0).reverse();
@@ -893,16 +930,19 @@ let firebaseApi = null;
     highlightActiveRecent();
   }
 
+  // REFRESH LANG ITO NG RECENTS LIST para lumabas agad yung latest na conversation changes.
   function addToRecents(chat) {
     renderRecents();
   }
 
+  // INI-INDICATE DITO KUNG ALING RECENT CHAT ANG CURRENTLY OPEN para madaling makita kung nasaan yung user.
   function highlightActiveRecent() {
     for (const button of recentChatsList.querySelectorAll(".recent-chat-button")) {
       button.classList.toggle("active", button.dataset.chatId === activeChatId);
     }
   }
 
+    // KINUKUHA YUNG ACTIVE CHAT AT NILALAGAY SA MESSAGE AREA LAHAT NG MESSAGES NITO. Kapag walang active chat, welcome state yung ipapakita.
     function renderActiveChat() {
     messageList.replaceChildren();
 
@@ -920,6 +960,7 @@ let firebaseApi = null;
     highlightActiveRecent();
   }
 
+  // ETO YUNG NEW CHAT ACTION. Inaalis yung currently active conversation sa view, gumagawa ng fresh workspace, at sini-save yung updated state.
   async function startNewChat() {
     await chatStorageReady;
 
@@ -937,6 +978,7 @@ let firebaseApi = null;
 
 
   // BINABASA YUNG ANSWER NG AI, KUNG MAY ERROR, ITHROTHROWW YUNG ERROR, KUNG OKAY THEN IRERETURN YUNG DATA
+  // BINABASA DITO YUNG SERVER RESPONSE AT SINUSUBUKANG I-PARSE AS JSON. Kapag hindi valid JSON, may fallback error handling.
   async function readJsonResponse(response) {
     const rawText = await response.text();
     let data = {};
@@ -957,6 +999,7 @@ let firebaseApi = null;
     return data;
   }
 
+  // ETO YUNG MAIN CHAT SEND FUNCTION: kinukuha yung input, ina-add sa conversation, ipinapadala yung chat history sa backend, tapos ipinapakita yung AI reply.
   async function sendChatMessage(text) {
     await chatStorageReady;
 
@@ -1025,6 +1068,7 @@ let firebaseApi = null;
 
     //THIS IS FOR THE PC ANALYZER chinecheck nya kung may laman yung input, if wala error message, if meron then it will send the data to the server and get the response from the AI
 
+  // ETO NAMAN YUNG PC ANALYZER. Chine-check muna kung valid at complete yung hardware inputs, then ipinapadala sa /api/analyze at ipinapakita yung assessment.
   async function analyzePc() {
     
     if (!checkerForm.reportValidity()) return;
@@ -1093,6 +1137,7 @@ let firebaseApi = null;
   }
 
   
+  // ITO YUNG NAGHAHANDLE SA 'Other' OPTION NG DROPDOWN. Kapag pinili yun, lalabas yung custom input para makapaglagay ng sariling value.
   function setupOtherOption(select, customInput) {
     select.addEventListener("change", () => {
       const isOther = select.value === "other";
@@ -1109,6 +1154,7 @@ let firebaseApi = null;
   }
 
   // Ipakita lang sa Quick PC Check yung specs na talagang nilagay ng user.
+  // INAUPDATE NITO YUNG QUICK PC CHECK PANEL habang nag-e-edit yung user ng specs para makita agad yung entered components.
   function updateQuickPcSummary() {
     const cpu = cpuInput.value.trim();
     const ram = ramSelect.value === "other"
@@ -1132,6 +1178,7 @@ let firebaseApi = null;
     quickPcStatus.textContent = hasSpecs ? "Your entered specifications" : "No specs added";
   }
 
+  // KINOKONEKTA DITO YUNG INPUT LISTENERS NG HARDWARE FIELDS para automatic mag-refresh yung Quick PC Check summary.
   function setupQuickPcSummary() {
     [cpuInput, ramSelect, customRamInput, storageSelect, customStorageInput, gpuInput, motherboardInput, psuInput]
       .forEach(input => {
@@ -1142,7 +1189,9 @@ let firebaseApi = null;
     updateQuickPcSummary();
   }
 
+  // ITO YUNG NAGHAHANDLE NG OPEN/CLOSE ACTION NG ABOUT AND CREDITS PANEL sa sidebar.
   function setupAboutPanel() {
+    // ITO YUNG NAGSE-SET KUNG NAKABUKAS BA YUNG ABOUT PANEL, kasama yung aria-expanded state ng button.
     function setAboutOpen(open) {
       aboutPanel.hidden = !open;
       aboutButton.setAttribute("aria-expanded", String(open));
@@ -1170,6 +1219,7 @@ let firebaseApi = null;
   // dark mode on!
 
     // PARA SA DICTATION/AKA YUNG MIC BUTTON ETO YUNG NAGHAHANDLE SA PAGDICTATE NG USER, PAG NAGCLICK YUNG USER SA BUTTON, MAGOOPEN YUNG MIC, PAG MAY SINABING WORDS YUNG USER, ITO YUNG MAGAADD SA TEXTBOX
+  // PARA ITO SA DICTATION / MIC BUTTON. Kapag pinindot, ginagamit yung browser speech recognition para idagdag sa textbox yung sinabi ng user.
   function setupDictation() {
     dictateButton.addEventListener("click", () => {
       const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1237,6 +1287,7 @@ let firebaseApi = null;
 
   let authMode = "signin";
 
+  // PINAPALITAN DITO KUNG SIGN IN OR SIGN UP MODE YUNG AUTH MODAL, kaya nagbabago rin yung fields at button labels.
   function setAuthMode(mode) {
     authMode = mode;
     const isSignUp = mode === "signup";
@@ -1263,6 +1314,7 @@ let firebaseApi = null;
     authFeedback.classList.remove("error", "success");
   }
 
+  // BINUBUKSAN YUNG LOGIN/REGISTER MODAL at sine-set kung anong authentication mode yung kailangan.
   function openAuthModal(mode = "signin") {
     profileMenu.hidden = true;
     profileTrigger.setAttribute("aria-expanded", "false");
@@ -1272,6 +1324,7 @@ let firebaseApi = null;
     authEmailInput.focus();
   }
 
+  // ISINASARA YUNG AUTH MODAL at nililinis yung password fields para hindi naiwan sa form yung password.
   function closeAuthModal() {
     authModal.hidden = true;
     document.body.classList.remove("auth-modal-open");
@@ -1279,12 +1332,14 @@ let firebaseApi = null;
     authConfirmInput.value = "";
   }
 
+  // DITO PINAPAKITA YUNG AUTH SUCCESS OR ERROR MESSAGE sa loob ng login modal.
   function setAuthFeedback(message, type = "") {
     authFeedback.textContent = message;
     authFeedback.classList.toggle("error", type === "error");
     authFeedback.classList.toggle("success", type === "success");
   }
 
+  // GINAGAWAN NG MAS MADALING INTINDIHIN NA MESSAGE YUNG FIREBASE AUTH ERRORS para hindi raw error code lang ang makita ng user.
   function getFriendlyAuthError(error) {
     const messages = {
       "auth/email-already-in-use": "That email already has a BuildMate account. Try signing in.",
@@ -1300,6 +1355,7 @@ let firebaseApi = null;
     return messages[error?.code] || "Something went wrong with your account request. Please try again.";
   }
 
+  // ETO YUNG NAGHAHANDLE NG SIGN IN AT ACCOUNT CREATION. Vine-validate muna yung form, tinatawag yung Firebase Auth, at ipinapakita yung result sa user.
   async function handleAuthFormSubmit(event) {
     event.preventDefault();
 
@@ -1367,6 +1423,7 @@ let firebaseApi = null;
     }
   }
 
+  // ITO YUNG NAGSEND NG PASSWORD RESET EMAIL REQUEST gamit yung email na nilagay sa auth form.
   async function handlePasswordReset() {
     if (!firebaseConfigured || !firebaseApi?.auth) {
       setAuthFeedback("Firebase is not configured yet. Add your Web App settings first.", "error");
@@ -1391,6 +1448,7 @@ let firebaseApi = null;
     }
   }
 
+  // KINOKONEKTA DITO YUNG PROFILE MENU BUTTONS AT AUTH FORM EVENTS, kasama yung sign in, create account, at sign out.
   function setupAuthUI() {
     updateProfileUI(null);
 
@@ -1428,6 +1486,7 @@ let firebaseApi = null;
     });
   }
 
+  // ETO YUNG NAG-IINITIALIZE NG FIREBASE SA FRONTEND. Sine-set yung local session persistence at nakikinig sa auth changes para ma-restore yung account after refresh.
   async function setupFirebaseAuth() {
     if (!firebaseConfigured) {
       updateProfileUI(null);
@@ -1469,6 +1528,7 @@ let firebaseApi = null;
     }
   }
 
+  // DITO NAKA-REGISTER YUNG MAIN APP EVENTS tulad ng send message, keyboard shortcuts, sidebar, profile dropdown, checker, at modal controls.
   function setupEvents() {
     chatForm.addEventListener("submit", event => {
       event.preventDefault();

@@ -10,6 +10,7 @@
 
   <body>
     <div class="app">
+      <!-- ETO YUNG SIDE MENU NG APP: dito makikita yung New Chat, PC Hardware Checker, Recents, at About/Credits. -->
       <aside class="sidebar" id="sidebar" aria-label="Main navigation menu" aria-hidden="true" inert>
         <div class="sidebar-header">
           <div class="menu-brand-lockup">
@@ -40,6 +41,7 @@
           </button>
         </nav>
 
+        <!-- DITO NILALABAS YUNG LISTAHAN NG PREVIOUS CONVERSATIONS. Script.js yung naglalagay at nag-a-update ng chat buttons dito. -->
         <section class="recent-chats-section">
           <div class="recent-heading-row">
             <h2 class="recent-chats-title">Recent Conversations</h2>
@@ -49,6 +51,7 @@
           <p class="recent-empty" id="recentEmpty">Your conversations will appear here.</p>
         </section>
 
+        <!-- FOOTER AREA NG SIDEBAR: dito nakalagay yung About/Credits button at panel. -->
         <div class="sidebar-footer">
           <button class="about-button" id="aboutButton" type="button" aria-expanded="false" aria-controls="aboutPanel">
             <span class="about-icon" aria-hidden="true">ⓘ</span>
@@ -74,7 +77,9 @@
         </div>
       </aside>
 
+      <!-- MAIN APP CONTENT: dito naka-display yung topbar at yung active workspace ng user. -->
       <main class="main-area">
+        <!-- TOPBAR: may menu/home controls sa left at profile dropdown sa right. -->
         <header class="app-topbar">
           <div class="topbar-leading">
             <button class="menu-trigger" id="menuToggleButton" type="button" aria-expanded="false" aria-controls="sidebar">
@@ -95,6 +100,7 @@
           </div>
           <div class="profile-menu-wrap">
             <button class="profile-trigger" id="profileTrigger" type="button" aria-expanded="false" aria-controls="profileMenu" aria-label="Open user profile"><span class="topbar-user-avatar">U</span><span class="profile-trigger-name">Guest</span><span class="profile-chevron" aria-hidden="true">⌄</span></button>
+            <!-- PROFILE DROPDOWN: pinapakita yung account info, auth actions, at Firebase sync status. -->
             <section class="profile-menu" id="profileMenu" hidden>
               <div class="profile-menu-card">
                 <div class="profile-menu-avatar" id="profileMenuAvatar">G</div>
@@ -111,7 +117,9 @@
           </div>
         </header>
 
+        <!-- CHAT WORKSPACE LAYOUT: chat area plus Quick PC Check panel kapag normal chat view. -->
         <div class="workspace-layout" id="workspaceLayout">
+          <!-- ETO YUNG CHAT VIEW. Welcome intro ang unang makikita, then papalitan ng messages kapag nagsimula na yung conversation. -->
           <section class="chat-section welcome-mode" id="chatSection" aria-label="Hardware assistant chat">
             <div class="welcome-intro" id="welcomeIntro">
               <img class="welcome-mascot sketch-asset" src="assets/mascot/wave.png" alt="BuildMate AI mascot">
@@ -122,6 +130,7 @@
             <div class="message-list" id="messageList" aria-live="polite"></div>
 
             <div class="composer">
+              <!-- MESSAGE COMPOSER: dito nagta-type, nagdi-dictate, at nagsesend ng question yung user. -->
               <form class="message-form" id="chatForm">
                 <textarea id="messageInput" rows="1" placeholder="Ask about your PC..." aria-label="Message BuildMate AI" required></textarea>
 
@@ -145,6 +154,7 @@
             </div>
           </section>
 
+          <!-- QUICK PC CHECK: preview lang ng specs na nilagay ng user sa full hardware checker. -->
           <aside class="quick-pc-panel" id="quickPcPanel" aria-label="Quick PC check">
             <section class="quick-pc-card">
               <div class="quick-panel-heading">
@@ -194,6 +204,7 @@
           </aside>
         </div>
 
+        <!-- FULL PC HARDWARE CHECKER: dito ilalagay yung CPU, RAM, storage, GPU, motherboard, at PSU bago mag-analyze. -->
         <section class="checker-section" id="checkerSection" aria-label="PC hardware checker" hidden>
           <div class="checker-card">
             <div class="checker-heading">
@@ -277,11 +288,13 @@
       </main>
     </div>
 
+    <!-- EXTERNAL LIBRARIES: Marked converts Markdown, DOMPurify sanitizes the generated HTML, and LocalForage saves chats locally. -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js"></script>
     <div class="auth-modal" id="authModal" hidden>
       <div class="auth-modal-backdrop" aria-hidden="true"></div>
+      <!-- AUTH MODAL: shared form for signing in, creating an account, and showing Firebase feedback. -->
       <section class="auth-modal-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-describedby="authDescription">
         <div class="auth-modal-topline">
           <span class="auth-modal-kicker">ACCOUNT</span>
@@ -318,6 +331,7 @@
       </section>
     </div>
 
+    <!-- MAIN FRONTEND LOGIC: module script na nagha-handle ng chat, checker, profile, storage, at Firebase events. -->
     <script type="module" src="script.js"></script>
   </body>
 </html>
