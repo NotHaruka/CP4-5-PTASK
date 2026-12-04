@@ -255,7 +255,7 @@ let firebaseApi = null;
         .then(() => saveCloudConversation(userToSync, activeChat))
         .then(() => {
           if (profileSyncStatus && currentUser?.uid === userToSync.uid) {
-            profileSyncStatus.textContent = "Cloud sync active";
+            profileSyncStatus.textContent = "Signed in · synced";
           }
         })
         .catch(error => {
@@ -383,7 +383,7 @@ let firebaseApi = null;
     if (profileSyncStatus) {
       profileSyncStatus.textContent = uploadFailures
         ? `Cloud sync incomplete · ${uploadFailures} conversation(s) kept locally`
-        : `Cloud sync active · ${mergedChats.length} conversation(s)`;
+        : "Signed in · synced";
     }
   }
 
