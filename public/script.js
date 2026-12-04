@@ -117,6 +117,7 @@ let firebaseApi = null;
   let chatSaveQueue = Promise.resolve();
   let cloudSaveQueue = Promise.resolve();
   let currentUser = null;
+  let authStateVersion = 0;
 
   function getChatStorageKey(user = currentUser) {
     return user ? `${CHAT_STORAGE_KEY}:${user.uid}` : CHAT_STORAGE_KEY;
@@ -413,8 +414,22 @@ let firebaseApi = null;
     }
   }
 
-  async function handleAuthStateChange(user) {
+  function applyFirebaseAuthState(user) {
+    // Firebase can emit auth changes while an earlier async workspace restore is
+    // still running. Only the newest auth event is allowed to update the UI.
+    const stateVersion = ++authStateVersion;
+
+    handleAuthStateChange(user, stateVersion).catch(error => {
+      console.error("Unable to apply Firebase account state:", error);
+      if (profileSyncStatus) {
+        profileSyncStatus.textContent = "Account state needs attention · local copy kept";
+      }
+    });
+  }
+
+  async function handleAuthStateChange(user, stateVersion) {
     await chatStorageReady;
+    if (stateVersion !== authStateVersion) return;
 
     if (user?.uid === currentUser?.uid) {
       updateProfileUI(user);
@@ -423,11 +438,13 @@ let firebaseApi = null;
 
     // Save whichever workspace is currently open before switching identities.
     await saveChatState();
+    if (stateVersion !== authStateVersion) return;
 
     const previousUser = currentUser;
     const guestState = previousUser
       ? null
       : await readLocalChatState(CHAT_STORAGE_KEY);
+    if (stateVersion !== authStateVersion) return;
 
     if (!user) {
       currentUser = null;
@@ -441,6 +458,9 @@ let firebaseApi = null;
 
     currentUser = user;
     updateProfileUI(user);
+    if (profileSyncStatus) {
+      profileSyncStatus.textContent = "Signed in · syncing conversations...";
+    }
 
     try {
       await syncUserConversations(user, guestState || { chats: [], activeChatId: null });
@@ -1324,13 +1344,16 @@ let firebaseApi = null;
         const credential = await firebaseApi.createUserWithEmailAndPassword(firebaseApi.auth, email, password);
         await firebaseApi.updateProfile(credential.user, { displayName });
         await firebaseApi.sendEmailVerification(credential.user);
-        updateProfileUI(credential.user);
+        applyFirebaseAuthState(credential.user);
         closeAuthModal();
         if (profileSyncStatus) {
           profileSyncStatus.textContent = "Account created · verification email sent";
         }
       } else {
-        await firebaseApi.signInWithEmailAndPassword(firebaseApi.auth, email, password);
+        const credential = await firebaseApi.signInWithEmailAndPassword(firebaseApi.auth, email, password);
+        // Apply the returned user immediately instead of relying only on the
+        // asynchronous auth observer to refresh the profile menu.
+        applyFirebaseAuthState(credential.user);
         closeAuthModal();
       }
     } catch (error) {
@@ -1380,6 +1403,7 @@ let firebaseApi = null;
       try {
         await saveChatState();
         await firebaseApi.signOut(firebaseApi.auth);
+        applyFirebaseAuthState(null);
         profileMenu.hidden = true;
         profileTrigger.setAttribute("aria-expanded", "false");
       } catch (error) {
@@ -1404,7 +1428,7 @@ let firebaseApi = null;
     });
   }
 
-  function setupFirebaseAuth() {
+  async function setupFirebaseAuth() {
     if (!firebaseConfigured) {
       updateProfileUI(null);
       return;
@@ -1412,27 +1436,37 @@ let firebaseApi = null;
 
     if (profileSyncStatus) profileSyncStatus.textContent = "Connecting to Firebase...";
 
-    import("./firebase.js")
-      .then(api => {
-        firebaseApi = api;
-        if (!firebaseApi.auth || !firebaseApi.db) {
-          throw new Error("Firebase did not initialize. Check public/firebase-config.js.");
-        }
+    try {
+      firebaseApi = await import("./firebase.js");
+      if (!firebaseApi.auth || !firebaseApi.db) {
+        throw new Error("Firebase did not initialize. Check public/firebase-config.js.");
+      }
 
-        firebaseApi.onAuthStateChanged(firebaseApi.auth, user => {
-          handleAuthStateChange(user).catch(error => {
-            console.error("Unable to restore Firebase account state:", error);
-            if (profileSyncStatus) profileSyncStatus.textContent = "Account loaded · sync needs attention";
-          });
-        });
-      })
-      .catch(error => {
-        console.error("Firebase could not be loaded:", error);
-        updateProfileUI(null);
-        if (profileSyncStatus) {
-          profileSyncStatus.textContent = "Firebase unavailable · guest mode is active";
+      // Make sign-in survive refreshes across supported browsers. If browser
+      // storage is unavailable, keep Firebase Auth usable for this session.
+      try {
+        await firebaseApi.setPersistence(firebaseApi.auth, firebaseApi.browserLocalPersistence);
+      } catch (error) {
+        console.warn("Firebase local persistence is unavailable; using the current browser session.", error);
+      }
+
+      firebaseApi.onAuthStateChanged(
+        firebaseApi.auth,
+        applyFirebaseAuthState,
+        error => {
+          console.error("Firebase authentication state listener failed:", error);
+          if (profileSyncStatus) {
+            profileSyncStatus.textContent = "Authentication state unavailable · check connection";
+          }
         }
-      });
+      );
+    } catch (error) {
+      console.error("Firebase could not be loaded:", error);
+      updateProfileUI(null);
+      if (profileSyncStatus) {
+        profileSyncStatus.textContent = "Firebase unavailable · guest mode is active";
+      }
+    }
   }
 
   function setupEvents() {
