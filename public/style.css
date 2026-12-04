@@ -98,6 +98,7 @@ a {
   height: 48px;
 }
 
+/* ETO YUNG BASE LAYOUT NG ACTUAL APP: overall sizing, main panels, at general spacing. */
 /* Main application layout */
 .app {
   display: flex;
@@ -114,6 +115,7 @@ a {
 }
 
 
+/* SIDEBAR STYLES: dito inaayos yung menu, recent chats, at footer actions sa left side. */
 /* Sidebar */
 .sidebar {
   display: flex;
@@ -235,6 +237,7 @@ a {
   border-color: var(--border-color);
 }
 
+/* CHAT WORKSPACE: styles para sa welcome screen, message area, at conversation layout. */
 /* Chat workspace */
 .chat-section {
   display: flex;
@@ -315,6 +318,7 @@ a {
 .message-content > :first-child { margin-top: 0; }
 .message-content > :last-child { margin-bottom: 0; }
 
+/* COMPOSER STYLES: dito yung textbox at buttons kung saan nagta-type, nagdi-dictate, at nagsesend ang user. */
 /* Message composer */
 .composer {
   position: relative;
@@ -446,6 +450,7 @@ a {
   text-align: center;
 }
 
+/* SMALL POPOVERS: compact dropdown/popup panels tulad ng profile and utility menus. */
 /* Small popover menus */
 .tools-menu {
   position: absolute;
@@ -461,6 +466,7 @@ a {
 }
 
 
+/* PC CHECKER STYLES: layout ng hardware fields, custom inputs, analyze button, at result panel. */
 /* PC hardware checker */
 .checker-section {
   width: 100%;
@@ -617,6 +623,7 @@ a {
   filter: grayscale(1) contrast(1.08);
 }
 
+/* RESPONSE FORMATTING: para maayos basahin yung headings, lists, code, at ibang Markdown output ng AI. */
 /* Readable AI response formatting */
 .markdown-content {
   color: var(--text-color);
@@ -704,6 +711,7 @@ a {
   background: transparent;
 }
 
+/* LANDING PAGE DESIGN: hero, feature cards, closing section, at navigation bago pumasok sa app. */
 /* Landing page */
 body.landing {
   height: auto;
@@ -950,6 +958,7 @@ body.landing {
   min-height: 46px;
 }
 
+/* ABOUT/CREDITS POPUP DESIGN: positioning at appearance nung panel na naglalaman ng project info. */
 /* About / Credits popover */
 .tools-menu-header {
   display: flex;
@@ -1041,6 +1050,7 @@ body.landing {
   color: var(--accent-hover);
 }
 
+/* RESPONSIVE RULES: ina-adjust yung layout kapag tablet or mobile yung screen para hindi mag-overflow. */
 /* Responsive layout */
 @media (max-width: 900px) {
   .sidebar {
@@ -1229,6 +1239,7 @@ body.landing {
 }
 
 
+/* DITO NIRE-REFINE YUNG THREE-PART APP LAYOUT para balanced yung sidebar, chat, at Quick PC Check panel. */
 /* ===== Reference layout: sidebar + chat + Quick PC Check ===== */
 
 .main-area {
@@ -1913,6 +1924,7 @@ body.landing {
 }
 
 
+/* FINAL SIZE ADJUSTMENTS: inaayos yung checker at header spacing lalo na sa smaller screens. */
 /* Final sizing fixes for the checker view and mobile header */
 .checker-section {
   height: auto;
@@ -1952,6 +1964,7 @@ body.landing {
 }
 
 
+/* ASSET STYLING: sizing ng sketch illustrations at yung small window-control dots sa header. */
 /* ===== Monochrome sketch assets + window chrome ===== */
 
 .topbar-leading,
@@ -2029,6 +2042,7 @@ body.landing {
 
 
 
+/* HEADER SPACING: small adjustments para aligned yung brand, navigation, at page title. */
 /* Header spacing */
 .landing .topbar-brand-group {
   gap: 18px;
@@ -2073,6 +2087,7 @@ body.landing {
   }
 }
 
+/* CHAT + PROFILE CONTROLS: styles para sa delete-chat button at account/profile display. */
 /* Conversation deletion and mock account profile */
 .recent-chat-row { display:flex; align-items:center; gap:4px; min-width:0; border-radius:8px; }
 .recent-chat-row:hover { background:var(--hover-bg); }
@@ -2103,6 +2118,7 @@ body.landing {
    ========================================================= */
 
 
+/* MENU REDESIGN: yung sidebar naging full-screen animated menu, kaya dito yung malaking menu transitions at hover states. */
 /* The old left rail becomes a full-screen animated command menu. */
 .sidebar {
   position: fixed !important;
@@ -2512,6 +2528,7 @@ body.landing {
   color: #d71926;
 }
 
+/* WORKSPACE THEME: ina-apply sa chat at checker yung same red, black, at white visual identity. */
 /* Main workspace receives the same red / black / white visual identity. */
 
 
@@ -2622,6 +2639,7 @@ body.landing {
   border: 0;
 }
 
+/* CONTROL DETAILS: mas malinaw na borders, buttons, at panel edges para readable pa rin yung dark UI. */
 /* Brighter controls and crisp panel edges. */
 .send-button {
   background: #e51d2a;
@@ -2657,6 +2675,7 @@ body.landing {
   display: none !important;
 }
 
+/* MOBILE MENU: adjustments ng animated menu kapag maliit yung viewport. */
 /* Responsive cinematic menu. */
 @media (max-width: 760px) {
   .sidebar {
@@ -2804,6 +2823,7 @@ body.landing {
 }
 
 
+/* HOVER FIXES: inaayos yung menu state at order ng white/red hover stripes para smooth yung animation. */
 /* Menu state + layered hover stripe correction */
 .sidebar .sidebar-button {
   border-left: 0 !important;
@@ -2855,6 +2875,7 @@ body.landing {
   border-left-color: transparent !important;
 }
 
+/* KEYBOARD SHORTCUT HINT: visual support para sa Ctrl/Cmd + N na gumagawa ng bagong chat sa app. */
 /* Ctrl/Cmd+N hint is now a real app shortcut; do not open a browser tab. */
 .shortcut-hint {
   user-select: none;
@@ -3368,6 +3389,7 @@ body.landing {
 }
 
 
+/* HOVER TIMING: unang lalabas yung white marker bago sundan ng red fill. */
 /* Let the white leading marker appear before the red hover fill. */
 .sidebar .sidebar-button::before {
   transition-delay: 0ms !important;
@@ -3392,6 +3414,7 @@ body.landing {
    Firebase/auth deliberately remain out of scope.
    ========================================================= */
 
+/* LANDING CREDITS: pinapanatiling compact at naka-anchor sa button yung About/Credits popup. */
 /* A predictable, compact credits popup on the landing page.
    The old .tools-menu left:0 rule was stretching it across the viewport. */
 .landing .tools-menu.landing-credits-panel {
@@ -3417,6 +3440,7 @@ body.landing {
   display: none !important;
 }
 
+/* HOME LINK: styling ng back-to-home control para makabalik sa landing page galing sa app. */
 /* Return to the distinct BuildMate home / landing page from the chat. */
 .app-home-link {
   display: inline-flex;
@@ -3463,6 +3487,7 @@ body.landing {
   transform: skewX(-7deg) translateY(0) scale(.97);
 }
 
+/* HOVER ANIMATION TIMING: may slight delay yung red panel para mauna muna yung white marker. */
 /* Slightly slower white marker, then the red panel follows it. */
 .sidebar .sidebar-button::after {
   transition: transform 140ms cubic-bezier(.2,.8,.2,1) 18ms !important;
@@ -3474,6 +3499,7 @@ body.landing {
   transition-delay: 155ms !important;
 }
 
+/* MICRO-INTERACTIONS: shared hover/focus transitions para consistent yung buttons sa landing at app. */
 /* Consistent micro-interactions for controls across both app and landing page. */
 button,
 a,
@@ -3517,6 +3543,7 @@ button:active:not(:disabled),
   cursor: pointer;
 }
 
+/* POPUP MOTION: short entrance animation lang, pero instant pa rin dapat yung close action. */
 /* Popups enter with a short lift and settle; close behavior stays immediate. */
 @keyframes buildmatePopupIn {
   from {
@@ -3540,6 +3567,7 @@ button:active:not(:disabled),
   animation: buildmatePopupIn 230ms cubic-bezier(.2,.8,.2,1) both;
 }
 
+/* PAGE TRANSITIONS: animations kapag nagpapalit ng chat/checker view at kapag may bagong message. */
 /* Page-level transitions: chat, hardware checker and new message arrivals. */
 @keyframes buildmateSectionIn {
   from { opacity: 0; transform: translateY(9px); }
@@ -3608,6 +3636,7 @@ button:active:not(:disabled),
   transform: rotate(-5deg) scale(1.08);
 }
 
+/* MOBILE PANEL FIXES: sinisigurong usable pa rin yung dropdowns, panels, at home link sa narrow screens. */
 /* Dropdowns/panels and home link remain usable on narrow screens. */
 @media (max-width: 760px) {
   .app-home-link {
@@ -3701,6 +3730,7 @@ button:active:not(:disabled),
 }
 
 
+/* DARK THEME: ito yung main dark color palette na ginagamit ng actual assistant app. */
 /* Permanent dark theme — no light-mode variables or switch remain. */
 .landing {
   --landing-black: #050507;
@@ -3826,6 +3856,7 @@ button:active:not(:disabled),
   color: #ff5260;
 }
 
+/* PROFILE MENU STYLE: Persona-inspired dropdown para sa guest/account name at related actions. */
 /* Persona-style guest profile dropdown. */
 .profile-menu,
 .profile-menu-card {
@@ -3900,6 +3931,7 @@ button:active:not(:disabled),
   border-color: #ff2635;
 }
 
+/* RECENT CHAT TITLES: mas bold at condensed yung title, may numbered marker para mas readable yung list. */
 /* Recent conversation titles: strong condensed type with a numbered marker. */
 .sidebar .recent-chats-title {
   color: #ff5662;
@@ -3977,11 +4009,13 @@ button:active:not(:disabled),
 }
 
 
+/* FOOTER CLEANUP: one utility action na lang dito after tinanggal yung theme switcher. */
 /* The footer now has a single utility action after removing theme switching. */
 .sidebar-footer {
   justify-content: flex-end;
 }
 
+/* PROFILE LABEL: pinapantay yung top-right Guest text sa style ng profile dropdown. */
 /* Match the top-right Guest label to the Persona-style profile panel. */
 .profile-trigger-name {
   color: #ffffff;
@@ -3993,6 +4027,7 @@ button:active:not(:disabled),
 }
 
 
+/* MOBILE HEADER: tinatanggal yung extra masthead sa maliit na screen para mas maraming space sa app. */
 /* The app no longer has a mobile masthead above the main header. */
 @media (max-width: 760px) {
   .chat-section {
@@ -4081,6 +4116,7 @@ button:active:not(:disabled),
 }
 
 
+/* FIREBASE AUTH UI: styles ng sign-in/create-account modal at status text ng conversation sync. */
 /* Firebase account dialog and sync status. */
 .profile-sync-status {
   margin: 9px 8px 3px;
