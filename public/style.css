@@ -37,7 +37,7 @@ body {
   min-width: 320px;
   height: 100dvh;
   overflow: hidden;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--ink-face);
   font-size: 15px;
   line-height: 1.5;
   color: var(--text-color);
@@ -618,7 +618,7 @@ a {
   width: 38px;
   height: 40px;
   margin-bottom: 10px;
-  background: url("assets/mascot/celebrate.png") center / contain no-repeat;
+  background: url("assets/mascot/celebrate.svg") center / contain no-repeat;
   image-rendering: auto;
   filter: grayscale(1) contrast(1.08);
 }
@@ -691,7 +691,8 @@ a {
 .markdown-content code {
   padding: 2px 5px;
   color: var(--accent);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--ink-face);
+  font-weight: 700;
   font-size: 0.9em;
   background: var(--surface-muted);
   border-radius: 4px;
@@ -958,28 +959,6 @@ body.landing {
   min-height: 46px;
 }
 
-/* ABOUT/CREDITS POPUP DESIGN: positioning at appearance nung panel na naglalaman ng project info. */
-/* About / Credits popover */
-.tools-menu-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 0 12px;
-}
-
-.tools-menu-header h2 {
-  margin: 0;
-  color: var(--heading-color);
-  font-size: 16px;
-  font-weight: 650;
-}
-
-.tools-menu-header .sketch-asset {
-  width: 28px;
-  height: 28px;
-}
-
 .about-button {
   position: fixed;
   z-index: 10;
@@ -1007,49 +986,6 @@ body.landing {
   width: 23px;
   height: 23px;
 }
-
-.about-panel {
-  position: fixed;
-  right: 22px;
-  bottom: 74px;
-  left: auto;
-  width: min(370px, calc(100% - 36px));
-  max-height: min(70vh, 540px);
-  padding: 18px;
-  overflow-y: auto;
-  color: var(--soft-text);
-  font-size: 13px;
-  line-height: 1.65;
-}
-
-.about-panel p {
-  margin: 10px 0;
-}
-
-.about-panel ul {
-  padding-left: 19px;
-}
-
-.about-panel li {
-  margin: 4px 0;
-}
-
-.github-link {
-  padding-top: 10px;
-  border-top: 1px solid var(--border-color);
-}
-
-.github-link a {
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.github-link a:hover {
-  color: var(--accent-hover);
-}
-
 /* RESPONSIVE RULES: ina-adjust yung layout kapag tablet or mobile yung screen para hindi mag-overflow. */
 /* Responsive layout */
 @media (max-width: 900px) {
@@ -1159,11 +1095,6 @@ body.landing {
   .about-button {
     right: 14px;
     bottom: 14px;
-  }
-
-  .about-panel {
-    right: 14px;
-    bottom: 66px;
   }
 }
 
@@ -1365,69 +1296,6 @@ body.landing {
   align-items: center;
   justify-content: center;
   font-size: 19px;
-}
-
-.sidebar-about-panel {
-  position: absolute;
-  z-index: 30;
-  right: 12px;
-  bottom: 102px;
-  left: 12px;
-  max-height: min(65vh, 520px);
-  padding: 17px;
-  overflow-y: auto;
-  color: var(--soft-text);
-  font-size: 12px;
-  line-height: 1.6;
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  box-shadow: var(--shadow-panel);
-}
-
-.about-panel-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.about-panel-heading h2 {
-  margin: 0;
-  color: var(--heading-color);
-  font-size: 15px;
-}
-
-.about-close-button {
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  color: var(--soft-text);
-  font-size: 21px;
-  background: transparent;
-  border: 0;
-  border-radius: 6px;
-}
-
-.about-close-button:hover {
-  background: var(--hover-bg);
-}
-
-.sidebar-about-panel ul {
-  padding-left: 18px;
-}
-
-.sidebar-about-panel a {
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.credits-label {
-  margin-bottom: 4px;
-  color: var(--heading-color);
-  font-weight: 650;
 }
 
 .app-topbar {
@@ -1880,12 +1748,6 @@ body.landing {
   .checker-card {
     padding: 20px;
   }
-
-  .sidebar-about-panel {
-    right: 9px;
-    bottom: 100px;
-    left: 9px;
-  }
 }
 
 @media (max-width: 480px) {
@@ -2040,8 +1902,6 @@ body.landing {
   height: 27px;
 }
 
-
-
 /* HEADER SPACING: small adjustments para aligned yung brand, navigation, at page title. */
 /* Header spacing */
 .landing .topbar-brand-group {
@@ -2087,8 +1947,7 @@ body.landing {
   }
 }
 
-/* CHAT + PROFILE CONTROLS: styles para sa delete-chat button at account/profile display. */
-/* Conversation deletion and mock account profile */
+/* Conversation deletion */
 .recent-chat-row { display:flex; align-items:center; gap:4px; min-width:0; border-radius:8px; }
 .recent-chat-row:hover { background:var(--hover-bg); }
 .recent-chat-row .recent-chat-button { flex:1; min-width:0; }
@@ -2096,20 +1955,7 @@ body.landing {
 .recent-chat-row:hover .recent-chat-delete, .recent-chat-delete:focus-visible { opacity:1; }
 .recent-chat-delete:hover { color:#b84343; background:var(--card-bg); }
 .recent-empty { margin:8px; color:var(--faint-text); font-size:12px; }
-.profile-menu-wrap { position:relative; margin-left:auto; }
-.profile-trigger { display:flex; align-items:center; gap:9px; padding:6px 10px; border:1px solid var(--border-color); border-radius:12px; background:var(--card-bg); color:var(--text-color); }
-.topbar-user-avatar,.profile-menu-avatar { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--accent-soft); border:1px solid var(--border-color); font-weight:700; color:var(--heading-color); }
-.profile-trigger-name { font-size:13px; font-weight:600; }
-.profile-chevron { color:var(--soft-text); }
-.profile-menu { position:absolute; z-index:30; top:calc(100% + 10px); right:0; width:min(290px, calc(100vw - 24px)); padding:10px; background:var(--card-bg); border:1px solid var(--border-color); border-radius:14px; box-shadow:var(--shadow-panel); }
-.profile-menu-card { display:flex; align-items:center; gap:12px; padding:10px 8px 14px; border-bottom:1px solid var(--border-color); margin-bottom:6px; }
-.profile-menu-card strong,.profile-menu-card span { display:block; }
-.profile-menu-card span { color:var(--faint-text); font-size:11px; margin-top:3px; }
-.profile-menu-avatar { width:44px; height:44px; }
-.profile-menu-item { display:flex; justify-content:space-between; gap:10px; width:100%; padding:11px 9px; border:0; border-radius:8px; text-align:left; background:transparent; color:var(--text-color); font-size:13px; }
-.profile-menu-item:disabled { opacity:.7; cursor:default; }
-.profile-menu-note { color:var(--faint-text); font-size:11px; }
-@media(max-width:760px) { .profile-trigger-name,.profile-chevron { display:none; } .profile-trigger { padding:4px; } .recent-chat-delete { opacity:1; } }
+@media(max-width:760px) { .recent-chat-delete { opacity:1; } }
 
 
 /* =========================================================
@@ -2502,32 +2348,6 @@ body.landing {
   background: #e51d2a;
 }
 
-.sidebar .sidebar-about-panel {
-  position: absolute;
-  z-index: 5;
-  right: 0;
-  bottom: 72px;
-  left: auto;
-  width: min(430px, 90vw);
-  color: #202027;
-  background: #ffffff;
-  border: 2px solid #e51d2a;
-  border-radius: 0;
-}
-
-.sidebar .about-panel-heading h2,
-.sidebar .credits-label {
-  color: #101014;
-}
-
-.sidebar .about-close-button {
-  color: #111111;
-}
-
-.sidebar .sidebar-about-panel a {
-  color: #d71926;
-}
-
 /* WORKSPACE THEME: ina-apply sa chat at checker yung same red, black, at white visual identity. */
 /* Main workspace receives the same red / black / white visual identity. */
 
@@ -2603,42 +2423,6 @@ body.landing {
 
 .menu-trigger-lines i:nth-child(2) { width: 12px; }
 .menu-trigger:hover .menu-trigger-lines i:nth-child(2) { width: 17px; }
-
-.profile-trigger {
-  color: #ffffff;
-  background: #202026;
-  border: 1px solid rgb(255 255 255 / 24%);
-  border-radius: 2px;
-}
-
-.profile-trigger:hover {
-  border-color: #ff4651;
-}
-
-.topbar-user-avatar {
-  color: #ffffff;
-  background: #e51d2a;
-  border: 0;
-}
-
-.profile-chevron { color: #ffffff; }
-.profile-menu {
-  color: #1a1a1d;
-  background: #ffffff;
-  border: 2px solid #e51d2a;
-  border-radius: 2px;
-}
-
-.profile-menu-card {
-  border-bottom-color: #dedede;
-}
-
-.profile-menu-avatar {
-  color: #ffffff;
-  background: #e51d2a;
-  border: 0;
-}
-
 /* CONTROL DETAILS: mas malinaw na borders, buttons, at panel edges para readable pa rin yung dark UI. */
 /* Brighter controls and crisp panel edges. */
 .send-button {
@@ -2771,15 +2555,6 @@ body.landing {
   .menu-trigger {
     min-height: 38px;
     padding: 0 10px;
-  }
-
-  .profile-trigger {
-    padding: 4px;
-  }
-
-  .profile-trigger-name,
-  .profile-chevron {
-    display: none;
   }
 }
 
@@ -3256,16 +3031,6 @@ body.landing {
   background: #25252a;
 }
 
-.landing .about-panel {
-  z-index: 16;
-  color: #3d3d3d;
-  background: #ffffff;
-  border: 1px solid #d4d4d8;
-  border-bottom: 4px solid var(--landing-red);
-  border-radius: 3px;
-  box-shadow: 0 16px 36px rgb(0 0 0 / 17%);
-}
-
 @keyframes landingTextIn {
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: translateY(0); }
@@ -3414,32 +3179,6 @@ body.landing {
    Firebase/auth deliberately remain out of scope.
    ========================================================= */
 
-/* LANDING CREDITS: pinapanatiling compact at naka-anchor sa button yung About/Credits popup. */
-/* A predictable, compact credits popup on the landing page.
-   The old .tools-menu left:0 rule was stretching it across the viewport. */
-.landing .tools-menu.landing-credits-panel {
-  position: fixed !important;
-  top: auto !important;
-  right: 22px !important;
-  bottom: 74px !important;
-  left: auto !important;
-  display: block;
-  width: min(370px, calc(100vw - 44px)) !important;
-  min-width: 0 !important;
-  max-width: calc(100vw - 32px) !important;
-  max-height: min(70vh, 540px);
-  margin: 0 !important;
-  padding: 18px;
-  box-sizing: border-box;
-  overflow-x: hidden;
-  overflow-y: auto;
-  white-space: normal;
-}
-
-.landing .tools-menu.landing-credits-panel[hidden] {
-  display: none !important;
-}
-
 /* HOME LINK: styling ng back-to-home control para makabalik sa landing page galing sa app. */
 /* Return to the distinct BuildMate home / landing page from the chat. */
 .app-home-link {
@@ -3543,30 +3282,6 @@ button:active:not(:disabled),
   cursor: pointer;
 }
 
-/* POPUP MOTION: short entrance animation lang, pero instant pa rin dapat yung close action. */
-/* Popups enter with a short lift and settle; close behavior stays immediate. */
-@keyframes buildmatePopupIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.profile-menu:not([hidden]),
-.sidebar-about-panel:not([hidden]),
-.tools-menu:not([hidden]) {
-  transform-origin: top right;
-  animation: buildmatePopupIn 210ms cubic-bezier(.2,.8,.2,1) both;
-}
-
-.landing .tools-menu.landing-credits-panel:not([hidden]) {
-  animation: buildmatePopupIn 230ms cubic-bezier(.2,.8,.2,1) both;
-}
-
 /* PAGE TRANSITIONS: animations kapag nagpapalit ng chat/checker view at kapag may bagong message. */
 /* Page-level transitions: chat, hardware checker and new message arrivals. */
 @keyframes buildmateSectionIn {
@@ -3649,13 +3364,6 @@ button:active:not(:disabled),
     font-size: 9px;
     letter-spacing: .08em;
   }
-
-  .landing .tools-menu.landing-credits-panel {
-    right: 16px !important;
-    bottom: 66px !important;
-    width: min(370px, calc(100vw - 32px)) !important;
-    max-width: calc(100vw - 32px) !important;
-  }
 }
 
 @media (max-width: 420px) {
@@ -3681,10 +3389,7 @@ button:active:not(:disabled),
   .message,
   .workspace-layout,
   .checker-section,
-  .profile-menu,
-  .sidebar-about-panel,
-  .tools-menu,
-  .landing .tools-menu.landing-credits-panel {
+  .tools-menu {
     animation-duration: .01ms !important;
     transition-duration: .01ms !important;
     scroll-behavior: auto !important;
@@ -3831,111 +3536,11 @@ button:active:not(:disabled),
   background: #2a171c;
   border-color: #ff2635;
 }
-
-.landing .about-panel,
-.landing .tools-menu.landing-credits-panel {
-  color: #eeeeF2;
-  background: #17171d;
-  border: 1px solid #45454d;
-  border-bottom: 4px solid #ff2635;
-  box-shadow: 0 18px 42px rgb(0 0 0 / 45%);
-}
-
-.landing .about-panel h2,
-.landing .about-panel p,
-.landing .about-panel li,
-.landing .about-panel .github-link {
-  color: #d6d6dc;
-}
-
-.landing .about-panel h2 {
-  color: #ffffff;
-}
-
-.landing .about-panel a {
-  color: #ff5260;
-}
-
-/* PROFILE MENU STYLE: Persona-inspired dropdown para sa guest/account name at related actions. */
-/* Persona-style guest profile dropdown. */
-.profile-menu,
-.profile-menu-card {
-  color: #f1f1f2;
-  background: #111115;
-  border-color: #45454d;
-}
-
-.profile-menu {
-  border: 1px solid #56565f;
-  border-bottom: 3px solid #ff2635;
-  box-shadow: 0 18px 42px rgb(0 0 0 / 42%);
-}
-
-.profile-menu-card {
-  border-bottom-color: #414149;
-}
-
-.profile-menu-card strong {
-  color: #ffffff;
-  font-family: Impact, "Arial Black", sans-serif;
-  font-size: 17px;
-  font-weight: 900;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-}
-
-.profile-menu-card span {
-  color: #a5a5ae;
-}
-
-.profile-menu-item {
-  position: relative;
-  color: #ededf0;
-  border-radius: 2px;
-  font-family: "Arial Black", Impact, sans-serif;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .045em;
-  text-transform: uppercase;
-}
-
-.profile-menu-item:hover:not(:disabled) {
-  color: #ffffff;
-  background: #3b151b;
-}
-
-.profile-menu-note {
-  color: #ff6974;
-  font-family: Inter, ui-sans-serif, sans-serif;
-  font-size: 9px;
-  letter-spacing: .1em;
-}
-
-.topbar-user-avatar,
-.profile-menu-avatar {
-  color: #ffffff;
-  background: #ff2635;
-  border: 0;
-}
-
-.profile-trigger {
-  color: #ffffff;
-  background: #17171d;
-  border: 1px solid #474750;
-  border-bottom: 2px solid #ff2635;
-  border-radius: 2px;
-}
-
-.profile-trigger:hover {
-  background: #2a171c;
-  border-color: #ff2635;
-}
-
 /* RECENT CHAT TITLES: mas bold at condensed yung title, may numbered marker para mas readable yung list. */
 /* Recent conversation titles: strong condensed type with a numbered marker. */
 .sidebar .recent-chats-title {
   color: #ff5662;
-  font-family: Impact, "Arial Black", sans-serif;
+  font-family: var(--cutout-face);
   font-size: 14px;
   font-weight: 900;
   letter-spacing: .14em;
@@ -3968,7 +3573,7 @@ button:active:not(:disabled),
 
 .sidebar .recent-chat-button {
   color: #e1e1e5;
-  font-family: Impact, "Arial Black", sans-serif;
+  font-family: var(--ink-face);
   font-size: 13px;
   font-weight: 800;
   letter-spacing: .035em;
@@ -3986,7 +3591,7 @@ button:active:not(:disabled),
 
 .sidebar .recent-count {
   color: #ff6974;
-  font-family: "Arial Black", sans-serif;
+  font-family: var(--cutout-face);
   font-weight: 900;
 }
 
@@ -4014,18 +3619,6 @@ button:active:not(:disabled),
 .sidebar-footer {
   justify-content: flex-end;
 }
-
-/* PROFILE LABEL: pinapantay yung top-right Guest text sa style ng profile dropdown. */
-/* Match the top-right Guest label to the Persona-style profile panel. */
-.profile-trigger-name {
-  color: #ffffff;
-  font-family: Impact, "Arial Black", sans-serif;
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-}
-
 
 /* MOBILE HEADER: tinatanggal yung extra masthead sa maliit na screen para mas maraming space sa app. */
 /* The app no longer has a mobile masthead above the main header. */
@@ -4116,263 +3709,89 @@ button:active:not(:disabled),
 }
 
 
-/* FIREBASE AUTH UI: styles ng sign-in/create-account modal at status text ng conversation sync. */
-/* Firebase account dialog and sync status. */
-.profile-sync-status {
-  margin: 9px 8px 3px;
-  padding-top: 9px;
-  color: var(--faint-text);
-  border-top: 1px solid var(--border-color);
-  font-size: 10px;
-  line-height: 1.5;
+/* BuildMate's print-poster treatment */
+.landing .hero {
+  background: #111115;
+  overflow: hidden;
+  border-bottom: 6px solid #101014;
 }
 
-.profile-menu-item[hidden] {
-  display: none !important;
-}
-
-.profile-menu-item:disabled {
-  opacity: .65;
-  cursor: wait;
-}
-
-.auth-modal {
-  position: fixed;
-  z-index: 120;
+.landing .hero::before {
   inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-}
-
-.auth-modal[hidden] {
-  display: none !important;
-}
-
-.auth-modal-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgb(0 0 0 / 78%);
-  backdrop-filter: blur(8px);
-  animation: authBackdropIn 180ms ease both;
-}
-
-.auth-modal-panel {
-  position: relative;
-  width: min(460px, 100%);
-  max-height: min(88dvh, 760px);
-  padding: clamp(22px, 5vw, 34px);
-  overflow-y: auto;
-  color: #f2f2f5;
-  background: #141419;
-  border: 1px solid #494951;
-  border-top: 4px solid #ff2635;
-  box-shadow: 0 28px 90px rgb(0 0 0 / 55%);
-  animation: authPanelIn 250ms cubic-bezier(.18,.8,.2,1) both;
-}
-
-.auth-modal-topline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.auth-modal-kicker,
-.auth-modal-eyebrow {
-  color: #ff5865;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .19em;
-}
-
-.auth-close-button {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  color: #ffffff;
-  background: #25252c;
-  border: 1px solid #44444d;
-  font-size: 23px;
-  line-height: 1;
-}
-
-.auth-close-button:hover {
-  background: #e51d2a;
-  border-color: #e51d2a;
-}
-
-.auth-modal-eyebrow {
-  margin: 25px 0 8px;
-  color: #a3a3ad;
-}
-
-.auth-modal-panel h2 {
-  margin: 0 0 9px;
-  color: #ffffff;
-  font-family: Impact, "Arial Black", sans-serif;
-  font-size: clamp(32px, 7vw, 42px);
-  font-weight: 900;
-  letter-spacing: -.035em;
-  line-height: .98;
-}
-
-.auth-modal-panel > p:not(.auth-modal-eyebrow):not(.auth-privacy-note) {
-  margin: 0 0 22px;
-  color: #b5b5bd;
-  font-size: 13px;
-  line-height: 1.65;
-}
-
-.auth-field {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin: 0 0 15px;
-}
-
-.auth-field[hidden] {
-  display: none !important;
-}
-
-.auth-field label {
-  color: #dedee3;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .14em;
-}
-
-.auth-field input {
   width: 100%;
-  min-height: 46px;
-  padding: 10px 12px;
-  color: #ffffff;
-  background: #202027;
-  border: 1px solid #46464f;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background:
+    linear-gradient(112deg, #ff3346 30%, #cc0c33);
+  clip-path: polygon(76% 0, 100% 0, 100% 100%, 52% 100%);
+  animation: none;
+  transform: none;
+  opacity: 1;
+}
+
+.landing .hero .welcome-title,
+.welcome-intro .welcome-title {
+  font-family: var(--cutout-face);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.landing .hero .welcome-title span {
+  width: fit-content;
+  padding-right: .12em;
+  color: #fff8ec;
+}
+
+.landing .hero .welcome-title span:last-child {
+  color: #ff4054;
+  text-shadow: 3px 3px #080809;
+}
+
+.landing .hero .section-label {
+  width: fit-content;
+  padding: 4px 10px;
+  background: #fff8ec;
+  color: #111115;
+  transform: rotate(-2deg);
+}
+
+.landing .hero-sub { color: #eee9e4; }
+.landing .hero .welcome-mascot {
+  background: #fff8ec;
+  border: 4px solid #111115;
+  border-radius: 0;
+  box-shadow: 10px 10px #111115;
+  rotate: 4deg;
+}
+
+.landing .cta-bar,
+.landing .checker-card,
+.chat-section .message-form {
   border-radius: 2px;
-  outline: none;
+  border: 2px solid var(--strong-border);
+  box-shadow: 5px 5px #c51b37;
 }
 
-.auth-field input::placeholder {
-  color: #81818b;
+.landing .checker-card {
+  border-color: #141418;
+  border-top-width: 5px;
 }
 
-.auth-field input:focus {
-  border-color: #ff3948;
-  box-shadow: 0 0 0 3px rgb(255 38 53 / 16%);
+.app-topbar { border-bottom: 3px solid #df203e; }
+.welcome-intro .welcome-title::after {
+  content: "";
+  display: block;
+  width: 4rem;
+  height: .35rem;
+  margin: .5rem auto;
+  background: #ed2944;
+  transform: skewX(-32deg);
 }
 
-.auth-feedback {
-  min-height: 20px;
-  margin: 6px 0 12px;
-  color: #b5b5bd;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.auth-feedback.error {
-  color: #ff7881;
-}
-
-.auth-feedback.success {
-  color: #76d7a5;
-}
-
-.auth-submit-button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 48px;
-  padding: 0 15px;
-  color: #ffffff;
-  background: #e51d2a;
-  border: 0;
-  border-bottom: 3px solid #a70d18;
-  border-radius: 2px;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: .14em;
-}
-
-.auth-submit-button:hover:not(:disabled) {
-  background: #ff2635;
-}
-
-.auth-submit-button:disabled {
-  opacity: .6;
-  cursor: wait;
-}
-
-.auth-modal-links {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 16px;
-  flex-wrap: wrap;
-}
-
-.auth-modal-links p {
-  margin: 0;
-  color: #a5a5ad;
-  font-size: 11px;
-}
-
-.auth-text-button {
-  padding: 0;
-  color: #ff6874;
-  background: transparent;
-  border: 0;
-  font-size: 11px;
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.auth-text-button:hover {
-  color: #ffffff;
-}
-
-.auth-privacy-note {
-  margin: 20px 0 0;
-  padding-top: 13px;
-  color: #82828c;
-  border-top: 1px solid #383840;
-  font-size: 10px;
-  line-height: 1.5;
-}
-
-@keyframes authBackdropIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes authPanelIn {
-  from { opacity: 0; transform: translateY(16px) scale(.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@media (max-width: 520px) {
-  .auth-modal {
-    padding: 12px;
+@media (max-width: 760px) {
+  .landing .hero::before {
+    clip-path: polygon(0 0, 100% 0, 100% 18%, 0 34%);
   }
-
-  .auth-modal-panel {
-    padding: 22px 18px;
-  }
-
-  .auth-modal-links {
-    align-items: flex-start;
-    flex-direction: column;
-  }
+  .landing .hero .section-label { position: relative; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .auth-modal-backdrop,
-  .auth-modal-panel {
-    animation-duration: .01ms !important;
-  }
-}
-

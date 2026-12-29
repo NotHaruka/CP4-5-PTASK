@@ -519,6 +519,7 @@ let firebaseApi = null;
     sidebar.classList.toggle("open", open);
     document.body.classList.toggle("menu-open", open);
     sidebar.inert = !open;
+    document.querySelector(".main-area").inert = open;
     sidebar.setAttribute("aria-hidden", String(!open));
     menuToggleButton.setAttribute("aria-expanded", String(open));
   }
@@ -526,7 +527,7 @@ let firebaseApi = null;
   // BINUBUKSAN YUNG SIDEBAR at nililipat yung keyboard focus sa first menu item para mas madaling gamitin.
   function openSidebar() {
     setMenuOpen(true);
-    const firstItem = sidebar.querySelector(".sidebar-button");
+    const firstItem = sidebar.querySelector(".poster-item");
     if (firstItem) firstItem.focus();
   }
 
@@ -555,6 +556,7 @@ let firebaseApi = null;
     checkerSection.hidden = true;
     quickPcPanel.hidden = false;
     appPageTitle.textContent = "Hardware Assistant";
+    if (location.hash === "#checker") history.replaceState(null, "", location.pathname + location.search);
     closeSidebar();
   }
 
@@ -567,6 +569,7 @@ let firebaseApi = null;
     quickPcPanel.hidden = true;
     appPageTitle.textContent = "PC Hardware Checker";
     closeSidebar();
+    $("#backToChat").focus({ preventScroll: true });
   }
 
   // Welcome screen (no messages yet) or chat screen (has messages)
@@ -743,6 +746,31 @@ let firebaseApi = null;
     }
   }
 
+  // Highlight the first mention of each part, leaving links, code and saved text alone.
+  function highlightParts(box) {
+    const seen = new Set();
+    const terms = /\b(CPU|GPU|RAM|SSD|HDD|PSU|NVMe|PCIe)\b/g;
+    for (const block of [box, ...box.querySelectorAll("p, li")]) {
+      for (const node of [...block.childNodes]) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        const words = node.textContent.split(terms);
+        if (words.length === 1) continue;
+
+        // The captured hardware names are at positions 1, 3, 5 and so on.
+        for (let i = 1; i < words.length; i += 2) {
+          const part = words[i];
+          if (seen.has(part)) continue;
+          seen.add(part);
+          const label = document.createElement("span");
+          label.className = "part-term";
+          label.textContent = part;
+          words[i] = label;
+        }
+        node.replaceWith(...words);
+      }
+    }
+  }
+
   // BINUBUO DITO YUNG ISANG CHAT MESSAGE ELEMENT. Inaayos kung user or assistant message, pati formatting at action buttons.
   function createMessageElement(role, content) {
     const message = document.createElement("article");
@@ -754,7 +782,7 @@ let firebaseApi = null;
     if (role === "assistant") {
       const avatar = document.createElement("img");
       avatar.className = "message-avatar bot-avatar";
-      avatar.src = "assets/mascot/working.png";
+      avatar.src = "assets/mascot/working.svg";
       avatar.alt = "BuildMate AI";
       profile.appendChild(avatar);
     } else {
@@ -784,6 +812,7 @@ let firebaseApi = null;
       return message;
     }
 
+    contentBox.classList.add("markdown-content");
     const safeHtml = markdownToHtml(content);
 
     if (safeHtml === null) {
@@ -791,6 +820,7 @@ let firebaseApi = null;
     } else {
       contentBox.innerHTML = safeHtml;
     }
+    highlightParts(contentBox);
     messageBody.appendChild(contentBox);
 
     const actions = document.createElement("div");
@@ -850,7 +880,9 @@ let firebaseApi = null;
     }
 
     if (activeChatId === chat.id) {
-      messageList.appendChild(createMessageElement(role, content));
+      const message = createMessageElement(role, content);
+      message.classList.add("new-message");
+      messageList.appendChild(message);
       setChatMode(true);
       scrollToBottom();
     }
@@ -955,7 +987,7 @@ let firebaseApi = null;
     }
 
     setChatMode(Boolean(chat) && chat.messages.length > 0);
-    setMenuSelection(chat ? null : newChatButton);
+    if (checkerSection.hidden) setMenuSelection(chat ? null : newChatButton);
     scrollToBottom();
     highlightActiveRecent();
   }
@@ -1036,6 +1068,7 @@ let firebaseApi = null;
     messageInput.disabled = true;
 
     const loadingMessage = createMessageElement("assistant", "BuildMate AI is thinking...");
+    loadingMessage.classList.add("working");
     messageList.appendChild(loadingMessage);
     scrollToBottom();
 
@@ -1051,10 +1084,12 @@ let firebaseApi = null;
       loadingMessage.remove();
       const assistantReply = data.reply || "The AI returned an empty response.";
       addMessage("assistant", assistantReply, targetChatId);
+      if (activeChatId === targetChatId && checkerSection.hidden) effects.play("success");
       await saveChatState();
 
     } catch (error) {
       loadingMessage.remove();
+      if (activeChatId === targetChatId && checkerSection.hidden) effects.play("miss");
       addMessage("assistant", `**Connection error:** ${error.message}`, targetChatId);
       await saveChatState();
       console.error("BuildMate chat error:", error);
@@ -1070,7 +1105,7 @@ let firebaseApi = null;
 
   // ETO NAMAN YUNG PC ANALYZER. Chine-check muna kung valid at complete yung hardware inputs, then ipinapadala sa /api/analyze at ipinapakita yung assessment.
   async function analyzePc() {
-    
+    updateQuickPcSummary();
     if (!checkerForm.reportValidity()) return;
 
     const cpu = cpuInput.value.trim();
@@ -1086,14 +1121,10 @@ let firebaseApi = null;
       ? customStorageInput.value.trim()
       : storageSelect.value;
 
-    if (!cpu || !ram || !storage || !gpu) {
-      checkerForm.reportValidity();
-      return;
-    }
-
     analyzeButton.disabled = true;
     analyzeButton.textContent = "Analyzing...";
-    analysisResult.textContent = "BuildMate AI is analyzing your PC. Please be patient...";
+    analysisResult.classList.add("working");
+    analysisResult.textContent = "Checking your PC parts…";
 
     try {
       const response = await fetch("/api/analyze", {
@@ -1125,12 +1156,15 @@ let firebaseApi = null;
         void speakAssistantResponse(result, listenButton);
       });
       analysisResult.appendChild(listenButton);
+      if (!checkerSection.hidden) effects.play("success");
 
     } catch (error) {
+      if (!checkerSection.hidden) effects.play("miss");
       analysisResult.textContent = `Unable to analyze your PC: ${error.message}`;
       console.error("BuildMate analysis error:", error);
 
     } finally {
+      analysisResult.classList.remove("working");
       analyzeButton.disabled = false;
       analyzeButton.textContent = "Analyze My PC";
     }
@@ -1174,6 +1208,22 @@ let firebaseApi = null;
     quickMotherboardValue.textContent = motherboard || "Not entered";
     quickPsuValue.textContent = psu || "Not entered";
 
+    // Use the same name rules as /api/analyze, including for custom storage.
+    const partName = /^[A-Za-z0-9 .,+\-\/()&']{2,60}$/;
+    for (const field of [cpuInput, gpuInput, motherboardInput, psuInput, customStorageInput]) {
+      const valid = !field.value || partName.test(field.value.trim());
+      field.setCustomValidity(valid ? "" : "Enter a part name using at least two characters and basic symbols.");
+    }
+
+    // Each part counts once, even if the user types a custom value.
+    const ramField = ramSelect.value === "other" ? customRamInput : ramSelect;
+    const storageField = storageSelect.value === "other" ? customStorageInput : storageSelect;
+    const parts = [cpuInput, ramField, storageField, gpuInput, motherboardInput, psuInput];
+    const count = parts.filter(field => field.value.trim() && field.validity.valid).length;
+    $("#specProgress").value = count;
+    const status = count === parts.length ? " · Ready!" : " required parts";
+    $("#specCount").textContent = count + "/" + parts.length + status;
+
     const hasSpecs = Boolean(cpu || ram || storage || gpu || motherboard || psu);
     quickPcStatus.textContent = hasSpecs ? "Your entered specifications" : "No specs added";
   }
@@ -1195,6 +1245,10 @@ let firebaseApi = null;
     function setAboutOpen(open) {
       aboutPanel.hidden = !open;
       aboutButton.setAttribute("aria-expanded", String(open));
+      if (open) {
+        aboutPanel.scrollTop = 0;
+        aboutCloseButton.focus({ preventScroll: true });
+      }
     }
 
     aboutButton.addEventListener("click", () => {
@@ -1203,6 +1257,7 @@ let firebaseApi = null;
 
     aboutCloseButton.addEventListener("click", () => {
       setAboutOpen(false);
+      aboutButton.focus({ preventScroll: true });
     });
 
     document.addEventListener("click", event => {
@@ -1299,37 +1354,43 @@ let firebaseApi = null;
     authPasswordInput.autocomplete = isSignUp ? "new-password" : "current-password";
     authForgotButton.hidden = isSignUp;
 
-    authTitle.textContent = isSignUp ? "JOIN THE TEAM." : "WELCOME BACK.";
+    authTitle.textContent = isSignUp ? "Join the Team." : "Welcome Back.";
     authDescription.textContent = isSignUp
       ? "Create an account to keep your BuildMate conversations synced."
       : "Sign in to access your saved conversations across devices.";
     authSubmitButton.innerHTML = isSignUp
-      ? 'CREATE ACCOUNT <span aria-hidden="true">→</span>'
-      : 'SIGN IN <span aria-hidden="true">→</span>';
+      ? 'Create Account <span aria-hidden="true">→</span>'
+      : 'Sign In <span aria-hidden="true">→</span>';
     authModePrompt.firstChild.textContent = isSignUp
       ? "Already have an account? "
       : "New to BuildMate? ";
     authModeToggle.textContent = isSignUp ? "Sign in" : "Create an account";
     authFeedback.textContent = "";
     authFeedback.classList.remove("error", "success");
+
+    // Show the first field even if the previous form was scrolled down.
+    $(".auth-modal-panel").scrollTop = 0;
+    const firstInput = isSignUp ? authNameInput : authEmailInput;
+    firstInput.focus({ preventScroll: true });
   }
 
   // BINUBUKSAN YUNG LOGIN/REGISTER MODAL at sine-set kung anong authentication mode yung kailangan.
   function openAuthModal(mode = "signin") {
     profileMenu.hidden = true;
     profileTrigger.setAttribute("aria-expanded", "false");
-    setAuthMode(mode);
     authModal.hidden = false;
-    document.body.classList.add("auth-modal-open");
-    authEmailInput.focus();
+    $(".app").inert = true;
+    setAuthMode(mode);
   }
 
   // ISINASARA YUNG AUTH MODAL at nililinis yung password fields para hindi naiwan sa form yung password.
   function closeAuthModal() {
+    if (authModal.hidden) return;
     authModal.hidden = true;
-    document.body.classList.remove("auth-modal-open");
+    $(".app").inert = false;
     authPasswordInput.value = "";
     authConfirmInput.value = "";
+    profileTrigger.focus({ preventScroll: true });
   }
 
   // DITO PINAPAKITA YUNG AUTH SUCCESS OR ERROR MESSAGE sa loob ng login modal.
@@ -1379,7 +1440,7 @@ let firebaseApi = null;
     }
 
     authSubmitButton.disabled = true;
-    authSubmitButton.textContent = authMode === "signup" ? "CREATING ACCOUNT..." : "SIGNING IN...";
+    authSubmitButton.textContent = authMode === "signup" ? "Creating Account..." : "Signing In...";
     setAuthFeedback("");
 
     try {
@@ -1418,8 +1479,8 @@ let firebaseApi = null;
     } finally {
       authSubmitButton.disabled = false;
       authSubmitButton.innerHTML = authMode === "signup"
-        ? 'CREATE ACCOUNT <span aria-hidden="true">→</span>'
-        : 'SIGN IN <span aria-hidden="true">→</span>';
+        ? 'Create Account <span aria-hidden="true">→</span>'
+        : 'Sign In <span aria-hidden="true">→</span>';
     }
   }
 
@@ -1528,6 +1589,13 @@ let firebaseApi = null;
     }
   }
 
+  // Suggestions are editable. Only the user can send them.
+  function fillQuestion(text) {
+    messageInput.value = text;
+    messageInput.dispatchEvent(new Event("input"));
+    messageInput.focus();
+  }
+
   // DITO NAKA-REGISTER YUNG MAIN APP EVENTS tulad ng send message, keyboard shortcuts, sidebar, profile dropdown, checker, at modal controls.
   function setupEvents() {
     chatForm.addEventListener("submit", event => {
@@ -1585,9 +1653,22 @@ let firebaseApi = null;
 
     // Open the PC checker from the right-hand Quick PC Check panel.
     quickCheckerButton.addEventListener("click", showCheckerSection);
+    $("#mobileChecker").addEventListener("click", showCheckerSection);
+    $("#backToChat").addEventListener("click", () => {
+      showChatSection();
+      messageInput.focus();
+    });
+
+    for (const button of document.querySelectorAll("[data-prompt]")) {
+      button.addEventListener("click", () => fillQuestion(button.dataset.prompt));
+    }
 
     // Pindutin ang Esc para isara ang sidebar at About panel.
     document.addEventListener("keydown", event => {
+      if (!authModal.hidden) {
+        if (event.key === "Escape") closeAuthModal();
+        return;
+      }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "n" && !event.altKey) {
         event.preventDefault();
         closeSidebar();
@@ -1596,10 +1677,11 @@ let firebaseApi = null;
       }
 
       if (event.key === "Escape") {
+        if (!aboutPanel.hidden) {
+          aboutCloseButton.click();
+          return;
+        }
         closeSidebar();
-        closeAuthModal();
-        aboutPanel.hidden = true;
-        aboutButton.setAttribute("aria-expanded", "false");
         profileMenu.hidden = true;
         profileTrigger.setAttribute("aria-expanded", "false");
       }
@@ -1613,8 +1695,11 @@ let firebaseApi = null;
   setupAuthUI();
   setupFirebaseAuth();
   setupAboutPanel();
-  setupQuickPcSummary();
   setupOtherOption(ramSelect, customRamInput);
   setupOtherOption(storageSelect, customStorageInput);
+  setupQuickPcSummary();
+  if (location.hash === "#checker") showCheckerSection();
+  if (location.hash === "#gaming") fillQuestion("How can I tell if my PC can handle programming and gaming? What specs should I check?");
+  if (location.hash === "#upgrades") fillQuestion($("#upgradePrompt").dataset.prompt);
 
 })();

@@ -6,38 +6,52 @@
     <meta name="description" content="BuildMate AI helps you understand PC hardware, compatibility, upgrades, programming, and gaming performance.">
     <title>BuildMate AI — Hardware Assistant</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assets/navigation/menu.css">
+    <link rel="stylesheet" href="assets/navigation/poster.css">
+    <link rel="stylesheet" href="effects.css">
+    <script defer src="effects.js"></script>
+    <link rel="stylesheet" href="panels.css">
+    <link rel="stylesheet" href="reading.css">
+    <script defer src="navigation.js"></script>
+    <script defer src="subscriptions.js"></script>
   </head>
 
   <body>
     <div class="app">
       <!-- ETO YUNG SIDE MENU NG APP: dito makikita yung New Chat, PC Hardware Checker, Recents, at About/Credits. -->
-      <aside class="sidebar" id="sidebar" aria-label="Main navigation menu" aria-hidden="true" inert>
+      <aside class="sidebar poster-menu" role="dialog" aria-modal="true" id="sidebar" aria-label="Main navigation menu" aria-hidden="true" inert>
+        <div class="menu-print" aria-hidden="true"></div>
         <div class="sidebar-header">
           <div class="menu-brand-lockup">
-            <img class="brand-mascot sketch-asset" src="assets/mascot/wave.png" alt="">
+            <img class="brand-mascot sketch-asset" src="assets/mascot/wave.svg" alt="">
             <div>
-              <p class="menu-kicker">BUILDMATE AI // SYSTEM MENU</p>
+              <p class="menu-kicker">BuildMate AI // <span>System Menu</span></p>
               <div class="brand">BuildMate <span>AI</span></div>
-              <p class="brand-subtitle">PC Hardware Assistant</p>
+              <p class="brand-subtitle">PC <span>Hardware</span> Assistant</p>
             </div>
           </div>
-          <button class="sidebar-close-button" id="sidebarCloseButton" type="button" aria-label="Close navigation menu"><span>BACK TO CHAT</span><b>×</b></button>
+          <button class="sidebar-close-button" id="sidebarCloseButton" type="button" aria-label="Back to chat"><span>Back to <em>Chat</em></span><b aria-hidden="true">×</b></button>
         </div>
 
         <nav class="sidebar-nav" aria-label="Main navigation">
-          <button class="sidebar-button" id="newChatButton" type="button">
+          <button class="poster-item" id="newChatButton" type="button">
             <span class="sidebar-button-icon">
-              <img class="sketch-asset" src="assets/icons/chat.png" alt="">
+              <img class="sketch-asset" src="assets/icons/chat.svg" alt="">
             </span>
-            <span class="menu-index">01</span><span class="menu-label">New Chat</span>
+            <span class="menu-index">01</span><span class="menu-label"><b>N</b>ew Chat</span>
             <kbd class="shortcut-hint">Ctrl + N</kbd>
           </button>
 
-          <button class="sidebar-button" id="sidebarCheckerButton" type="button">
+          <button class="poster-item" id="sidebarCheckerButton" type="button">
             <span class="sidebar-button-icon">
-              <img class="sketch-asset" src="assets/icons/settings.png" alt="">
+              <img class="sketch-asset" src="assets/icons/settings.svg" alt="">
             </span>
-            <span class="menu-index">02</span><span class="menu-label">PC Hardware</span>
+            <span class="menu-index">02</span><span class="menu-label">PC <b>H</b>ardware</span>
+          </button>
+
+          <button class="poster-item" id="subscriptionButton" type="button" aria-haspopup="dialog" aria-controls="planDialog" data-sound="open">
+            <span class="sidebar-button-icon" aria-hidden="true"><img class="sketch-asset" src="assets/icons/check.svg" alt=""></span>
+            <span class="menu-index">03</span><span class="menu-label"><b>S</b>ubscriptions</span>
           </button>
         </nav>
 
@@ -53,26 +67,32 @@
 
         <!-- FOOTER AREA NG SIDEBAR: dito nakalagay yung About/Credits button at panel. -->
         <div class="sidebar-footer">
+          <button class="sound-switch" aria-pressed="true">SFX ON</button>
           <button class="about-button" id="aboutButton" type="button" aria-expanded="false" aria-controls="aboutPanel">
             <span class="about-icon" aria-hidden="true">ⓘ</span>
             <span>About / Credits</span>
           </button>
 
-          <section class="sidebar-about-panel" id="aboutPanel" hidden>
-            <div class="about-panel-heading">
-              <h2>About / Credits</h2>
-              <button class="about-close-button" id="aboutCloseButton" type="button" aria-label="Close About and Credits">×</button>
+          <section class="print-panel credits-panel" id="aboutPanel" aria-labelledby="creditsTitle" hidden>
+            <div class="panel-banner">
+              <div>
+                <span class="panel-label">★ BuildMate AI</span>
+                <h2 id="creditsTitle">About / Credits</h2>
+              </div>
+              <img src="assets/mascot/celebrate.svg" alt="">
+              <button class="panel-close" id="aboutCloseButton" type="button" aria-label="Close credits">×</button>
             </div>
-            <p>BuildMate AI is a PC hardware assistant that helps users understand their computer's capabilities and make informed upgrade decisions.</p>
-            <p class="credits-label">Credits</p>
-            <ul>
-              <li>OpenRouter for AI access</li>
-              <li>Figma design by Borromeo Isiah Andrei</li>
-              <li>Drawing art by Morales Kevin Andrei</li>
-              <li>Frontend by Borromeo Isiah Andrei</li>
-              <li>Backend by Borromeo Isiah Andrei, Macajelos Clarence John, and Salunga Dwyane Nazarene</li>
-            </ul>
-            <a href="https://github.com/NotHaruka/CP4-5-PTASK" target="_blank" rel="noopener noreferrer">Visit GitHub repository ↗</a>
+            <div class="panel-content">
+              <p>BuildMate AI is a free, open-source assistant for comparing PC parts, checking builds and planning upgrades.</p>
+              <dl class="credit-list">
+                <dt>Design</dt><dd>Borromeo Isiah Andrei <small>(Figma)</small></dd>
+                <dt>Artwork</dt><dd>Morales Kevin Andrei</dd>
+                <dt>Frontend</dt><dd>Borromeo Isiah Andrei</dd>
+                <dt>Backend</dt><dd>Borromeo Isiah Andrei, Macajelos Clarence John, Salunga Dwyane Nazarene</dd>
+                <dt>AI access</dt><dd>OpenRouter, Groq, Cloudflare</dd>
+              </dl>
+              <a class="panel-action" href="https://github.com/NotHaruka/CP4-5-PTASK" target="_blank" rel="noopener noreferrer">Visit GitHub repository <span aria-hidden="true">↗</span></a>
+            </div>
           </section>
         </div>
       </aside>
@@ -84,36 +104,36 @@
           <div class="topbar-leading">
             <button class="menu-trigger" id="menuToggleButton" type="button" aria-expanded="false" aria-controls="sidebar">
               <span class="menu-trigger-lines" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span>MENU</span>
+              <span>Menu</span>
             </button>
-            <a class="app-home-link" href="landing.html" aria-label="Return to BuildMate AI home"><span aria-hidden="true">⌂</span><b>HOME</b></a>
-            <div class="window-controls" aria-hidden="true">
-              <span class="window-dot red"></span>
-              <span class="window-dot yellow"></span>
-              <span class="window-dot green"></span>
-            </div>
+            <a class="app-home-link" href="landing.html" aria-label="Return to BuildMate AI home"><span aria-hidden="true">⌂</span><b>Home</b></a>
+
             <div class="app-page-title">
-            <img class="topbar-icon sketch-asset" src="assets/icons/chip.png" alt="">
-            <h1 id="appPageTitle">Hardware Assistant</h1>
+              <img class="topbar-icon sketch-asset" src="assets/icons/chip.svg" alt="">
+              <h1 id="appPageTitle">Hardware Assistant</h1>
               <span class="connection-status"><span class="status-dot"></span>Ready</span>
             </div>
           </div>
-          <div class="profile-menu-wrap">
-            <button class="profile-trigger" id="profileTrigger" type="button" aria-expanded="false" aria-controls="profileMenu" aria-label="Open user profile"><span class="topbar-user-avatar">U</span><span class="profile-trigger-name">Guest</span><span class="profile-chevron" aria-hidden="true">⌄</span></button>
-            <!-- PROFILE DROPDOWN: pinapakita yung account info, auth actions, at Firebase sync status. -->
-            <section class="profile-menu" id="profileMenu" hidden>
-              <div class="profile-menu-card">
-                <div class="profile-menu-avatar" id="profileMenuAvatar">G</div>
-                <div>
-                  <strong id="profileMenuName">Guest User</strong>
-                  <span id="profileMenuEmail">Saved on this device</span>
+          <div class="header-actions">
+            <a class="guide-link" href="landing.html#parts">Parts guide</a>
+            <button type="button" class="sound-switch" aria-label="Sound effects" aria-pressed="true" hidden>SFX ON</button>
+            <div class="profile-menu-wrap">
+              <button class="profile-trigger" id="profileTrigger" type="button" aria-expanded="false" aria-controls="profileMenu" aria-label="Open user profile"><span class="topbar-user-avatar">U</span><span class="profile-trigger-name">Guest</span><span class="profile-chevron" aria-hidden="true">⌄</span></button>
+              <!-- PROFILE DROPDOWN: pinapakita yung account info, auth actions, at Firebase sync status. -->
+              <section class="profile-menu" id="profileMenu" hidden>
+                <div class="profile-menu-card">
+                  <div class="profile-menu-avatar" id="profileMenuAvatar">G</div>
+                  <div>
+                    <strong id="profileMenuName">Guest User</strong>
+                    <span id="profileMenuEmail">Saved on this device</span>
+                  </div>
                 </div>
-              </div>
-              <button type="button" class="profile-menu-item" id="profileSignInButton"><span>Sign In</span><span class="profile-menu-note">EXISTING ACCOUNT</span></button>
-              <button type="button" class="profile-menu-item" id="profileCreateAccountButton"><span>Create Account</span><span class="profile-menu-note">NEW ACCOUNT</span></button>
-              <button type="button" class="profile-menu-item" id="profileSignOutButton" hidden><span>Sign Out</span><span class="profile-menu-note">END SESSION</span></button>
-              <p class="profile-sync-status" id="profileSyncStatus" aria-live="polite">Guest mode · chats stay on this device</p>
-            </section>
+                <button type="button" class="profile-menu-item" id="profileSignInButton"><span>Sign In</span><span aria-hidden="true">→</span></button>
+                <button type="button" class="profile-menu-item" id="profileCreateAccountButton"><span>Create Account</span><span aria-hidden="true">→</span></button>
+                <button type="button" class="profile-menu-item" id="profileSignOutButton" hidden><span>Sign Out</span><span aria-hidden="true">→</span></button>
+                <p class="profile-sync-status" id="profileSyncStatus" aria-live="polite">Guest mode · chats stay on this device</p>
+              </section>
+            </div>
           </div>
         </header>
 
@@ -122,9 +142,15 @@
           <!-- ETO YUNG CHAT VIEW. Welcome intro ang unang makikita, then papalitan ng messages kapag nagsimula na yung conversation. -->
           <section class="chat-section welcome-mode" id="chatSection" aria-label="Hardware assistant chat">
             <div class="welcome-intro" id="welcomeIntro">
-              <img class="welcome-mascot sketch-asset" src="assets/mascot/wave.png" alt="BuildMate AI mascot">
-              <h2 class="welcome-title">How can we help with your PC?</h2>
+              <img class="welcome-mascot sketch-asset" src="assets/mascot/wave.svg" alt="BuildMate AI mascot">
+              <h2 class="welcome-title">How can we help <span>with your PC?</span></h2>
               <p class="welcome-description">Ask about CPUs, GPUs, memory, storage, compatibility, or upgrades.</p>
+              <div class="prompt-list">
+                <button data-prompt="How do the CPU and GPU work together in a game?">CPU vs GPU</button>
+                <button data-prompt="How much RAM do I need for schoolwork and gaming?">How much RAM?</button>
+                <button id="upgradePrompt" data-prompt="What parts and budget details should I share to help you recommend my first PC upgrade?">Upgrade tips</button>
+                <button id="mobileChecker">Check my PC ↗</button>
+              </div>
             </div>
 
             <div class="message-list" id="messageList" aria-live="polite"></div>
@@ -136,17 +162,17 @@
 
                 <div class="composer-buttons">
                   <button class="composer-button" id="thinkButton" type="button" aria-pressed="false">
-                    <img class="sketch-asset" src="assets/mascot/think.png" alt="">
+                    <img class="sketch-asset" src="assets/mascot/think.svg" alt="">
                     <span>Think</span>
                   </button>
 
                   <button class="composer-button" id="dictateButton" type="button">
-                    <img class="composer-image-icon sketch-asset" src="assets/icons/microphone.png" alt="">
+                    <img class="composer-image-icon sketch-asset" src="assets/icons/microphone.svg" alt="">
                     <span>Dictate</span>
                   </button>
 
                   <button class="send-button" id="sendButton" type="submit" aria-label="Send message">
-                    <img class="composer-image-icon sketch-asset send-image-icon" src="assets/icons/send.png" alt="">
+                    <img class="composer-image-icon sketch-asset send-image-icon" src="assets/icons/send.svg" alt="">
                   </button>
                 </div>
               </form>
@@ -158,7 +184,7 @@
           <aside class="quick-pc-panel" id="quickPcPanel" aria-label="Quick PC check">
             <section class="quick-pc-card">
               <div class="quick-panel-heading">
-                <div class="quick-heading-icon"><img class="sketch-asset" src="assets/icons/settings.png" alt=""></div>
+                <div class="quick-heading-icon"><img class="sketch-asset" src="assets/icons/settings.svg" alt=""></div>
                 <div>
                   <h2>Quick PC Check</h2>
                   <p id="quickPcStatus">No specs added</p>
@@ -167,27 +193,27 @@
 
               <div class="quick-spec-list">
                 <div class="quick-spec-row">
-                  <span class="quick-spec-label"><img class="sketch-asset" src="assets/icons/chip.png" alt="">CPU</span>
+                  <span class="quick-spec-label"><img class="sketch-asset" src="assets/icons/chip.svg" alt="">CPU</span>
                   <span class="quick-spec-value" id="quickCpuValue">Not entered</span>
                 </div>
                 <div class="quick-spec-row">
-                  <span class="quick-spec-label"><img class="sketch-asset" src="assets/icons/ram.png" alt="">RAM</span>
+                  <span class="quick-spec-label"><img class="sketch-asset" src="assets/icons/ram.svg" alt="">RAM</span>
                   <span class="quick-spec-value" id="quickRamValue">Not entered</span>
                 </div>
                 <div class="quick-spec-row">
-                  <span class="quick-spec-label"><img class="sketch-asset" src="assets/icons/storage.png" alt="">Storage</span>
+                  <span class="quick-spec-label"><img class="sketch-asset" src="assets/icons/storage.svg" alt="">Storage</span>
                   <span class="quick-spec-value" id="quickStorageValue">Not entered</span>
                 </div>
                 <div class="quick-spec-row">
-                  <span class="quick-spec-label"><img class="sketch-asset" src="assets/icons/gpu.png" alt="">GPU</span>
+                  <span class="quick-spec-label"><img class="sketch-asset" src="assets/icons/gpu.svg" alt="">GPU</span>
                   <span class="quick-spec-value" id="quickGpuValue">Not entered</span>
                 </div>
                 <div class="quick-spec-row">
-                  <span class="quick-spec-label"><img class="sketch-asset" src="assets/hardware/motherboard.png" alt="">Motherboard</span>
+                  <span class="quick-spec-label"><img class="sketch-asset" src="assets/hardware/motherboard.svg" alt="">Motherboard</span>
                   <span class="quick-spec-value" id="quickMotherboardValue">Not entered</span>
                 </div>
                 <div class="quick-spec-row">
-                  <span class="quick-spec-label"><img class="sketch-asset" src="assets/hardware/power-supply.png" alt="">Power Supply</span>
+                  <span class="quick-spec-label"><img class="sketch-asset" src="assets/hardware/power-supply.svg" alt="">Power Supply</span>
                   <span class="quick-spec-value" id="quickPsuValue">Not entered</span>
                 </div>
               </div>
@@ -208,75 +234,92 @@
         <section class="checker-section" id="checkerSection" aria-label="PC hardware checker" hidden>
           <div class="checker-card">
             <div class="checker-heading">
-              <p class="section-label">BUILDMATE TOOLS</p>
+              <div class="checker-toolbar">
+                <button id="backToChat" type="button">← Back to chat</button>
+                <span id="specCount" aria-live="polite">0/6 required parts</span>
+              </div>
+              <progress id="specProgress" value="0" max="6" aria-label="Required parts entered"></progress>
               <div class="checker-title-row">
-                <img class="sketch-asset checker-mascot" src="assets/mascot/think.png" alt="">
+                <img class="sketch-asset checker-mascot" src="assets/mascot/think.svg" alt="">
                 <h2>PC Hardware Checker</h2>
               </div>
-              <p>Enter your computer specifications to get an AI-powered assessment. Motherboard and power supply are optional if you do not know their models.</p>
+              <p>Enter all six parts for a PC assessment. Include the power supply’s wattage and the motherboard model.</p>
             </div>
 
             <form class="checker-form" id="checkerForm">
               <div class="form-group">
                 <label for="cpuInput">
-                  <img class="sketch-asset" src="assets/icons/chip.png" alt=""> Processor (CPU)
+                  <img class="sketch-asset" src="assets/icons/chip.svg" alt=""> Processor (CPU)
                 </label>
-                <input id="cpuInput" type="text" placeholder="e.g. AMD Ryzen 5 5600G" required>
+                <input id="cpuInput" type="text" maxlength="60" placeholder="e.g. AMD Ryzen 5 5600G" required>
               </div>
 
               <div class="form-group">
                 <label for="ramSelect">
-                  <img class="sketch-asset" src="assets/icons/ram.png" alt=""> RAM
+                  <img class="sketch-asset" src="assets/icons/ram.svg" alt=""> RAM
                 </label>
-                <select id="ramSelect" required>
-                  <option value="">Select RAM</option>
-                  <option value="4">4 GB</option>
-                  <option value="8">8 GB</option>
-                  <option value="16">16 GB</option>
-                  <option value="32">32 GB</option>
-                  <option value="64">64 GB</option>
-                  <option value="other">Other (type your own)</option>
-                </select>
-                <input id="customRamInput" type="number" min="1" max="2048" step="1" placeholder="Enter RAM in GB, e.g. 128" aria-label="Custom RAM in GB" hidden>
+                <div class="part-picker">
+                  <select id="ramSelect" required>
+                    <option value="">Select RAM</option>
+                    <option value="4">4 GB</option>
+                    <option value="8">8 GB</option>
+                    <option value="12">12 GB</option>
+                    <option value="16">16 GB</option>
+                    <option value="24">24 GB</option>
+                    <option value="32">32 GB</option>
+                    <option value="48">48 GB</option>
+                    <option value="64">64 GB</option>
+                    <option value="96">96 GB</option>
+                    <option value="128">128 GB</option>
+                    <option value="other">Other (custom)</option>
+                  </select>
+                </div>
+                <input id="customRamInput" type="number" min="1" max="2048" step="1" placeholder="Enter RAM in GB, e.g. 20" aria-label="Custom RAM in GB" hidden>
               </div>
 
               <div class="form-group">
                 <label for="storageSelect">
-                  <img class="sketch-asset" src="assets/icons/storage.png" alt=""> Storage
+                  <img class="sketch-asset" src="assets/icons/storage.svg" alt=""> Storage
                 </label>
-                <select id="storageSelect" required>
-                  <option value="">Select storage</option>
-                  <option value="128 GB HDD">128 GB HDD</option>
-                  <option value="256 GB SSD">256 GB SSD</option>
-                  <option value="512 GB SSD">512 GB SSD</option>
-                  <option value="1 TB HDD">1 TB HDD</option>
-                  <option value="2 TB HDD">2 TB HDD</option>
-                  <option value="1 TB SSD">1 TB SSD</option>
-                  <option value="2 TB SSD">2 TB SSD</option>
-                  <option value="other">Other (type your own)</option>
-                </select>
-                <input id="customStorageInput" type="text" maxlength="40" placeholder="Enter storage, e.g. 4 TB SSD" aria-label="Custom storage" hidden>
+                <div class="part-picker">
+                  <select id="storageSelect" required>
+                    <option value="">Select storage</option>
+                    <option value="128 GB SSD">128 GB SSD</option>
+                    <option value="256 GB SSD">256 GB SSD</option>
+                    <option value="512 GB SSD">512 GB SSD</option>
+                    <option value="1 TB SSD">1 TB SSD</option>
+                    <option value="2 TB SSD">2 TB SSD</option>
+                    <option value="4 TB SSD">4 TB SSD</option>
+                    <option value="128 GB HDD">128 GB HDD</option>
+                    <option value="500 GB HDD">500 GB HDD</option>
+                    <option value="1 TB HDD">1 TB HDD</option>
+                    <option value="2 TB HDD">2 TB HDD</option>
+                    <option value="4 TB HDD">4 TB HDD</option>
+                    <option value="other">Other (custom)</option>
+                  </select>
+                </div>
+                <input id="customStorageInput" type="text" maxlength="40" placeholder="Enter storage, e.g. 8 TB HDD" aria-label="Custom storage" hidden>
               </div>
 
               <div class="form-group">
                 <label for="gpuInput">
-                  <img class="sketch-asset" src="assets/icons/gpu.png" alt=""> Graphics Card (GPU)
+                  <img class="sketch-asset" src="assets/icons/gpu.svg" alt=""> Graphics Card (GPU)
                 </label>
-                <input id="gpuInput" type="text" placeholder="e.g. AMD Radeon RX 580 8 GB" required>
+                <input id="gpuInput" type="text" maxlength="60" placeholder="e.g. AMD Radeon RX 580 8 GB" required>
               </div>
 
               <div class="form-group">
                 <label for="motherboardInput">
-                  <img class="sketch-asset" src="assets/hardware/motherboard.png" alt=""> Motherboard
+                  <img class="sketch-asset" src="assets/hardware/motherboard.svg" alt=""> Motherboard
                 </label>
-                <input id="motherboardInput" type="text" maxlength="60" placeholder="e.g. MSI B550M PRO-VDH WIFI">
+                <input id="motherboardInput" type="text" maxlength="60" required placeholder="e.g. MSI B550M PRO-VDH WIFI">
               </div>
 
               <div class="form-group">
                 <label for="psuInput">
-                  <img class="sketch-asset" src="assets/hardware/power-supply.png" alt=""> Power Supply (PSU)
+                  <img class="sketch-asset" src="assets/hardware/power-supply.svg" alt=""> Power Supply (PSU)
                 </label>
-                <input id="psuInput" type="text" maxlength="60" placeholder="e.g. Corsair CV550 550W">
+                <input id="psuInput" type="text" maxlength="60" required placeholder="e.g. Corsair CV550 550W">
               </div>
 
               <button class="analyze-button" id="analyzeButton" type="button">Analyze My PC</button>
@@ -295,39 +338,43 @@
     <div class="auth-modal" id="authModal" hidden>
       <div class="auth-modal-backdrop" aria-hidden="true"></div>
       <!-- AUTH MODAL: shared form for signing in, creating an account, and showing Firebase feedback. -->
-      <section class="auth-modal-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-describedby="authDescription">
-        <div class="auth-modal-topline">
-          <span class="auth-modal-kicker">ACCOUNT</span>
-          <button class="auth-close-button" id="authCloseButton" type="button" aria-label="Close account dialog">×</button>
+      <section class="print-panel auth-modal-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-describedby="authDescription">
+        <div class="panel-banner">
+          <div>
+            <span class="panel-label">★ BuildMate account</span>
+            <h2 id="authTitle">Welcome back.</h2>
+          </div>
+          <img src="assets/mascot/wave.svg" alt="">
+          <button class="panel-close auth-close-button" id="authCloseButton" type="button" aria-label="Close account dialog">×</button>
         </div>
-        <p class="auth-modal-eyebrow">YOUR BUILDMATE ACCOUNT</p>
-        <h2 id="authTitle">WELCOME BACK.</h2>
-        <p id="authDescription">Sign in to access your saved conversations across devices.</p>
-        <form id="authForm" novalidate>
-          <div class="auth-field" id="authNameGroup" hidden>
-            <label for="authNameInput">DISPLAY NAME</label>
-            <input id="authNameInput" type="text" maxlength="40" autocomplete="name" placeholder="What should we call you?">
+        <div class="panel-content">
+          <p id="authDescription">Sign in to access your saved conversations across devices.</p>
+          <form id="authForm" novalidate>
+            <div class="auth-field" id="authNameGroup" hidden>
+              <label for="authNameInput">Display Name</label>
+              <input id="authNameInput" type="text" maxlength="40" autocomplete="name" placeholder="What should we call you?">
+            </div>
+            <div class="auth-field">
+              <label for="authEmailInput">Email Address</label>
+              <input id="authEmailInput" type="email" autocomplete="username" maxlength="254" placeholder="you@example.com" required>
+            </div>
+            <div class="auth-field">
+              <label for="authPasswordInput">Password</label>
+              <input id="authPasswordInput" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
+            </div>
+            <div class="auth-field" id="authConfirmGroup" hidden>
+              <label for="authConfirmInput">Confirm Password</label>
+              <input id="authConfirmInput" type="password" autocomplete="new-password" minlength="6" placeholder="Repeat password">
+            </div>
+            <p class="auth-feedback" id="authFeedback" role="status" aria-live="polite"></p>
+            <button class="panel-action auth-submit-button" id="authSubmitButton" type="submit">Sign In <span aria-hidden="true">→</span></button>
+          </form>
+          <div class="auth-modal-links">
+            <button type="button" class="auth-text-button" id="authForgotButton">Forgot password?</button>
+            <p id="authModePrompt">New to BuildMate? <button type="button" class="auth-text-button" id="authModeToggle">Create an account</button></p>
           </div>
-          <div class="auth-field">
-            <label for="authEmailInput">EMAIL ADDRESS</label>
-            <input id="authEmailInput" type="email" autocomplete="username" maxlength="254" placeholder="you@example.com" required>
-          </div>
-          <div class="auth-field">
-            <label for="authPasswordInput">PASSWORD</label>
-            <input id="authPasswordInput" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
-          </div>
-          <div class="auth-field" id="authConfirmGroup" hidden>
-            <label for="authConfirmInput">CONFIRM PASSWORD</label>
-            <input id="authConfirmInput" type="password" autocomplete="new-password" minlength="6" placeholder="Enter your password again">
-          </div>
-          <p class="auth-feedback" id="authFeedback" role="status" aria-live="polite"></p>
-          <button class="auth-submit-button" id="authSubmitButton" type="submit">SIGN IN <span aria-hidden="true">→</span></button>
-        </form>
-        <div class="auth-modal-links">
-          <button type="button" class="auth-text-button" id="authForgotButton">Forgot password?</button>
-          <p id="authModePrompt">New to BuildMate? <button type="button" class="auth-text-button" id="authModeToggle">Create an account</button></p>
+          <p class="auth-privacy-note">Keep your password private.</p>
         </div>
-        <p class="auth-privacy-note">Your conversations are private to your account. Never share your password.</p>
       </section>
     </div>
 

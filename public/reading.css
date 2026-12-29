@@ -1,0 +1,211 @@
+/* Three text sizes scale together from phones to TV screens. */
+.app {
+  --reading-size: clamp(1.0625rem, .85rem + .5vw, 2rem);
+  --label-size: clamp(.94rem, .65rem + .45vw, 1.65rem);
+  --small-size: clamp(.875rem, .55rem + .4vw, 1.5rem);
+}
+
+/* Use the original typeface for reading and writing chat messages. */
+.chat-section .message-content, .chat-section .welcome-description,
+.chat-section .disclaimer, #messageInput {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.chat-section .message-content :is(code, pre) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 400;
+}
+.chat-mode .message-content, .checker-section .analysis-result, #messageInput {
+  font-size: var(--reading-size);
+  font-weight: 550;
+  line-height: 1.55;
+}
+.chat-mode .message-name {
+  margin-bottom: .45em;
+  padding: .24em .62em;
+  font: 900 var(--label-size)/1.12 var(--cutout-face);
+  text-transform: none;
+  transform: skewX(-8deg) rotate(-2deg);
+  box-shadow: 3px 3px var(--menu-red);
+}
+.chat-mode .assistant .message-name { color: var(--menu-flash); }
+.chat-mode .user .message-name { transform: skewX(-8deg) rotate(2deg); }
+.chat-mode .message.user .message-content {
+  font-weight: 700;
+  border-color: var(--menu-ink);
+  border-radius: 0;
+}
+.chat-mode .user-avatar { font: 900 var(--label-size) var(--cutout-face); }
+.chat-mode .message-actions { gap: 10px; }
+.chat-mode .message-action-button {
+  min-height: 42px;
+  font: 900 var(--small-size) var(--cutout-face);
+  transform: skewX(-6deg);
+  text-transform: none;
+}
+.chat-mode .assistant .message-content :is(strong, b, .part-term) {
+  color: var(--menu-ink);
+  font-weight: 850;
+  background: linear-gradient(transparent 67%, var(--menu-flash) 67%);
+}
+.app .markdown-content :is(h1,h2,h3,h4) {
+  padding-left: .45em;
+  border-left: .25em solid var(--menu-red);
+  font-size: 1.18em;
+  font-weight: 900;
+  line-height: 1.22;
+}
+.app .analysis-result :is(h1,h2,h3,h4) { font-family: var(--cutout-face); }
+.app .markdown-content th { color: var(--menu-flash); background: var(--menu-ink); }
+.app .markdown-content li::marker { color: var(--menu-red); font-weight: 900; }
+.chat-mode .assistant .message-content blockquote { background: var(--stock); color: var(--menu-ink); }
+
+.app .message-list, .app .chat-section .composer { width: min(100%, clamp(820px, 63vw, 1600px)); }
+.app .message.user { max-width: 86%; width: 86%; }
+.app .message.user .message-body { max-width: 85%; }
+.app .chat-section .disclaimer { font-size: var(--small-size); font-weight: 600; }
+.app .welcome-description { font-size: var(--reading-size); max-width: 42ch; font-weight: 600; }
+.app .composer-button {
+  font-family: var(--cutout-face);
+  color: white;
+  font-size: var(--label-size);
+  font-weight: 800;
+}
+.app .composer-button.active { color: var(--menu-ink); }
+#messageInput::placeholder { color: #cccbd1; opacity: 1; }
+.app .send-button { width: 2.45em; height: 2.45em; font-size: var(--label-size); }
+.app .message-form { padding: 9px 12px 9px 16px; }
+
+/* Quick PC Check and full checker */
+.app .quick-panel-heading h2 { font-size: var(--reading-size); }
+.app .quick-panel-heading p { font-weight: 650; font-size: var(--small-size); }
+.app .quick-spec-row {
+  grid-template-columns: max-content minmax(0,1fr);
+  min-height: 2.95em;
+  font-size: var(--label-size);
+}
+.app .quick-spec-label { font: 400 1em/1.2 var(--cutout-face); }
+.app .quick-spec-label img { width: 1.4em; height: 1.4em; }
+.app .quick-spec-value, .app .quick-tip p {
+  color: #e7e4e4;
+  font-size: var(--small-size);
+  font-weight: 600;
+  line-height: 1.45;
+}
+.app .quick-tip { border-radius: 0; border-left: 4px solid var(--menu-flash); background: #222228; }
+.app .tip-icon { color: var(--menu-flash); border-color: currentColor; }
+.app .quick-checker-link {
+  padding: .75em;
+  font: 900 var(--small-size)/1.3 var(--cutout-face);
+  text-transform: none;
+  text-align: left;
+}
+.app .quick-checker-link:is(:hover,:focus-visible) { color: var(--menu-ink); background: var(--menu-flash); }
+.app .checker-card { width: min(100%, clamp(860px, 60vw, 1400px)); }
+.app .checker-heading > p:last-child, .app .form-group :is(input,select) {
+  font-size: var(--label-size);
+  font-weight: 550;
+}
+.app .form-group label, .app .analyze-button { font: 900 var(--label-size) var(--cutout-face); }
+.app .form-group input::placeholder { color: #b9b9c2; }
+/* Keep real selects for keyboard navigation and mobile pickers. */
+.part-picker { position: relative; font-size: var(--label-size); }
+.app .part-picker select {
+  appearance: none;
+  padding-right: 3.5em;
+  border: 2px solid var(--stock);
+  border-radius: 0;
+  background: var(--menu-ink);
+  color: white;
+  font: 900 var(--label-size)/1.25 var(--cutout-face);
+  box-shadow: 4px 4px var(--menu-red);
+}
+.part-picker::after {
+  content: "▼";
+  position: absolute;
+  inset: 2px 2px 2px auto;
+  width: 3em;
+  display: grid;
+  place-items: center;
+  padding-left: .4em;
+  color: white;
+  background: var(--menu-red);
+  clip-path: polygon(22% 0,100% 0,100% 100%,0 100%);
+  pointer-events: none;
+}
+.app .part-picker select:is(:hover,:focus) {
+  border-color: var(--menu-flash);
+  outline: none;
+  box-shadow: 4px 4px var(--menu-flash);
+}
+.part-picker:focus-within::after {
+  background: var(--menu-flash);
+  color: var(--menu-ink);
+}
+.part-picker option { color: white; background: var(--menu-ink); font-weight: 800; }
+.part-picker option[value="other"] { color: var(--menu-flash); }
+
+/* Browsers with customizable selects can also theme the open list. */
+@supports (appearance: base-select) {
+  .app .part-picker select, .part-picker select::picker(select) { appearance: base-select; }
+  .part-picker select::picker-icon { display: none; }
+  .part-picker select::picker(select) {
+    margin-block: 5px;
+    padding: 5px;
+    max-height: min(45dvh, 24rem);
+    overflow-y: auto;
+    border: 2px solid var(--stock);
+    border-radius: 0;
+    background: var(--menu-ink);
+    box-shadow: 5px 5px var(--menu-red);
+    scrollbar-color: var(--menu-red) var(--menu-ink);
+  }
+  .part-picker option {
+    padding: .65em .9em;
+    font: 900 var(--label-size)/1.25 var(--cutout-face);
+    cursor: pointer;
+  }
+  .part-picker option::checkmark { content: "★"; }
+  .part-picker option:checked { background: var(--menu-red); color: white; }
+  .part-picker option:is(:hover,:focus) {
+    background: linear-gradient(110deg, var(--menu-flash) 92%, var(--menu-ink) 92% 94%, var(--menu-red) 94%);
+    color: var(--menu-ink);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .part-picker select:open::picker(select) { animation: picker-in 145ms ease-out; }
+    @keyframes picker-in {
+      from { clip-path: polygon(0 0, 10% 0, 0 100%, 0 100%); }
+      to { clip-path: polygon(0 0, 110% 0, 100% 100%, 0 100%); }
+    }
+  }
+}
+@media (min-width: 921px) {
+  .app .workspace-layout { grid-template-columns: minmax(0,1fr) clamp(315px, 22vw, 530px); }
+}
+.app .app-page-title h1, .app .menu-trigger, .app .app-home-link b {
+  font-family: var(--cutout-face);
+  letter-spacing: normal;
+}
+@media (min-width: 761px) {
+  .app-page-title h1 {
+    font: 900 clamp(1.05rem, 1.42vw, 2rem)/1.1 var(--cutout-face);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .app .app-topbar .connection-status { color: var(--stock); font-size: var(--small-size); font-weight: 700; }
+  .app .app-topbar :is(.menu-trigger,.app-home-link b,.guide-link,.sound-switch,.profile-trigger) {
+    font: 900 var(--small-size) var(--cutout-face);
+    letter-spacing: .015em;
+  }
+  .app .prompt-list button, .app #backToChat { font-size: var(--label-size); }
+}
+@media (min-width: 761px) and (max-width: 1150px) {
+  .app .app-topbar .connection-status, .app .app-topbar .guide-link { display: none; }
+}
+@media (max-width: 640px) {
+  .app .message-form { flex-wrap: wrap; gap: 3px; padding: 7px 10px; }
+  .app #messageInput { min-width: 100%; }
+  .app .composer-buttons { width: 100%; justify-content: flex-end; }
+  .app .composer-button { font-size: .875rem; padding: 0 5px; }
+  .app .chat-mode .message-content { padding: 10px 12px; }
+  .app .chat-mode .message-action-button { min-height: 44px; }
+}

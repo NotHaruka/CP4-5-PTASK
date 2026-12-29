@@ -5,145 +5,172 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>BuildMate AI</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assets/navigation/menu.css">
+    <link rel="stylesheet" href="assets/navigation/poster.css">
+    <link rel="stylesheet" href="effects.css">
+    <script defer src="effects.js"></script>
+    <link rel="stylesheet" href="guide.css">
+    <link rel="stylesheet" href="panels.css">
+    <script defer src="navigation.js"></script>
+    <script defer src="subscriptions.js"></script>
+    <script defer src="guide.js"></script>
   </head>
 
   <body class="landing">
     <!-- LANDING HEADER: brand sa left, then page navigation sa right. -->
     <header class="topbar">
       <div class="topbar-brand-group">
-        <div class="window-controls" aria-hidden="true">
-          <span class="window-dot red"></span>
-          <span class="window-dot yellow"></span>
-          <span class="window-dot green"></span>
-        </div>
-      <a class="brand-link" href="landing.html" aria-label="BuildMate AI home">
-        <img class="brand-mascot sketch-asset" src="assets/mascot/wave.png" alt="">
-        <div class="brand">BuildMate <span>AI</span></div>
-      </a>
+        <a class="brand-link" href="landing.html" aria-label="BuildMate AI home">
+          <img class="brand-mascot sketch-asset" src="assets/mascot/wave.svg" alt="">
+          <div class="brand">BuildMate <span>AI</span></div>
+        </a>
       </div>
       <!-- SIMPLE NAVIGATION PAPUNTA SA FEATURES OR SA ACTUAL ASSISTANT APP. -->
+      <div class="header-actions">
+        <a class="guide-link" href="#parts">Parts guide</a>
+        <button type="button" class="sound-switch" aria-label="Sound effects" aria-pressed="true" hidden>SFX ON</button>
+        <button class="menu-trigger" id="menuToggleButton" aria-controls="sidebar" aria-expanded="false" hidden><span class="menu-trigger-lines" aria-hidden="true"><i></i><i></i><i></i></span> Menu</button>
+      </div>
+      <noscript>
       <nav class="landing-nav" aria-label="Main navigation">
         <a href="#features">Features</a>
         <a href="index.html">Open assistant</a>
-      </nav>
+      </nav></noscript>
     </header>
 
+    <aside id="sidebar" class="sidebar poster-menu" role="dialog" aria-modal="true" aria-label="Main navigation" aria-hidden="true" inert>
+      <div class="menu-print" aria-hidden="true"></div>
+      <div class="sidebar-header">
+        <strong class="poster-brand">BuildMate <span>AI</span></strong>
+        <button class="sidebar-close-button" id="sidebarCloseButton" aria-label="Close navigation"><span>Close</span><b aria-hidden="true">×</b></button>
+      </div>
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <a class="poster-item" href="#parts"><span class="menu-label">Parts <b>G</b>uide</span></a>
+        <a class="poster-item" href="#features"><span class="menu-label"><b>F</b>eatures</span></a>
+        <a class="poster-item" href="index.html"><span class="menu-label">Open <b>A</b>ssistant</span></a>
+        <button class="poster-item" id="subscriptionButton" type="button" aria-haspopup="dialog" aria-controls="planDialog" data-sound="open"><span class="menu-label"><b>S</b>ubscriptions</span></button>
+        <button class="poster-item" id="menuAbout"><span class="menu-label"><b>A</b>bout / Credits</span></button>
+      </nav>
+      <div class="sidebar-footer"><button class="sound-switch" aria-pressed="true">SFX ON</button></div>
+    </aside>
     <main>
       <!-- HERO SECTION: ito yung unang intro ng BuildMate at main button papunta sa chat app. -->
       <section class="hero">
-        <img class="welcome-mascot sketch-asset" src="assets/mascot/wave.png" alt="BuildMate AI mascot">
-        <p class="section-label">YOUR PC HARDWARE ASSISTANT</p>
-        <h1 class="welcome-title"><span>KNOW YOUR PC.</span><span>BUILD WITH CONFIDENCE.</span></h1>
-        <p class="hero-sub">
-          Understand your PC, compare hardware, and make smarter upgrade decisions.
-          Get straightforward help with programming, gaming, and everyday builds.
-        </p>
+        <div class="socket-print" role="img" aria-label="Exploded illustration of a CPU socket"></div>
+        <p class="section-label">★ Your PC hardware assistant</p>
+        <h1 class="welcome-title"><span>Know your</span> <span><em>PC</em> parts.</span></h1>
+        <p class="hero-sub">Find out what each part does, check your build, or ask BuildMate what to upgrade first.</p>
+        <div class="hero-actions">
+          <a class="action primary" href="index.html"><img src="assets/icons/chat.svg" alt="">Start chatting</a>
+          <a class="action" href="index.html#checker">Check my PC <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
 
-        <a class="message-form cta-bar" href="index.html" aria-label="Open assistant with BuildMate AI">
-          <span class="cta-bar-text">Ask a question about your PC</span>
-          <span class="analyze-button cta-button">
-            <img class="sketch-asset" src="assets/icons/chat.png" alt="">
-            Start chatting
-          </span>
-        </a>
-
+      <!-- The same six cards work as a guide and as answers in the quiz. -->
+      <section class="parts" id="parts" aria-labelledby="guideTitle" hidden>
+        <div class="guide-header">
+          <h2 id="guideTitle">Parts <span>Guide</span></h2>
+          <button class="action primary" id="quizToggle">★ Take the quiz</button>
+        </div>
+        <div class="guide-status" aria-live="polite">
+          <p id="question">Pick a part to see what it does.</p>
+          <strong id="score"></strong>
+        </div>
+        <div class="part-grid" id="partGrid" role="group" aria-labelledby="question"></div>
+        <div class="part-info">
+          <div role="status" aria-atomic="true">
+            <h3 id="partName"></h3>
+            <p id="partDescription"></p>
+            <p id="partTip"></p>
+          </div>
+          <button class="action" id="nextQuestion" hidden>Next →</button>
+        </div>
       </section>
 
       <!-- FEATURES GRID: quick overview ng mga main things na kayang gawin ng BuildMate AI. -->
       <section class="features" id="features">
         <div class="features-heading">
-          <p class="section-label">WHAT IT DOES</p>
-          <h2>Everything you need to understand your PC</h2>
+          <p class="section-label">What It Does</p>
+          <h2>BuildMate Tools</h2>
         </div>
 
-        <!-- BAWAT CARD DITO NAG-EEXPLAIN NG ISANG FEATURE, para madaling makita ng visitor yung purpose ng app. -->
+        <!-- Each tool links to the assistant, checker or an editable sample question. -->
         <div class="card-grid">
-          <article class="checker-card">
+          <a class="checker-card" href="index.html">
             <div class="card-title-row">
-              <img class="sketch-asset" src="assets/icons/chat.png" alt="">
+              <img class="sketch-asset" src="assets/icons/chat.svg" alt="">
               <h3>Chat about hardware</h3>
             </div>
             <p>Compare parts, ask about compatibility, and get answers in plain language.</p>
-          </article>
+            <strong>Open chat ↗</strong>
+          </a>
 
-          <article class="checker-card">
+          <a class="checker-card" href="index.html#checker">
             <div class="card-title-row">
-              <img class="sketch-asset" src="assets/icons/settings.png" alt="">
+              <img class="sketch-asset" src="assets/icons/settings.svg" alt="">
               <h3>PC Hardware Checker</h3>
             </div>
             <p>Enter your CPU, RAM, storage and GPU to get an AI-powered assessment of your machine.</p>
-          </article>
+            <strong>Check my PC ↗</strong>
+          </a>
 
-          <article class="checker-card">
+          <a class="checker-card" href="index.html#gaming">
             <div class="card-title-row">
-              <img class="sketch-asset" src="assets/icons/chip.png" alt="">
+              <img class="sketch-asset" src="assets/icons/chip.svg" alt="">
               <h3>Programming and gaming</h3>
             </div>
             <p>Find out whether your setup can handle your code editor, your compiler or your favorite games.</p>
-          </article>
+            <strong>Try a question ↗</strong>
+          </a>
 
-          <article class="checker-card">
+          <a class="checker-card" href="index.html#upgrades">
             <div class="card-title-row">
-              <img class="sketch-asset" src="assets/icons/gpu.png" alt="">
+              <img class="sketch-asset" src="assets/icons/gpu.svg" alt="">
               <h3>Upgrade advice</h3>
             </div>
-            <p>Practical recommendations on what to upgrade first, without inventing specs.</p>
-          </article>
+            <p>Tell BuildMate your budget and current parts to help narrow down your next upgrade.</p>
+            <strong>Ask about upgrades ↗</strong>
+          </a>
         </div>
       </section>
 
       <!-- FINAL CALL-TO-ACTION: another launch button pagkatapos makita ng visitor yung features. -->
       <section class="closing">
-        <img class="checker-mascot sketch-asset" src="assets/mascot/celebrate.png" alt="">
+        <img class="checker-mascot sketch-asset" src="assets/mascot/celebrate.svg" alt="">
         <h2>Get a clearer picture of your PC</h2>
         <a class="analyze-button cta-button" href="index.html">
-          <img class="sketch-asset" src="assets/icons/check.png" alt="">
+          <img class="sketch-asset" src="assets/icons/check.svg" alt="">
           Launch BuildMate AI
         </a>
       </section>
     </main>
 
-    <!-- About / credits panel -->
-    <!-- ABOUT/CREDITS POPUP: details ng project at credits, hidden muna hanggang i-click yung button. -->
-    <div class="tools-menu about-panel landing-credits-panel" id="aboutPanel" hidden>
-        <div class="tools-menu-header">
-            <h2>About / Credits</h2>
-            <img class="sketch-asset" src="assets/mascot/working.png" alt="">
+    <section class="print-panel credits-panel" id="aboutPanel" aria-labelledby="creditsTitle" hidden>
+      <div class="panel-banner">
+        <div>
+          <span class="panel-label">★ BuildMate AI</span>
+          <h2 id="creditsTitle">About / Credits</h2>
         </div>
-    
-        <p>BuildMate AI is a free, open-source project that uses OpenRouter's Free API to provide information about PC hardware. It is designed to help users understand their computer's capabilities and make informed decisions about upgrades.</p>
-    
-        <p>Credits:</p>
-        <ul>
-            <li>OpenRouter for the Free API</li>
-            <li>Drawing art by [Morales Kevin Andrei]</li>
-            <li>Figma design by [Borromeo Isiah Andrei]</li>
-            <li>Frontend development by [Borromeo Isiah Andrei]</li>
-            <li>Backend development by [Borromeo Isiah Andrei, Macajelos Clarence John, Salunga Dwyane Nazarene]</li>
-            
-        </ul>
-    
-        <p class="github-link">
-          For more information, visit our <a href="https://github.com/NotHaruka/CP4-5-PTASK" target="_blank" rel="noopener noreferrer">GitHub repository</a>
-        </p>
+        <img src="assets/mascot/celebrate.svg" alt="">
+        <button class="panel-close" id="closeCredits" type="button" aria-label="Close credits">×</button>
       </div>
+      <div class="panel-content">
+        <p>BuildMate AI is a free, open-source assistant for comparing PC parts, checking builds and planning upgrades.</p>
+        <dl class="credit-list">
+          <dt>Design</dt><dd>Borromeo Isiah Andrei <small>(Figma)</small></dd>
+          <dt>Artwork</dt><dd>Morales Kevin Andrei</dd>
+          <dt>Frontend</dt><dd>Borromeo Isiah Andrei</dd>
+          <dt>Backend</dt><dd>Borromeo Isiah Andrei, Macajelos Clarence John, Salunga Dwyane Nazarene</dd>
+          <dt>AI access</dt><dd>OpenRouter, Groq, Cloudflare </dd>
+        </dl>
+        <a class="panel-action" href="https://github.com/NotHaruka/CP4-5-PTASK" target="_blank" rel="noopener noreferrer">Visit GitHub repository <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
       <!-- BUTTON NA NAGTO-TOGGLE SA ABOUT/CREDITS POPUP sa landing page. -->
       <button class="about-button" id="aboutButton" type="button" aria-expanded="false" aria-controls="aboutPanel">
-        <img class="sketch-asset" src="assets/icons/folder.png" alt="">
+        <img class="sketch-asset" src="assets/icons/folder.svg" alt="">
         <span>About / Credits</span>
       </button>
 
-    <!-- SMALL LANDING-PAGE SCRIPT: open/close lang nito yung About/Credits panel at ina-update yung accessibility state. -->
-    <script>
-      (() => {
-        const aboutButton = document.getElementById("aboutButton");
-        const aboutPanel = document.getElementById("aboutPanel");
-        aboutButton.addEventListener("click", () => {
-          const open = aboutPanel.hidden;
-          aboutPanel.hidden = !open;
-          aboutButton.setAttribute("aria-expanded", String(open));
-        });
-      })();
-    </script>
   </body>
 </html>

@@ -1,0 +1,292 @@
+/* BuildMate print layout. Type, hardware artwork and controls share the same ink edges. */
+:root {
+  --stock: #f7f2e5;
+  --paper-cuts: url("ink-cuts.svg") center / 100% 100% no-repeat;
+}
+.landing {
+  background: var(--stock);
+}
+.landing .hero {
+  width: 100%;
+  max-width: none;
+  padding: 52px max(6vw, calc((100vw - 1240px) / 2));
+  min-height: clamp(470px, 45vw, 684px);
+  align-content: center;
+  grid-template-columns: minmax(0, 52%) 1fr;
+  gap: 0;
+  background: var(--menu-ink);
+  border-bottom: 9px solid var(--menu-ink);
+}
+.landing .hero::before {
+  inset: 0;
+  clip-path: polygon(0 0,58% 0,44% 100%,0 100%);
+  background: var(--paper-cuts), var(--stock);
+}
+.socket-print {
+  position: absolute;
+  inset: 0 0 0 45%;
+  z-index: -1;
+  background: #f50000 url("socket.webp") right center / min(139%, 1120px) auto no-repeat;
+  clip-path: polygon(26% 0,100% 0,100% 100%,0 100%);
+}
+.landing .hero .section-label, .landing .features-heading .section-label {
+  font: 400 clamp(.92rem, 1.16vw, 1.4rem)/1.25 var(--cutout-face);
+  text-transform: none;
+  letter-spacing: normal;
+}
+.landing .hero .section-label {
+  color: white;
+  background: var(--menu-ink);
+  transform: rotate(-3deg);
+}
+.landing .hero .welcome-title {
+  font: 400 min(7.2vw, 6.6rem)/1.05 var(--cutout-face);
+  white-space: nowrap;
+  letter-spacing: normal;
+  text-transform: none;
+  rotate: -3deg;
+}
+.landing .hero .welcome-title span { color: var(--menu-ink); }
+.landing .hero .welcome-title em {
+  display: inline-block;
+  padding: 0 .11em;
+  color: white;
+  background: var(--menu-red);
+  transform: rotate(6deg);
+}
+.landing .hero .welcome-title span:last-child {
+  display: table;
+  padding: .07em .15em;
+  margin-top: .06em;
+  color: white;
+  background: var(--menu-ink);
+  text-shadow: none;
+}
+.landing .hero-sub {
+  color: #231e1a;
+  font-size: clamp(.95rem, 1.24vw, 1.16rem);
+  font-weight: 550;
+  line-height: 1.55;
+  max-width: min(37vw, 450px);
+}
+.landing .card-grid .checker-card {
+  border: 3px solid var(--menu-ink);
+  border-radius: 0;
+  box-shadow: 6px 6px var(--menu-ink);
+}
+.landing .cta-button, .quick-checker-link, .checker-section .analyze-button {
+  background: var(--menu-red);
+  color: white;
+  border-radius: 0;
+}
+.landing .features-heading h2, .checker-title-row h2, .landing .closing h2,
+.landing .card-title-row h3, .quick-panel-heading h2 {
+  font-family: var(--cutout-face);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  line-height: 1.1;
+}
+.landing .features-heading h2 {
+  padding: .13em .25em;
+  background: var(--menu-ink);
+  color: white;
+  transform: skewX(-5deg);
+}
+.landing .card-grid { gap: 18px; }
+.landing .card-grid .checker-card { background: white; }
+.landing .card-grid .checker-card:nth-child(even) { translate: 0 8px; }
+.landing .card-grid .checker-card::after { content: none; }
+.landing .card-title-row .sketch-asset {
+  width: 46px;
+  height: 46px;
+  padding: 5px;
+  background: var(--stock);
+  border: 2px solid var(--menu-ink);
+  rotate: -7deg;
+}
+.landing .closing {
+  background: linear-gradient(116deg,transparent 79%,var(--menu-red) 79%),var(--menu-ink);
+  color: white;
+}
+.landing .closing h2 { color: white; }
+.landing .closing .cta-button { font: 400 1.15rem/1.2 var(--cutout-face); text-transform: none; }
+.app-topbar { border-bottom: 4px solid var(--menu-ink); box-shadow: 0 3px var(--menu-red); }
+/* Each corner has its own aspect ratio so the fan stays round on wide screens. */
+.checker-section { background: var(--paper-cuts), var(--stock); }
+.chat-section {
+  --fan-width: min(33%, 52dvh);
+  --ram-width: min(48%, 61dvh);
+  background:
+    var(--paper-cuts),
+    url("fan-print.svg") right top / var(--fan-width) auto no-repeat,
+    url("memory-print.svg") left bottom / var(--ram-width) auto no-repeat,
+    var(--stock);
+}
+.chat-section.chat-mode {
+  --fan-width: min(19%, 28dvh);
+  --ram-width: min(30%, 35dvh);
+}
+.welcome-intro { position: relative; }
+.welcome-intro::before {
+  content: "";
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 340px;
+  height: 120px;
+  background: url("mascot-flash.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+@media (max-width: 610px), (max-height: 640px) {
+  .welcome-intro::before { width: 215px; height: 86px; top: -12px; }
+}
+@media (max-height: 580px) {
+  .chat-section.welcome-mode { --fan-width: 22dvh; --ram-width: 28dvh; }
+}
+.welcome-intro .welcome-mascot {
+  width: 94px;
+  height: 94px;
+  padding: 8px;
+  background: white;
+  border: 4px solid var(--menu-ink);
+  box-shadow: 6px 5px var(--menu-red);
+  rotate: 5deg;
+  filter: none;
+}
+.welcome-intro .welcome-title {
+  font: 400 clamp(1.7rem,3.4vw,3.8rem)/1.1 var(--cutout-face);
+  letter-spacing: normal;
+  text-transform: none;
+  background: var(--menu-ink);
+  color: white;
+  padding: .12em .25em;
+  rotate: -2deg;
+}
+.welcome-intro .welcome-title span { color: var(--menu-flash); }
+.welcome-intro .welcome-title::after { content: none; }
+.welcome-description, .chat-section .disclaimer {
+  color: #282320;
+  background: var(--stock);
+  padding: 3px 8px;
+}
+.chat-section .message-form, .quick-pc-card, .checker-section .checker-card {
+  border: 3px solid var(--menu-ink);
+  border-radius: 0;
+  box-shadow: 6px 6px var(--menu-red);
+}
+.quick-panel-heading, .checker-title-row {
+  padding: 10px 14px;
+  background: linear-gradient(112deg,var(--menu-red) 87%,var(--menu-ink) 87%);
+  color: white;
+}
+.quick-panel-heading h2, .quick-panel-heading p, .checker-title-row h2 { color: white; }
+/* Center the welcome group as one unit. The conversation keeps its scrolling list. */
+.chat-section.welcome-mode .welcome-intro { margin: 0 0 20px; }
+.chat-section.welcome-mode .composer { flex: 0 0 auto; }
+.chat-section .disclaimer { width: fit-content; margin-inline: auto; }
+.chat-mode .message-name {
+  display: table;
+  padding: 2px 8px;
+  color: white;
+  background: var(--menu-ink);
+  font-weight: 800;
+}
+.chat-mode .user .message-name { margin-left: auto; }
+.chat-mode .message-content {
+  border: 2px solid var(--menu-ink);
+  border-radius: 0;
+  box-shadow: 4px 4px var(--menu-ink);
+}
+.chat-mode .assistant .message-content {
+  color: var(--menu-ink);
+  background: white;
+}
+.chat-mode .assistant .message-content :is(h1,h2,h3,h4,strong) { color: inherit; }
+.chat-mode .assistant .message-content a { color: #a00012; }
+.chat-mode .assistant .message-content :is(code,pre) { color: white; background: #222126; }
+.chat-mode .user .message-content, .chat-mode .user-avatar {
+  color: white;
+  background: #b60613;
+}
+.chat-mode .message-avatar {
+  border: 2px solid var(--menu-ink);
+  border-radius: 2px;
+  transform: rotate(-4deg);
+}
+.chat-mode .bot-avatar { background: white; }
+.chat-mode .message-actions { border: 0; padding: 0; }
+.chat-mode .message-action-button {
+  min-height: 36px;
+  padding-inline: 13px;
+  color: white;
+  background: var(--menu-ink);
+  border-radius: 0;
+}
+.chat-mode .message-action-button:is(:hover,:focus-visible,.selected) {
+  background: var(--menu-flash);
+  color: var(--menu-ink);
+}
+.quick-spec-label img, .composer-button img {
+  padding: 2px;
+  background: var(--stock);
+  border-radius: 2px;
+  filter: none;
+}
+@media (max-width: 600px) {
+  .chat-mode .message { padding-inline: 0; gap: 8px; }
+  .chat-mode .message-avatar { width: 32px; height: 32px; }
+  .chat-mode .message-action-button { min-height: 44px; }
+}
+@media (max-width: 760px) {
+  .landing .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 22px 36px;
+    min-height: 0;
+    background: var(--paper-cuts), var(--stock);
+  }
+  .landing .hero::before { content: none; }
+  .socket-print {
+    position: relative;
+    inset: auto;
+    align-self: stretch;
+    height: clamp(150px,47vw,260px);
+    margin: 0 -22px 16px;
+    background-size: auto 108%;
+    background-position: 85% 45%;
+    clip-path: polygon(0 0,100% 0,100% 83%,66% 94%,68% 88%,0 100%);
+  }
+  .landing .hero .welcome-title { font-size: min(13vw, 4.95rem); }
+  .landing .hero-sub { max-width: 480px; }
+  .landing .card-grid .checker-card:nth-child(even) { translate: none; }
+}
+@media (max-height: 640px) {
+  .welcome-intro .welcome-mascot { width: 52px; height: 52px; }
+}
+
+/* Keep the print colors and fine outlines visible at icon size. */
+body .sketch-asset[src$=".svg"] { filter: none; }
+body .poster-menu .sidebar-button-icon .sketch-asset { filter: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-intro .welcome-mascot { animation: sticker-land 440ms ease-out; }
+  .chat-mode .new-message .message-content { animation: reply-land 200ms ease-out; }
+  .quick-checker-link span { display: inline-block; transition: transform 140ms ease-out; }
+  .quick-checker-link:is(:hover,:focus-visible) span { transform: translateX(4px); }
+}
+@keyframes sticker-land {
+  from { opacity: 0; transform: translateY(-18px) rotate(-12deg) scale(1.08); }
+  70% { transform: translateY(2px) rotate(3deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes reply-land {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes headline-cut {
+  from { clip-path: polygon(-10% -30%,0 -30%,-15% 140%,-10% 140%); }
+  to { clip-path: polygon(-10% -30%,130% -30%,110% 140%,-10% 140%); }
+}

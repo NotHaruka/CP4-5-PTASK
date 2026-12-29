@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" preserveAspectRatio="none">
+  <!-- Two cropped print fragments leave clear paper through the reading column. -->
+  <path fill="#171419" d="M0 0h415L223 48l25-18L70 85l31-20L0 95z"/>
+  <path fill="#e5050f" d="M0 0h337L120 40l27-15L0 56z"/>
+  <path fill="#171419" d="m0 107 142-40-63 24 8-1-87 32z"/>
+  <path fill="#171419" d="m1200 190-36 114 14-17-81 171 19-19-99 169 14-11-99 143h268z"/>
+  <path fill="#e5050f" d="m1200 272-85 201 20-23-101 178 20-18-84 130h230z"/>
+  <path fill="#fff6df" d="m1200 524-113 181 23-20-35 55h11z"/>
+  <path fill="#171419" d="m838 740 109-102-63 75 14-6-26 33z"/>
+</svg>

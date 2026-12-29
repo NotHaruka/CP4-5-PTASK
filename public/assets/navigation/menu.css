@@ -1,0 +1,449 @@
+@font-face {
+  font-family: "BuildMate Display";
+  src: url("../fonts/DejaVuSansCondensed-BoldOblique.ttf") format("truetype");
+  font-weight: 700 950;
+  font-display: swap;
+}
+
+/* A smaller tilt and true lowercase keep paragraphs and numbers readable. */
+@font-face {
+  font-family: "BuildMate Ink";
+  src: url("../fonts/BuildMateInk-Regular.woff2") format("woff2");
+  font-weight: 100 599;
+  font-display: swap;
+}
+@font-face {
+  font-family: "BuildMate Ink";
+  src: url("../fonts/BuildMateInk-Bold.woff2") format("woff2");
+  font-weight: 600 950;
+  font-display: swap;
+}
+
+/* The mixed letter sizes and angles are drawn into the font. */
+@font-face {
+  font-family: "BuildMate Cutout";
+  font-weight: 100 950;
+  src: url("../fonts/BuildMateCutout.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --ink-face: "BuildMate Ink", system-ui, sans-serif;
+  --cutout-face: "BuildMate Cutout", "BuildMate Ink", "BuildMate Display", system-ui, sans-serif;
+  --menu-red: #E5050F;
+  --menu-ink: #090909;
+  --menu-paper: #fff;
+  --menu-flash: #ffdc36;
+}
+
+body.menu-open { overflow: hidden; }
+
+/* The underlying page stays visible through the red ink on the left. */
+.sidebar.poster-menu {
+  --cyan: #39edf5;
+  background: transparent;
+  transform: none;
+  opacity: 1;
+  visibility: hidden;
+  clip-path: polygon(0 0, 0 0, -25% 100%, 0 100%);
+  transition: clip-path 180ms ease-in, visibility 0s 180ms;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+.sidebar.poster-menu.open {
+  visibility: visible;
+  clip-path: polygon(0 0, 125% 0, 100% 100%, 0 100%);
+  transition: none;
+}
+.sidebar.poster-menu::before {
+  inset: 0;
+  z-index: -2;
+  clip-path: none;
+  transform: none;
+  transition: none;
+  background:
+    radial-gradient(#1600053b 1px, transparent 1.3px) 0 0 / 5px 5px,
+    linear-gradient(116deg, #310002eb, #ae0004c9 58%, #e70008);
+  backdrop-filter: grayscale(1) brightness(.55);
+}
+.menu-print, .menu-print::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.menu-print {
+  z-index: -1;
+  background: var(--menu-ink) url("board-stars.svg") center / clamp(156px, 17vw, 310px);
+  clip-path: polygon(48% 0, 100% 0, 100% 100%, 33% 100%);
+}
+.menu-print::before {
+  content: "";
+  background: var(--menu-red) url("socket.webp") right center / cover no-repeat;
+  clip-path: polygon(55% 0, 100% 0, 100% 100%, 40% 100%);
+  transform-origin: 76% 36%;
+}
+.sidebar.poster-menu::after {
+  content: "";
+  inset: 0;
+  opacity: 1;
+  mask-image: none;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(107deg, transparent 32%, var(--cyan) 32% 33%, var(--menu-ink) 33% 36%, var(--stock) 36% 60%, var(--menu-red) 60% 63%, transparent 63%);
+  transform: translateX(-110%);
+}
+.poster-menu .sidebar-header { border: 0; }
+/* Each line follows a different angle. The typeface varies individual letters. */
+.poster-menu .poster-brand, .app .poster-menu .brand {
+  width: fit-content;
+  color: white;
+  font: 400 clamp(1.7rem, 2.9vw, 3.8rem)/1.06 var(--cutout-face);
+  text-transform: none;
+  letter-spacing: normal;
+  text-shadow: .05em .06em var(--menu-ink);
+  white-space: nowrap;
+  rotate: -2deg;
+}
+.poster-menu .poster-brand span, .app .poster-menu .brand span {
+  display: inline-block;
+  background: var(--menu-red);
+  color: white;
+  padding: 0 .1em;
+  rotate: 7deg;
+  translate: 0 -.04em;
+  box-shadow: .08em .08em var(--menu-ink);
+  text-shadow: none;
+}
+.app .poster-menu .menu-kicker, .app .poster-menu .brand-subtitle {
+  width: fit-content;
+  font: 400 clamp(1rem, 1.12vw, 1.75rem)/1.18 var(--cutout-face);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--stock);
+  text-shadow: 1px 2px var(--menu-ink);
+}
+.app .poster-menu .menu-kicker { color: var(--menu-flash); rotate: -1deg; margin-bottom: .45em; }
+.app .poster-menu .brand-subtitle { rotate: 1deg; margin-top: .4em; }
+.poster-menu .menu-kicker span, .poster-menu .brand-subtitle span {
+  display: inline-block;
+  rotate: 3deg;
+  translate: 0 -.07em;
+}
+.poster-menu .brand-subtitle span { rotate: -3deg; translate: 0 .06em; }
+.poster-menu .sidebar-close-button {
+  flex: none;
+  rotate: 2deg;
+  letter-spacing: normal;
+  box-shadow: 4px 4px var(--menu-red);
+}
+.poster-menu .sidebar-close-button em {
+  display: inline-block;
+  color: var(--menu-flash);
+  font-style: normal;
+  rotate: -6deg;
+  translate: 0 -.1em;
+}
+.poster-menu .sidebar-close-button b { rotate: -6deg; font-family: system-ui, sans-serif; }
+.poster-menu .sidebar-close-button:is(:hover,:focus-visible) { rotate: -2deg; box-shadow: 4px 4px var(--cyan); }
+
+.poster-menu .sidebar-nav { align-items: flex-start; padding-inline: 8px; }
+.sidebar.poster-menu .poster-item {
+  --tilt: -3deg;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  width: fit-content;
+  max-width: 96%;
+  min-height: 52px;
+  padding: .1em .32em;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--menu-paper);
+  text-decoration: none;
+  font: 900 clamp(1.65rem, 4.3vw, 4.8rem)/1.1 var(--cutout-face);
+  transform: rotate(var(--tilt));
+  transition: transform 100ms;
+  cursor: url("pointer.svg") 2 2, pointer;
+}
+.sidebar.poster-menu .poster-item:nth-child(2) { --tilt: 2deg; margin-left: 3%; }
+.sidebar.poster-menu .poster-item:nth-child(3) { --tilt: -1deg; }
+.sidebar.poster-menu .poster-item:nth-child(4) { --tilt: 1.5deg; margin-left: 2%; }
+/* One focus target controls the paper, cutout letter and colored shards. */
+.sidebar.poster-menu .poster-item::before,
+.sidebar.poster-menu .poster-item::after {
+  content: "";
+  position: absolute;
+  inset: -5% -6%;
+  pointer-events: none;
+  z-index: -2;
+  opacity: 0;
+  background: linear-gradient(162deg, var(--menu-red) 48%, var(--cyan) 48% 77%, var(--menu-red) 77%);
+  clip-path: polygon(0 12%, 38% 15%, 36% 2%, 80% 8%, 77% 20%, 100% 5%, 92% 52%, 96% 81%, 72% 88%, 74% 100%, 7% 89%, 11% 58%);
+}
+.sidebar.poster-menu .poster-item::after {
+  inset: 0;
+  z-index: -1;
+  opacity: 1;
+  background: var(--menu-ink);
+  clip-path: polygon(0 8%, 17% 2%, 18% 13%, 37% 8%, 38% 16%, 54% 13%, 53% 0, 73% 5%, 73% 13%, 99% 10%, 100% 86%, 85% 95%, 84% 87%, 63% 96%, 61% 90%, 49% 98%, 48% 91%, 29% 97%, 26% 89%, 2% 98%);
+}
+.sidebar.poster-menu .poster-item:focus {
+  z-index: 1;
+  transform: translateX(1.1vw) rotate(var(--tilt)) scale(1.055);
+}
+.sidebar.poster-menu .poster-item:focus::before { opacity: 1; }
+.poster-menu .poster-item .menu-label {
+  font: 400 1em/1.06 var(--cutout-face);
+  letter-spacing: normal;
+  text-transform: none;
+  color: inherit;
+}
+@supports (paint-order: stroke fill) {
+  .poster-item .menu-label {
+    paint-order: stroke fill;
+    -webkit-text-stroke: .08em var(--menu-ink);
+  }
+}
+.poster-item .menu-label b {
+  display: inline-block;
+  font-weight: inherit;
+  line-height: .97;
+  padding-inline: .025em;
+  transform: rotate(4deg);
+}
+.poster-item:focus .menu-label b {
+  color: var(--menu-ink);
+  background: var(--menu-paper);
+  -webkit-text-stroke: 0;
+  transform: rotate(-5deg);
+}
+.poster-menu .poster-item:focus .sidebar-button-icon { background: var(--menu-red); }
+.poster-menu .poster-item:focus .menu-index { color: var(--cyan); }
+.poster-menu .menu-index, .poster-menu .shortcut-hint { color: var(--stock); }
+.poster-menu .recent-chats-section {
+  padding: 16px;
+  background: var(--menu-ink);
+  border-left: 5px solid var(--menu-paper);
+  transition: opacity 120ms, transform 150ms;
+}
+.poster-menu :is(.sidebar-close-button,.sound-switch,.about-button),
+.landing #menuToggleButton {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 2px solid white;
+  background: var(--menu-ink);
+  color: white;
+  font: 400 1.1rem/1.12 var(--cutout-face);
+  text-transform: none;
+}
+.poster-menu .sidebar-footer .sound-switch { rotate: -2deg; }
+.poster-menu .sidebar-footer .about-button { rotate: 1.5deg; }
+.poster-menu .sidebar-footer { flex-direction: row; justify-content: flex-start; border: 0; }
+.poster-menu :focus-visible { outline: 3px solid var(--menu-flash); outline-offset: 5px; }
+.profile-menu-item:focus-visible { outline-offset: -4px; }
+.sound-switch[aria-pressed="true"] { color: var(--menu-flash); }
+@view-transition { navigation: auto; }
+@keyframes poster-reveal {
+  from { clip-path: polygon(0 0, 0 0, -25% 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 125% 0, 100% 100%, 0 100%); }
+}
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: poster-reveal 240ms ease-out; }
+
+@media (max-width: 760px) {
+  .landing .menu-print::before { background-position: 63% center; }
+  .landing .poster-menu { grid-template-rows: auto 1fr auto; }
+  .landing .poster-menu .sidebar-footer { grid-row: 3; }
+  .poster-menu .sidebar-nav { gap: 16px; }
+  .poster-menu .sidebar-header { background: var(--menu-ink); padding: 8px 10px; }
+  .poster-menu .recent-chats-section { max-height: 26dvh; }
+  .poster-menu .shortcut-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar.poster-menu, .sidebar.poster-menu *, .sidebar.poster-menu *::before, .sidebar.poster-menu *::after,
+  ::view-transition-new(root) { animation: none !important; transition: none !important; }
+}
+
+.poster-menu .poster-item > span { position: relative; }
+.poster-menu .poster-item .sidebar-button-icon {
+  display: grid;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  background: var(--menu-ink);
+  clip-path: polygon(50% 0,59% 18%,81% 6%,80% 29%,100% 31%,88% 50%,100% 68%,78% 72%,80% 95%,58% 84%,49% 100%,40% 82%,17% 95%,20% 70%,0 68%,12% 50%,0 31%,22% 29%,19% 6%,40% 19%);
+}
+.poster-menu .sidebar-button-icon img.sketch-asset { width: 55%; height: 55%; }
+.poster-menu .poster-item[aria-current="page"]:not(:focus) .menu-index { color: var(--menu-flash); }
+.poster-menu .sidebar-close-button, .poster-menu .about-button,
+.profile-menu-item, .menu-trigger, .app-home-link { transition-property: transform, opacity, clip-path; }
+.poster-menu .recent-chat-delete, .poster-menu .recent-chat-button,
+.profile-menu-item, .app-home-link, .menu-trigger { min-height: 44px; }
+@media (max-width: 760px) {
+  .sidebar.poster-menu .poster-item { font-size: clamp(1.5rem, 7vw, 2.6rem); }
+}
+@media (max-width: 380px), (min-width: 761px) and (max-width: 815px) {
+  .poster-menu .menu-index { display: none; }
+}
+
+/* Keep navigation usable on short landscape screens. */
+@media (max-height: 500px) {
+  .sidebar.poster-menu { grid-template-rows: auto auto auto; }
+  .sidebar.poster-menu .sidebar-nav { padding-block: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* The assistant has its own graphics card cover. The home page keeps the CPU. */
+.app .menu-print::before {
+  --gpu-width: min(52vw, 68dvh);
+  background: #e60000 url("gpu.webp") no-repeat;
+  background-size: var(--gpu-width) auto;
+  background-position: right calc(24vw - var(--gpu-width) / 2) top calc(35dvh - var(--gpu-width) / 2);
+}
+.app .poster-menu .sidebar-nav { gap: clamp(10px, 2.4dvh, 34px); }
+.app .sidebar.poster-menu { grid-template-rows: auto minmax(min-content, 1fr) auto; }
+@media (max-width: 760px) {
+  .app .sidebar.poster-menu { grid-template-rows: auto minmax(min-content, 1fr) auto auto; }
+}
+.app .poster-menu .menu-index, .app .poster-menu .shortcut-hint {
+  font-size: clamp(.8rem, .95vw, 1.4rem);
+  letter-spacing: 0;
+}
+.app .poster-menu .recent-chats-section {
+  border-left: 5px solid var(--menu-flash);
+  box-shadow: 5px 5px var(--stock);
+}
+.app .poster-menu .recent-chats-title,
+.app .poster-menu .recent-count {
+  color: var(--menu-flash);
+  font: 400 clamp(1.05rem, 1.26vw, 1.85rem)/1.15 var(--cutout-face);
+  text-transform: none;
+  rotate: -1deg;
+  letter-spacing: 0;
+}
+.app .poster-menu .recent-chat-button, .app .poster-menu .recent-empty {
+  color: white;
+  font: 700 var(--small-size)/1.35 var(--ink-face);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.app .poster-menu .recent-chat-button.active { background: #8e0b16; }
+@media (min-width: 761px) {
+  /* Leave the complete exploded view above the conversation history. */
+  .app .poster-menu .sidebar-header, .app .poster-menu .sidebar-footer { grid-column: 1; }
+  .app .poster-menu .recent-chats-section {
+    grid-row: 2 / 4;
+    align-self: end;
+    max-height: clamp(142px, 26dvh, 360px);
+  }
+  .app .poster-menu :is(.sidebar-close-button,.sound-switch,.about-button) {
+    font-size: clamp(1.1rem, 1.3vw, 1.95rem);
+  }
+}
+@media (max-width: 1160px) {
+  .app .poster-menu .sidebar-close-button span, .app .poster-menu .shortcut-hint { display: none; }
+  .app .poster-menu .sidebar-close-button { padding: 5px; }
+  .app .poster-menu .sidebar-header { gap: 8px; }
+}
+@media (min-width: 761px) and (max-width: 850px) {
+  .app .poster-menu .menu-brand-lockup { gap: 8px; }
+  .app .poster-menu .brand-mascot { width: 42px; height: 46px; }
+  .app .poster-menu .menu-kicker { font-size: .9rem; }
+}
+@media (max-width: 760px) {
+  .app .menu-print::before { background-size: min(73vw, 47dvh) auto; background-position: right -7vw top 12dvh; }
+  .app .poster-menu .menu-brand-lockup { gap: 6px; }
+  .app .poster-menu .menu-kicker { display: none; }
+  .app .poster-menu .brand-subtitle { font-size: clamp(.78rem, 3.6vw, 1rem); }
+  .poster-menu .poster-brand, .app .poster-menu .brand { font-size: clamp(1.28rem, 6.65vw, 2rem); }
+}
+
+/* The color wash, circuit print, hardware and commands land on different beats. */
+@media (prefers-reduced-motion: no-preference) {
+  .poster-menu.open::before { animation: ink-wash 250ms ease-out both; }
+  .poster-menu.open .menu-print { animation: board-cut 360ms 70ms ease-out backwards; }
+  .poster-menu.open .menu-print::before { animation: hardware-cut 320ms 150ms ease-out backwards; }
+  .poster-menu.open .poster-item {
+    animation: command-in 175ms 305ms cubic-bezier(.14,.85,.18,1.18) backwards;
+  }
+  .poster-menu.open .poster-item:nth-child(2) { animation-delay: 335ms; }
+  .poster-menu.open .poster-item:nth-child(3) { animation-delay: 365ms; }
+  .poster-menu.open .poster-item:nth-child(4) { animation-delay: 395ms; }
+  .poster-menu.open .poster-item:nth-child(5) { animation-delay: 425ms; }
+  .poster-menu.open .sidebar-header { animation: label-cut 175ms 185ms backwards; }
+  .poster-menu.open .sidebar-header :is(.brand, .poster-brand) span,
+  .poster-menu.open .sidebar-close-button em { animation: letter-kick 210ms 325ms ease-out; }
+  .poster-menu.open .recent-chats-section { animation: label-cut 160ms 410ms backwards; }
+  .poster-menu.open .sidebar-footer { animation: label-cut 160ms 435ms backwards; }
+
+  /* A short kick on selection followed by small, stepped movements of the ink. */
+  .poster-menu.open .poster-item:focus::before {
+    animation: slash 160ms ease-out, ink-shift 820ms 160ms steps(1) infinite;
+  }
+  .poster-menu.open .poster-item:focus > span { animation: type-kick 155ms ease-out; }
+  .poster-menu.open .poster-item:focus b { animation: letter-kick 180ms ease-out; }
+  .poster-menu .recent-chat-button:focus-visible { box-shadow: inset 6px 0 var(--cyan); }
+
+  /* Back peels the menu off to the left. Confirm cuts through to the right. */
+  .poster-menu:not(.open) > :is(.sidebar-nav,.sidebar-footer,.recent-chats-section,.sidebar-header) {
+    opacity: 0;
+    transition: opacity 65ms ease-out;
+  }
+  .sidebar.poster-menu.chosen:not(.open) {
+    clip-path: polygon(125% 0, 125% 0, 100% 100%, 100% 100%);
+    transition: clip-path 205ms 85ms ease-in, visibility 0s 290ms;
+  }
+  .sidebar.poster-menu.chosen:not(.open)::after { animation: page-slash 290ms ease-in both; }
+}
+@keyframes ink-wash {
+  from { opacity: .3; background-color: var(--cyan); }
+  45% { opacity: 1; background-color: transparent; }
+}
+@keyframes board-cut {
+  from { clip-path: polygon(100% 0,100% 0,100% 100%,135% 100%); }
+  32% { clip-path: polygon(42% 0,100% 0,100% 100%,75% 100%); }
+  78% { clip-path: polygon(51% 0,100% 0,100% 100%,29% 100%); }
+}
+@keyframes hardware-cut {
+  from { clip-path: polygon(102% 0,100% 0,100% 100%,102% 100%); transform: scale(1.23); }
+  50% { clip-path: polygon(57% 0,100% 0,100% 100%,39% 100%); transform: scale(1.06); }
+  78% { transform: scale(.98); }
+}
+@keyframes command-in {
+  from { translate: -12vw 1vh; scale: .65 1.22; opacity: 0; }
+  65% { translate: 1vw 0; scale: 1.04 .95; opacity: 1; }
+}
+@keyframes label-cut {
+  from { clip-path: polygon(-15% -25%, 0 -25%, -15% 125%, -15% 125%); }
+  to { clip-path: polygon(-15% -25%, 120% -25%, 105% 125%, -15% 125%); }
+}
+@keyframes slash {
+  from { transform: scale(.5, .1); }
+  40% { transform: scale(1.28, .22) rotate(-3deg); }
+  75% { transform: scale(1.05, 1.13) rotate(1deg); }
+}
+@keyframes type-kick {
+  0% { translate: -6px 2px; color: var(--menu-red); }
+  45% { translate: 4px -2px; text-shadow: -4px 1px var(--cyan), 4px -1px var(--menu-red); }
+}
+@keyframes letter-kick {
+  from { transform: rotate(14deg) scale(1.35); }
+  65% { transform: rotate(-11deg) scale(.94); }
+}
+@keyframes ink-shift {
+  25% { transform: translate(-3px, 1px) rotate(.7deg); }
+  50% { transform: translate(2px, -1px) scale(1.02, .98); }
+  75% { transform: translate(1px, 2px) rotate(-.8deg); }
+}
+@keyframes page-slash {
+  0% { transform: translateX(-110%); }
+  58% { transform: translateX(0) scaleX(1.7); }
+  100% { transform: translateX(110%); }
+}

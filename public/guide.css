@@ -1,0 +1,201 @@
+/* Shared margins keep the masthead, cover and parts lined up. */
+.landing .topbar, .parts {
+  padding-inline: max(6vw, calc((100vw - 1240px) / 2));
+}
+.landing .topbar { align-items: center; }
+.landing .topbar .brand {
+  font: 900 1.55rem var(--cutout-face);
+  text-transform: none;
+  letter-spacing: normal;
+  rotate: -2deg;
+}
+.landing #menuToggleButton { background: var(--menu-red); border: 0; }
+.landing .hero .section-label { rotate: -2deg; margin-bottom: 24px; }
+.landing .hero .welcome-title span:last-child { box-shadow: 7px 6px var(--menu-red); }
+.hero-actions {
+  grid-column: 1;
+  display: flex;
+  gap: clamp(12px, 1.5vw, 24px);
+  margin-left: 4px;
+}
+.landing .action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+  padding: .85em 1.2em;
+  min-height: 45px;
+  background: var(--menu-ink);
+  color: white;
+  border: 0;
+  font: 900 clamp(.92rem, 1.25vw, 1.24rem)/1.1 var(--cutout-face);
+  text-transform: none;
+  transform: skewX(-9deg);
+  transition: translate .12s, box-shadow .12s;
+}
+.action img { width: 1.45em; }
+.landing .primary { background: var(--menu-red); box-shadow: 4px 4px var(--menu-ink); }
+.landing .action:is(:hover,:focus-visible) {
+  color: var(--menu-ink);
+  background: var(--menu-flash);
+  translate: 0 -3px;
+  box-shadow: 5px 5px var(--menu-red);
+}
+.landing .action:active { translate: 3px 2px; box-shadow: none; }
+
+/* Halftone print behind the six cutout drawings. */
+.parts {
+  padding-block: 38px 58px;
+  background: radial-gradient(#272628 1.2px, transparent 1.4px) 0 0 / 7px 7px, var(--menu-ink);
+  color: white;
+  border-bottom: 7px solid var(--menu-red);
+}
+.guide-header, .guide-status, .part-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.guide-header h2 {
+  margin: 0;
+  font: 400 clamp(2rem, 4vw, 4.4rem)/1.06 var(--cutout-face);
+  rotate: -2deg;
+}
+.guide-header h2 span { color: var(--menu-flash); }
+.parts .primary { box-shadow: 4px 4px white; }
+.guide-status { margin: 15px 0 24px; font-weight: 650; }
+.guide-status p { margin: 0; }
+#score { color: var(--menu-flash); white-space: nowrap; }
+.part-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(12px, 1.35vw, 22px);
+}
+.part-card {
+  position: relative;
+  padding: 12px 2px;
+  background: var(--stock);
+  color: var(--menu-ink);
+  text-transform: none;
+  font: 900 clamp(.84rem, 1.2vw, 1.3rem)/1.2 var(--cutout-face);
+  letter-spacing: normal;
+  border: none;
+  transform: skew(-5deg);
+  transition: translate .15s, background .12s;
+}
+.part-card:nth-child(even) { rotate: 2deg; }
+.part-card img {
+  display: block;
+  width: 90%;
+  height: clamp(72px, 8vw, 118px);
+  object-fit: contain;
+  margin: 0 auto 10px;
+  filter: contrast(1.7) drop-shadow(3px 3px white);
+  transition: transform .17s;
+}
+.part-card:is(:enabled:hover,:focus-visible,[aria-pressed="true"]) {
+  translate: 0 -5px;
+  background: var(--menu-flash);
+  box-shadow: 5px 5px var(--menu-red);
+}
+.part-card:is(:enabled:hover,:focus-visible) img { transform: scale(1.12) rotate(-6deg); }
+.part-card:disabled { cursor: default; opacity: 1; }
+.part-card.miss { background: var(--menu-red); color: white; }
+.part-card.miss::after, .part-card[aria-pressed="true"]::after {
+  content: "★";
+  position: absolute;
+  top: -6px;
+  left: -4px;
+  padding: 3px 7px;
+  background: var(--menu-red);
+  color: white;
+  font-size: 1.3em;
+  rotate: -10deg;
+}
+.part-card.miss::after { content: "×"; background: black; }
+.part-info {
+  padding: 22px 26px;
+  margin-top: 26px;
+  background: var(--stock);
+  color: var(--menu-ink);
+  box-shadow: -6px 5px var(--menu-red);
+}
+.part-info h3 { margin: 0; font: 900 1.38rem var(--cutout-face); text-transform: none; }
+.part-info p { margin: 5px 0 0; }
+#partTip { font-weight: 700; color: #a00c16; }
+#nextQuestion { flex: none; }
+.landing .sidebar.poster-menu { grid-template-rows: auto minmax(min-content,1fr) auto; }
+.landing .sidebar-nav { grid-column: 1 / -1; }
+.landing .sidebar.poster-menu .poster-item { font-size: clamp(1.35rem, min(4vw, 6vh), 4rem); }
+.landing button.about-button#aboutButton {
+  font: 400 1.1rem/1.2 var(--cutout-face);
+  position: static !important;
+  margin: 0 auto 24px;
+  display: flex !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing .hero .welcome-title { animation: headline-cut 360ms ease-out both; }
+  .hero-actions { animation: sticker-land 380ms 150ms ease-out backwards; }
+  .socket-print { animation: socket-in 480ms ease-out; }
+  .part-card[aria-pressed="true"]::after { animation: sticker-land .24s ease-out; }
+  .part-card.miss { animation: shake .21s; }
+}
+@keyframes socket-in { from { transform: translateX(12%); opacity: .35; } }
+@keyframes shake { 25%,75% { translate: -5px; } 50% { translate: 5px; } }
+
+@media (max-width: 1020px) {
+  .part-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hero-actions .action { padding-inline: .82em; }
+}
+@media (max-width: 760px) {
+  .landing .topbar, .parts { padding-inline: 20px; }
+  .landing .topbar .brand { font-size: 1.12rem; }
+  .landing .brand-link .brand-mascot { width: 34px; height: 36px; }
+  .landing .hero .section-label { font-size: .8rem; margin-bottom: 16px; }
+  .parts { padding-block: 30px; }
+  .guide-header h2 { font-size: clamp(1.4rem, 6.4vw, 2.5rem); }
+  .landing .action { font-size: clamp(.77rem, 3vw, 1rem); padding-inline: .72em; }
+  .guide-status { align-items: flex-start; font-size: .9rem; }
+  .part-card { font-size: clamp(.68rem, 3.15vw, .95rem); padding: 8px 0; }
+  .part-card img { height: 15vw; margin-bottom: 6px; }
+  .part-info { flex-direction: column; align-items: flex-start; padding: 14px; font-size: .88rem; }
+  .part-info h3 { font-size: 1.1rem; }
+}
+@media (max-width: 480px) {
+  .landing .topbar { padding-inline: 12px; gap: 4px; }
+  .landing #menuToggleButton { font-size: .78rem; padding: 0 9px; gap: 6px; }
+  .landing .brand-link { gap: 4px; }
+  .guide-header { gap: 5px; }
+  .part-grid { gap: 14px 9px; }
+}
+@media (max-width: 370px) {
+  .landing .brand-link .brand-mascot { display: none; }
+  .landing .action { font-size: .62rem; }
+}
+
+/* Keep the tool links lined up even if their descriptions wrap. */
+.landing .card-grid a.checker-card {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.landing .card-grid strong {
+  margin-top: auto;
+  padding-top: 18px;
+  font: 400 1rem var(--cutout-face);
+  color: #b00612;
+  text-transform: none;
+}
+.landing .card-grid a.checker-card:is(:hover,:focus-visible) {
+  background: var(--menu-flash);
+  border-color: var(--menu-ink);
+  box-shadow: 6px 6px var(--menu-red);
+}
+.landing .card-grid a.checker-card:is(:hover,:focus-visible) p { color: var(--menu-ink); }
+@media (max-width: 1050px) {
+  .landing .card-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  .landing .card-grid { grid-template-columns: 1fr; }
+}

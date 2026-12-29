@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 240 240" width="240" height="240">
+  <!-- Screen-printed stars mixed with solder pads and board traces. -->
+  <defs>
+    <path id="star" d="M0-76 18-23 74-23 29 10 46 63 0 31-46 63-29 10-74-23-18-23Z"/>
+    <g id="stamp" stroke="#121014" stroke-linejoin="miter">
+      <use xlink:href="#star" fill="#f9f4e8" stroke-width="7"/>
+      <use xlink:href="#star" transform="scale(.72)" fill="#f9f4e8" stroke-width="9"/>
+      <use xlink:href="#star" transform="scale(.44)" fill="#121014"/>
+      <path fill="#f9f4e8" stroke="none" d="M-10-10H4L-2-1h10L-8 15-4 3h-10Z"/>
+    </g>
+    <g id="traces" fill="none" stroke="#121014" stroke-width="5">
+      <path d="M0 0h32l17 17h32M0 10h27l17 17h21"/>
+      <circle cx="86" cy="17" r="5"/><circle cx="70" cy="27" r="5"/>
+    </g>
+  </defs>
+  <path fill="#f9f4e8" d="M0 0h240v240H0z"/>
+  <use xlink:href="#traces" transform="translate(0 154)"/>
+  <use xlink:href="#traces" transform="translate(240 164) rotate(180)"/>
+  <use xlink:href="#traces" transform="translate(109 0) rotate(90)"/>
+  <use xlink:href="#stamp" transform="translate(66 75) rotate(21)"/>
+  <use xlink:href="#stamp" transform="translate(181 73) rotate(-14) scale(.76)"/>
+  <use xlink:href="#stamp" transform="translate(129 174) rotate(-10) scale(1.08)"/>
+  <use xlink:href="#stamp" transform="translate(9 208) rotate(9) scale(.63)"/>
+  <use xlink:href="#stamp" transform="translate(249 208) rotate(9) scale(.63)"/>
+</svg>

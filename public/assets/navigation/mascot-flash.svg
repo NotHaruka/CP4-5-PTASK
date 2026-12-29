@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 130">
+  <!-- The center is left open for BuildMate's existing sticker. -->
+  <path fill="#171419" d="M111 80 2 46l79 12-18-17 56 27zm-9 9L33 85l51 14zm157-8L333 33l-12 23 38-1-99 41zm-6-21 34-54 15 10z"/>
+  <path fill="#e5050f" d="m109 75-61-19 37 6-3-7zm10-17L68 8l31 18zm142 30 61-30-10 7 20-3z"/>
+  <path fill="#ffdc36" stroke="#171419" stroke-width="3" d="M117 9l5 14 14 2-12 8 3 14-11-9-13 7 6-13-10-10 14 2zM256 32l5 18 15 4-15 5-4 18-5-18-16-5 16-4z"/>
+</svg>

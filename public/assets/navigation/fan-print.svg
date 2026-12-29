@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 390">
+  <!-- Seven swept blades, each printed from the same shape. -->
+  <defs>
+    <pattern id="screen" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(22)">
+      <circle cx="4" cy="4" r="2.3" fill="#171419"/>
+    </pattern>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <path stroke="#171419" stroke-width="2" d="M1 0v7"/>
+    </pattern>
+    <g id="blade">
+      <path fill="#171419" d="M-37-32Q-85-59-96-113Q-50-153 24-145Q-46-107 -8-44Z"/>
+      <path fill="#f7f2e5" d="M-85-114Q-42-141 8-140Q-33-132-85-114M-37-50Q-57-60-79-97Q-60-70-32-55"/>
+    </g>
+    <g id="bolt" stroke="#171419" stroke-width="5" fill="#f7f2e5">
+      <circle r="13"/><path d="M-8 0H8M0-8V8" transform="rotate(26)"/>
+    </g>
+    <path id="rim" d="M-188-163l25-25h326l25 25v326l-25 25h-326l-25-25z"/>
+  </defs>
+  <path fill="url(#screen)" opacity=".24" d="M0 0H520V356L379 230l24 40L183 85l28 36z"/>
+  <path fill="#e5050f" d="M178 0h342v311L285 99l42 17z"/>
+  <path fill="#171419" d="M103 0h48l106 81zm298 204 119 87v46z"/>
+  <g transform="translate(438 57) rotate(19)">
+    <use xlink:href="#rim" x="-10" y="12" fill="#e5050f" stroke="#e5050f" stroke-width="10"/>
+    <use xlink:href="#rim" fill="#f7f2e5" stroke="#171419" stroke-width="10"/>
+    <path d="M-176-148h352v296h-352zM-148-176h296v352h-296z" fill="url(#hatch)"/>
+    <circle r="168" fill="#171419"/>
+    <circle r="158" fill="#f7f2e5"/>
+    <circle r="153" fill="none" stroke="#171419" stroke-width="2"/>
+    <use xlink:href="#blade"/>
+    <use xlink:href="#blade" transform="rotate(51.43)"/>
+    <use xlink:href="#blade" transform="rotate(102.86)"/>
+    <use xlink:href="#blade" transform="rotate(154.29)"/>
+    <use xlink:href="#blade" transform="rotate(205.71)"/>
+    <use xlink:href="#blade" transform="rotate(257.14)"/>
+    <use xlink:href="#blade" transform="rotate(308.57)"/>
+    <circle r="52" fill="#f7f2e5" stroke="#171419" stroke-width="8"/>
+    <circle r="42" fill="#e5050f"/>
+    <path fill="#f7f2e5" d="M-3-31l-14 35h14l-6 27L20-7H5l9-24z"/>
+    <use xlink:href="#bolt" x="-160" y="160"/>
+  </g>
+  <!-- Registration marks and the short arcs of the fan guard. -->
+  <path fill="none" stroke="#171419" stroke-width="3" d="M204 63h24m-12-12v24m108 173q43 25 98 28m-67-2q18 7 42 10"/>
+  <path fill="#e5050f" d="M196 175l15 34 36-2-29 22 12 36-31-22-34 22 13-36-30-20 37-1z"/>
+  <path fill="#171419" d="M145 151l7 15 17 1-13 11 4 16-15-9-13 9 4-16-14-10 17-2z"/>
+</svg>
